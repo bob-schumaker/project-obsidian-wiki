@@ -1,0 +1,100 @@
+---
+name: project-obsidian-wiki
+description: Create and maintain a Codex-managed repo-local Wiki/ layer for Obsidian.
+---
+
+# project-obsidian-wiki
+
+Use this skill when the user asks to initialize, query, lint, ingest, or maintain the Obsidian LLM-wiki pattern from Codex inside the current repository.
+
+Recognized trigger phrases:
+
+- `obsidian-wiki-init`
+- `obsidian-wiki-lint`
+- `obsidian-wiki-query`
+- `obsidian-wiki-ingest`
+
+## Protocol
+
+Use the global Obsidian skills only for live Obsidian reads or source discovery:
+
+- `obsidian-vault` for vault discovery and shared `obsidian-cli` mechanics.
+- `obsidian-note` for note reads, searches, creates, appends, moves, and opens.
+- `obsidian-vault-health` for read-only structural health reports before repairs.
+
+All Project Obsidian Wiki operations are repo-local. The helper always resolves the current Git root and reads or writes only `<git-root>/Wiki`. It must not target the active/default Obsidian vault or an arbitrary vault path.
+
+Raw sources outside `Wiki/` are immutable. Read them completely when ingesting, but do not modify them as part of wiki maintenance.
+
+Codex owns generated files under `Wiki/`: `sources/`, `entities/`, `concepts/`, `synthesis/`, `overview.md`, `index.md`, and `log.md`.
+
+Use `Wiki/index.md` as the entry point for wiki lookups, then read only task-relevant linked pages.
+
+Every wiki mutation must update `Wiki/index.md` when page coverage changes and append a concise entry to `Wiki/log.md`.
+
+Every generated wiki page should include `type:`, `tags:`, and `date_updated:` frontmatter. Entity and concept pages should include `source_count:` when support can be counted.
+
+Keep source summaries factual. Put interpretation, contradictions, and cross-source reasoning in concept or synthesis pages.
+
+## Modes
+
+`obsidian-wiki-init` creates the initial `<git-root>/Wiki/` skeleton and patches root `AGENTS.md` by default when safe.
+
+Use `obsidian-wiki init --dry-run` to preview `Wiki/` and `AGENTS.md` effects without writing.
+
+Use `obsidian-wiki init --no-patch-agents` to skip root `AGENTS.md` patching intentionally.
+
+`obsidian-wiki-lint` checks wiki structure, broken wikilinks, missing index entries, secret-looking content, stale pages, and conservative repo-path drift. Keep lint read-only.
+
+`obsidian-wiki-query` prepares an index-first query support packet and can append bounded query history after the agent answers.
+
+Query protocol:
+
+1. Read `Wiki/index.md` first.
+2. Inspect the relevant linked wiki pages before answering.
+3. Cite direct claims with repo-local `[[wikilink]]` citations.
+4. Put synthesis or cross-page reasoning under an `Inference` section.
+5. If `Wiki/` does not currently cover the topic, say that clearly, list pages consulted, and suggest the source type to ingest next.
+6. Append only concise query learnings to `Wiki/log.md`; never store full chat transcripts.
+
+`obsidian-wiki-ingest` updates durable wiki pages from curated, de-secreted source notes or provenance.
+
+Ingest protocol:
+
+1. Accept curated text, curated file content, or URL provenance paired with curated text.
+2. Video sources require transcript, summary, or curated notes before core ingest.
+3. Read raw sources using the global Obsidian skills when they live in an Obsidian vault, but write generated wiki updates only to `<git-root>/Wiki`.
+4. Create a factual source summary in `Wiki/sources/` when a source is newly processed.
+5. Update entity and concept pages before creating new pages.
+6. Create a new page only with an explicit reason.
+7. Record contradictions explicitly; do not silently overwrite prior claims.
+8. Update `Wiki/index.md`, update `Wiki/overview.md` if the big picture changed, and append `Wiki/log.md`.
+
+Raw preservation inside `Wiki/` is intentionally unsupported. Keep raw captures in their original vault location and ingest generated summaries or notes.
+
+## Safety Boundaries
+
+Do not store secrets, credentials, private customer data, auth tokens, full logs, database exports, generated dumps, full transcripts, private data, active task state, execution checkpoints, or unvalidated raw material in `Wiki/`.
+
+The ingest blast-radius hard cap is 15 touched pages.
+
+Do not install or modify global skill directories unless the user explicitly invokes install.
+
+## Helper
+
+The deterministic helper is:
+
+```bash
+python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help
+```
+
+Run tests after package changes:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+```
+
+## Related
+
+- `references/command-surface.md`
+- `references/package-contract.md`

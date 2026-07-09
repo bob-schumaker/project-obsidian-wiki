@@ -1,0 +1,142 @@
+# Project Obsidian Wiki
+
+Project Obsidian Wiki is a Codex skill package for maintaining an LLM-generated, repo-local `Wiki/` layer for Obsidian-oriented project knowledge.
+
+It adapts the LLM-wiki pattern from the Obsidian setup guide at <https://gist.githubusercontent.com/kennyg/6c45cace2e1c4e424a28fcd51dd6c25b/raw/da1c0e5843a92f2b4d18e579714ecbd06c7f7dc9/llm-wiki-obsidian-setup.md>: raw sources stay immutable, generated wiki pages are heavily interlinked, and every change updates the index and log.
+
+## Status
+
+This repo is the reusable Codex package source. It includes:
+
+- `project-obsidian-wiki` main skill.
+- Thin alias skills: `obsidian-wiki-init`, `obsidian-wiki-lint`, `obsidian-wiki-query`, `obsidian-wiki-ingest`.
+- A Python standard-library helper for deterministic init, lint, query support packets, bounded ingest logging, and install.
+
+Main skill source: `skills/project-obsidian-wiki/SKILL.md`.
+
+## Install
+
+Recommended install:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/huangc28/project-obsidian-wiki/main/install.sh | bash
+```
+
+Restart Codex after install so it reloads the installed skills.
+
+Preview without writing:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/huangc28/project-obsidian-wiki/main/install.sh | bash -s -- --dry-run
+```
+
+Manual install from a clone:
+
+```bash
+python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py install
+```
+
+## Quick Start
+
+Inside the intended Git repository:
+
+```text
+$obsidian-wiki-init
+```
+
+CLI equivalent:
+
+```bash
+python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py init
+```
+
+After initialization:
+
+```text
+$obsidian-wiki-lint
+$obsidian-wiki-query: What does this repo wiki know about agent memory?
+$obsidian-wiki-ingest: Add this curated source note to Wiki/concepts/...
+```
+
+## What Init Produces
+
+```text
+Wiki/
+├── README.md
+├── AGENTS.md
+├── index.md
+├── log.md
+├── overview.md
+├── sources/
+├── entities/
+├── concepts/
+└── synthesis/
+```
+
+Init also patches root `AGENTS.md` with a managed Project Obsidian Wiki section when safe:
+
+```text
+<!-- PROJECT-OBSIDIAN-WIKI:START -->
+## Project Obsidian Wiki
+...
+<!-- PROJECT-OBSIDIAN-WIKI:END -->
+```
+
+Re-running init is idempotent: existing `Wiki/` pages are preserved, missing skeleton files are added, and the managed `AGENTS.md` section is updated in place.
+
+The helper always resolves the current Git root and reads or writes only `<git-root>/Wiki`. It does not use Obsidian's active/default vault, and operational commands do not accept a vault-path override.
+
+## Operating Model
+
+- Raw sources outside `Wiki/` are immutable.
+- Codex owns generated pages under `Wiki/`.
+- Read `Wiki/index.md` first for wiki work.
+- Use `[[wikilinks]]` heavily for Obsidian graph view.
+- Every generated page gets `type:`, `tags:`, and `date_updated:` frontmatter.
+- Source summaries stay factual; interpretation goes in `concepts/` or `synthesis/`.
+- Contradictions are recorded explicitly instead of silently overwritten.
+- Every wiki mutation updates `Wiki/index.md` when coverage changes and appends `Wiki/log.md`.
+
+## Obsidian Integration
+
+This package uses the global Obsidian skills only for live Obsidian source reads or discovery:
+
+- `obsidian-vault` for vault discovery and shared `obsidian-cli` mechanics.
+- `obsidian-note` for note reads, searches, creates, appends, moves, and opens.
+- `obsidian-vault-health` for read-only structural health reports before repairs.
+
+For image durability in source vaults, configure the source vault's attachment folder to `assets/` and use Obsidian's built-in download attachments command for clipped notes with remote images.
+
+## CLI
+
+```bash
+SKILL=./skills/project-obsidian-wiki
+
+python3 "$SKILL/scripts/obsidian_wiki.py" init --dry-run
+python3 "$SKILL/scripts/obsidian_wiki.py" init
+python3 "$SKILL/scripts/obsidian_wiki.py" lint
+python3 "$SKILL/scripts/obsidian_wiki.py" query "What does the wiki cover?"
+python3 "$SKILL/scripts/obsidian_wiki.py" ingest \
+  --text "Curated source note." \
+  --title "Source note" \
+  --target-page concepts/agent-memory \
+  --key-idea "Agent memory patterns should be linked to durable source summaries."
+```
+
+Key flags:
+
+- `install`: `--target`, `--dry-run`, `--force`, `--uninstall`
+- `init`: `--dry-run`, `--no-patch-agents`
+- `lint`: `--json`
+- `query`: `--consulted PAGE`, `--key-insight TEXT`, `--not-covered`, `--json`
+- `ingest`: `--text` / `--file` / `--url`, `--title`, `--target-page`, `--new-page`, `--new-page-reason`, `--key-idea`
+
+`--preserve-raw` is intentionally unsupported. Keep raw captures in their original vault location.
+
+## Development
+
+The helper is Python standard library only.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+```

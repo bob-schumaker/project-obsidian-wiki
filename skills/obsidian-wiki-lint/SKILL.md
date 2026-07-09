@@ -1,0 +1,17 @@
+---
+name: obsidian-wiki-lint
+description: Lint a repo-local Wiki/ for structure, safety, freshness, and repo/wiki drift.
+---
+
+# obsidian-wiki-lint
+
+Thin alias for the `obsidian-wiki-lint` mode in `project-obsidian-wiki`.
+
+When invoked:
+
+1. Read the `project-obsidian-wiki` skill in the same skill root.
+2. Follow its lint mode and safety boundaries.
+3. Run lint from the current repository. The helper resolves the Git root and checks `<git-root>/Wiki`.
+5. Report errors before warnings, and keep lint read-only.
+
+Use JSON output only when the user asks for parseable output or automation.
