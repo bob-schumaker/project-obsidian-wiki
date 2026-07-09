@@ -62,6 +62,8 @@ Install/package tests cover:
 
 - copied skill directory ownership markers
 - dry-run, install, update, force, and uninstall behavior
+- packaged bootstrap build output
+- install from a packaged `obsidian-wiki-install` skill without a repo clone
 - package metadata and command-surface docs
 - Python standard-library-only helper imports
 

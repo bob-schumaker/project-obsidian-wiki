@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,13 +10,14 @@ ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "skills" / "project-obsidian-wiki"
 HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
 SKILLS_ROOT = ROOT / "skills"
-SKILL_NAMES = (
+RUNTIME_SKILL_NAMES = (
     "project-obsidian-wiki",
     "obsidian-wiki-init",
     "obsidian-wiki-lint",
     "obsidian-wiki-query",
     "obsidian-wiki-ingest",
 )
+INSTALL_SKILL_NAMES = (*RUNTIME_SKILL_NAMES, "obsidian-wiki-install")
 MARKER_FILE = ".project-obsidian-wiki-install.json"
 
 
@@ -33,8 +35,8 @@ class ObsidianWikiInstallTests(unittest.TestCase):
         codex_home.mkdir()
         return codex_home / "skills"
 
-    def assert_installed_skill_dirs(self, target: Path):
-        for name in SKILL_NAMES:
+    def assert_installed_skill_dirs(self, target: Path, names=INSTALL_SKILL_NAMES):
+        for name in names:
             with self.subTest(name=name):
                 skill_dir = target / name
                 self.assertTrue(skill_dir.is_dir(), f"{skill_dir} is not a directory")
@@ -87,7 +89,7 @@ class ObsidianWikiInstallTests(unittest.TestCase):
             self.assertEqual(2, result.returncode, result.stdout + result.stderr)
             self.assertIn("Conflicts:", result.stdout)
             self.assertTrue(conflict.is_dir())
-            for name in SKILL_NAMES:
+            for name in INSTALL_SKILL_NAMES:
                 if name == "obsidian-wiki-init":
                     continue
                 self.assertFalse((target / name).exists(), f"{name} was partially installed")
@@ -125,7 +127,7 @@ class ObsidianWikiInstallTests(unittest.TestCase):
             result = self.run_install("--target", str(target), "--uninstall")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            for name in SKILL_NAMES:
+            for name in INSTALL_SKILL_NAMES:
                 skill_dir = target / name
                 if name == "obsidian-wiki-query":
                     self.assertTrue(skill_dir.is_dir())
@@ -148,6 +150,47 @@ class ObsidianWikiInstallTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertTrue(foreign_link.is_symlink())
             self.assertEqual(foreign_source.resolve(), foreign_link.resolve())
+
+    def test_packaged_bootstrap_installs_bundled_runtime_skills(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            package_dir = tmp_path / "package" / "obsidian-wiki-install"
+            build = subprocess.run(
+                [
+                    sys.executable,
+                    str(HELPER),
+                    "package",
+                    "--output",
+                    str(package_dir),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, build.returncode, build.stdout + build.stderr)
+
+            target = self.make_target(tmp_path)
+            target.mkdir()
+            bootstrap = target / "obsidian-wiki-install"
+            shutil.copytree(package_dir, bootstrap)
+
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(bootstrap / "scripts" / "obsidian_wiki.py"),
+                    "install",
+                    "--target",
+                    str(target),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assert_installed_skill_dirs(target, RUNTIME_SKILL_NAMES)
+            self.assertTrue((bootstrap / "scripts" / "obsidian_wiki.py").is_file())
+            self.assertFalse((bootstrap / MARKER_FILE).exists())
 
     def test_install_does_not_initialize_repo_or_modify_root_agents(self):
         with tempfile.TemporaryDirectory() as tmp:

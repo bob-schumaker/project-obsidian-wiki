@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +26,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
         self.assertIn("obsidian-wiki-lint", skill)
         self.assertIn("obsidian-wiki-query", skill)
         self.assertIn("obsidian-wiki-ingest", skill)
+        self.assertIn("obsidian-wiki-install", skill)
 
     def test_mode_alias_skills_exist_for_codex_dollar_triggers(self):
         aliases = (
@@ -51,12 +53,24 @@ class ObsidianWikiPackageTests(unittest.TestCase):
         self.assertIn("Run `obsidian-wiki init --dry-run` only when", alias)
         self.assertNotIn("Prefer `init --dry-run` before writing", alias)
 
+    def test_obsidian_wiki_install_skill_documents_bootstrap_flow(self):
+        install_skill = (ROOT / "skills" / "obsidian-wiki-install" / "SKILL.md").read_text()
+
+        self.assertIn("name: obsidian-wiki-install", install_skill)
+        self.assertIn("packaged bootstrap", install_skill)
+        self.assertIn("assets/packaged-skills/", install_skill)
+        self.assertIn("python3 scripts/obsidian_wiki.py install", install_skill)
+        self.assertIn("../project-obsidian-wiki/scripts/obsidian_wiki.py install", install_skill)
+        self.assertIn("does not initialize a project repository", install_skill)
+
     def test_package_contract_states_local_boundary(self):
         contract = (PACKAGE / "references" / "package-contract.md").read_text()
 
         self.assertIn("reusable Project Obsidian Wiki Codex skill package", contract)
         self.assertIn("marker-owned skill directories", contract)
         self.assertIn("Raw captures stay outside `Wiki/`", contract)
+        self.assertIn("obsidian-wiki-install", contract)
+        self.assertIn("does not require a project repo clone", contract)
 
     def test_readme_points_to_skill_package(self):
         readme = (ROOT / "README.md").read_text()
@@ -71,6 +85,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
         self.assertIn("trap", installer)
         self.assertIn("obsidian_wiki.py\" install \"$@\"", installer)
         self.assertIn("Restart Codex", installer)
+        self.assertIn("target repo", installer)
         self.assertNotIn("$HOME/.local/share/project-obsidian-wiki", installer)
 
     def test_readme_documents_user_getting_started_flow(self):
@@ -84,6 +99,9 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "$obsidian-wiki-lint",
             "$obsidian-wiki-query",
             "$obsidian-wiki-ingest",
+            "$obsidian-wiki-install",
+            "obsidian_wiki.py\" package --force --archive",
+            "dist/obsidian-wiki-install",
             "CLI",
             "obsidian_wiki.py\" init --dry-run",
             "Operating Model",
@@ -109,6 +127,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
 
         self.assertEqual(0, result.returncode)
         self.assertIn("Repo-local Wiki helper for Project Obsidian Wiki", result.stdout)
+        self.assertIn("package", result.stdout)
         self.assertIn(
             "query prepares index-first support packets; ingest updates curated wiki pages.",
             result.stdout,
@@ -162,6 +181,71 @@ class ObsidianWikiPackageTests(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         for expected in ("--target", "--dry-run", "--force", "--uninstall"):
             self.assertIn(expected, result.stdout)
+
+    def test_package_help_documents_build_flags(self):
+        result = self.run_helper("package", "--help")
+
+        self.assertEqual(0, result.returncode)
+        for expected in (
+            "build the packaged obsidian-wiki-install bootstrap skill",
+            "--output",
+            "--dry-run",
+            "--force",
+            "--archive",
+        ):
+            self.assertIn(expected, result.stdout)
+
+    def test_package_command_builds_packaged_installer_skill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp) / "obsidian-wiki-install"
+
+            result = self.run_helper(
+                "package",
+                "--output",
+                str(output_dir),
+                "--archive",
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue((output_dir / "SKILL.md").is_file())
+            self.assertTrue((output_dir / "scripts" / "obsidian_wiki.py").is_file())
+            bundled_root = output_dir / "assets" / "packaged-skills"
+            for name in (
+                "project-obsidian-wiki",
+                "obsidian-wiki-init",
+                "obsidian-wiki-lint",
+                "obsidian-wiki-query",
+                "obsidian-wiki-ingest",
+            ):
+                with self.subTest(name=name):
+                    self.assertTrue((bundled_root / name / "SKILL.md").is_file())
+            self.assertFalse((bundled_root / "obsidian-wiki-install").exists())
+
+            manifest = json.loads(
+                (output_dir / "assets" / "package-manifest.json").read_text()
+            )
+            self.assertEqual("project-obsidian-wiki", manifest["package"])
+            self.assertEqual("obsidian-wiki-install", manifest["packaged_skill"])
+            self.assertIn("project-obsidian-wiki", manifest["bundled_skills"])
+            self.assertTrue(output_dir.with_suffix(".zip").is_file())
+
+    def test_package_dry_run_does_not_write_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp) / "obsidian-wiki-install"
+
+            result = self.run_helper(
+                "package",
+                "--output",
+                str(output_dir),
+                "--dry-run",
+                "--archive",
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("Would build packaged skill:", result.stdout)
+            self.assertIn("Would build package archive:", result.stdout)
+            self.assertFalse(output_dir.exists())
+            self.assertFalse(output_dir.with_suffix(".zip").exists())
 
     def test_query_help_documents_phase_4_flags(self):
         result = self.run_helper("query", "--help")
@@ -233,6 +317,9 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "obsidian-wiki install --dry-run",
             "obsidian-wiki install --target",
             "obsidian-wiki install --uninstall",
+            "obsidian-wiki package --archive",
+            "assets/packaged-skills/",
+            "$obsidian-wiki-install",
             "By default, init patches root `AGENTS.md` with a marker-bounded Project Obsidian Wiki section.",
             "Invalid UTF-8, unmatched markers, multiple marker pairs, symlinks, or path escapes are conflicts.",
             "does not accept a vault-path override",
