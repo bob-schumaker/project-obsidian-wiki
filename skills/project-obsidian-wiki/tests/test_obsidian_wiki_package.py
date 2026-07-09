@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -100,6 +101,9 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "$obsidian-wiki-query",
             "$obsidian-wiki-ingest",
             "$obsidian-wiki-install",
+            "./package.sh --force --archive",
+            "${CODEX_HOME:-~/.codex}/skills/obsidian-wiki-install",
+            "assets/packaged-skills",
             "obsidian_wiki.py\" package --force --archive",
             "dist/obsidian-wiki-install",
             "CLI",
@@ -246,6 +250,83 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             self.assertIn("Would build package archive:", result.stdout)
             self.assertFalse(output_dir.exists())
             self.assertFalse(output_dir.with_suffix(".zip").exists())
+
+    def test_package_script_help_documents_wrapper_flags(self):
+        script = ROOT / "package.sh"
+
+        self.assertTrue(os.access(script, os.X_OK))
+        result = subprocess.run(
+            [str(script), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        for expected in (
+            "Build the packaged obsidian-wiki-install bootstrap skill.",
+            "--install",
+            "--target PATH",
+            "Packaged skill directory: ./dist/obsidian-wiki-install",
+            "Packaged skill entry:",
+        ):
+            self.assertIn(expected, result.stdout)
+
+    def test_package_script_builds_package_and_prints_locations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp) / "obsidian-wiki-install"
+
+            result = subprocess.run(
+                [
+                    str(ROOT / "package.sh"),
+                    "--output",
+                    str(output_dir),
+                    "--archive",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn(f"Packaged skill directory: {output_dir}", result.stdout)
+            self.assertIn(
+                f"Packaged skill entry: {output_dir / 'SKILL.md'}",
+                result.stdout,
+            )
+            self.assertIn(f"Packaged skill archive: {output_dir}.zip", result.stdout)
+            self.assertTrue((output_dir / "SKILL.md").is_file())
+            self.assertTrue((output_dir / "assets" / "packaged-skills").is_dir())
+            self.assertTrue(output_dir.with_suffix(".zip").is_file())
+
+    def test_package_script_install_dry_run_does_not_copy_to_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            output_dir = tmp_path / "obsidian-wiki-install"
+            target = tmp_path / "codex" / "skills"
+
+            result = subprocess.run(
+                [
+                    str(ROOT / "package.sh"),
+                    "--output",
+                    str(output_dir),
+                    "--target",
+                    str(target),
+                    "--install",
+                    "--dry-run",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn(
+                f"Would copy packaged skill to: {target / 'obsidian-wiki-install'}",
+                result.stdout,
+            )
+            self.assertFalse(output_dir.exists())
+            self.assertFalse(target.exists())
 
     def test_query_help_documents_phase_4_flags(self):
         result = self.run_helper("query", "--help")

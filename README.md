@@ -34,14 +34,31 @@ curl -fsSL https://raw.githubusercontent.com/huangc28/project-obsidian-wiki/main
 Packaged bootstrap build:
 
 ```bash
-python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py package --force --archive
+./package.sh --force --archive
 ```
 
-The build writes `dist/obsidian-wiki-install/` and, with `--archive`, `dist/obsidian-wiki-install.zip`. Install that single bootstrap skill, restart Codex, then run:
+This turns the runtime skills into one packaged installer skill:
+
+- packaged skill directory: `dist/obsidian-wiki-install/`
+- packaged skill entry: `dist/obsidian-wiki-install/SKILL.md`
+- bundled runtime skills: `dist/obsidian-wiki-install/assets/packaged-skills/`
+- optional archive: `dist/obsidian-wiki-install.zip`
+
+Install that single bootstrap skill, restart Codex, then run:
 
 ```text
 $obsidian-wiki-install
 ```
+
+The packaged installer installs the runtime Codex skills. Then run `$obsidian-wiki-init` inside a target Git repository to create or update that repo's `Wiki/` layer.
+
+To also copy the packaged installer skill into Codex's skills directory:
+
+```bash
+./package.sh --force --archive --install
+```
+
+The default copy destination is `${CODEX_HOME:-~/.codex}/skills/obsidian-wiki-install`. Use `--target PATH` to choose another Codex skills directory.
 
 Maintainer install from a repo checkout:
 
@@ -127,6 +144,7 @@ SKILL=./skills/project-obsidian-wiki
 
 python3 "$SKILL/scripts/obsidian_wiki.py" init --dry-run
 python3 "$SKILL/scripts/obsidian_wiki.py" init
+./package.sh --force --archive
 python3 "$SKILL/scripts/obsidian_wiki.py" package --force --archive
 python3 "$SKILL/scripts/obsidian_wiki.py" lint
 python3 "$SKILL/scripts/obsidian_wiki.py" query "What does the wiki cover?"
