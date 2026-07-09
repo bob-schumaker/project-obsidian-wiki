@@ -13,6 +13,7 @@ Recognized trigger phrases:
 - `obsidian-wiki-lint`
 - `obsidian-wiki-query`
 - `obsidian-wiki-ingest`
+- `obsidian-wiki-install`
 
 ## Protocol
 
@@ -92,6 +93,12 @@ Run tests after package changes:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+```
+
+Build the packaged bootstrap installer skill from a repo checkout:
+
+```bash
+python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py package --force --archive
 ```
 
 ## Related

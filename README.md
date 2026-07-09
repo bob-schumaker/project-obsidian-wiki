@@ -10,7 +10,8 @@ This repo is the reusable Codex package source. It includes:
 
 - `project-obsidian-wiki` main skill.
 - Thin alias skills: `obsidian-wiki-init`, `obsidian-wiki-lint`, `obsidian-wiki-query`, `obsidian-wiki-ingest`.
-- A Python standard-library helper for deterministic init, lint, query support packets, bounded ingest logging, and install.
+- `obsidian-wiki-install`, a bootstrap installer skill for packaged installs.
+- A Python standard-library helper for deterministic init, lint, query support packets, bounded ingest logging, install, and package builds.
 
 Main skill source: `skills/project-obsidian-wiki/SKILL.md`.
 
@@ -30,7 +31,19 @@ Preview without writing:
 curl -fsSL https://raw.githubusercontent.com/huangc28/project-obsidian-wiki/main/install.sh | bash -s -- --dry-run
 ```
 
-Manual install from a clone:
+Packaged bootstrap build:
+
+```bash
+python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py package --force --archive
+```
+
+The build writes `dist/obsidian-wiki-install/` and, with `--archive`, `dist/obsidian-wiki-install.zip`. Install that single bootstrap skill, restart Codex, then run:
+
+```text
+$obsidian-wiki-install
+```
+
+Maintainer install from a repo checkout:
 
 ```bash
 python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py install
@@ -114,6 +127,7 @@ SKILL=./skills/project-obsidian-wiki
 
 python3 "$SKILL/scripts/obsidian_wiki.py" init --dry-run
 python3 "$SKILL/scripts/obsidian_wiki.py" init
+python3 "$SKILL/scripts/obsidian_wiki.py" package --force --archive
 python3 "$SKILL/scripts/obsidian_wiki.py" lint
 python3 "$SKILL/scripts/obsidian_wiki.py" query "What does the wiki cover?"
 python3 "$SKILL/scripts/obsidian_wiki.py" ingest \
@@ -126,6 +140,7 @@ python3 "$SKILL/scripts/obsidian_wiki.py" ingest \
 Key flags:
 
 - `install`: `--target`, `--dry-run`, `--force`, `--uninstall`
+- `package`: `--output`, `--dry-run`, `--force`, `--archive`
 - `init`: `--dry-run`, `--no-patch-agents`
 - `lint`: `--json`
 - `query`: `--consulted PAGE`, `--key-insight TEXT`, `--not-covered`, `--json`

@@ -41,15 +41,19 @@ REQUIRED_FILES = tuple(
         "Wiki/synthesis/.gitkeep",
     )
 )
-INSTALL_SKILL_NAMES = (
+RUNTIME_SKILL_NAMES = (
     "project-obsidian-wiki",
     "obsidian-wiki-init",
     "obsidian-wiki-lint",
     "obsidian-wiki-query",
     "obsidian-wiki-ingest",
 )
+INSTALLER_SKILL_NAME = "obsidian-wiki-install"
+INSTALL_SKILL_NAMES = (*RUNTIME_SKILL_NAMES, INSTALLER_SKILL_NAME)
 INSTALL_MARKER_FILE = ".project-obsidian-wiki-install.json"
 INSTALL_MARKER_PACKAGE = "project-obsidian-wiki"
+BUNDLED_SKILLS_ASSET_DIR = pathlib.Path("assets") / "packaged-skills"
+PACKAGE_MANIFEST_RELATIVE_PATH = pathlib.Path("assets") / "package-manifest.json"
 RECOMMENDED_INDEX_LINKS = ("[[overview]]", "[[concepts/ideas]]")
 WIKILINK_PATTERN = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 INLINE_CODE_SPAN_PATTERN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
@@ -264,8 +268,20 @@ def path_is_under(path: pathlib.Path, root: pathlib.Path) -> bool:
     return True
 
 
+def current_skill_root() -> pathlib.Path:
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
 def package_skills_root() -> pathlib.Path:
-    return pathlib.Path(__file__).resolve().parents[2]
+    return current_skill_root().parent
+
+
+def bundled_install_sources_root() -> pathlib.Path:
+    return current_skill_root() / BUNDLED_SKILLS_ASSET_DIR
+
+
+def has_bundled_install_sources() -> bool:
+    return bundled_install_sources_root().is_dir()
 
 
 def default_install_target() -> pathlib.Path:
@@ -275,7 +291,15 @@ def default_install_target() -> pathlib.Path:
     return pathlib.Path.home() / ".codex" / "skills"
 
 
+def default_package_output() -> pathlib.Path:
+    return pathlib.Path("dist") / INSTALLER_SKILL_NAME
+
+
 def install_sources() -> dict[str, pathlib.Path]:
+    bundled_root = bundled_install_sources_root()
+    if bundled_root.is_dir():
+        return {name: bundled_root / name for name in RUNTIME_SKILL_NAMES}
+
     root = package_skills_root()
     return {name: root / name for name in INSTALL_SKILL_NAMES}
 
@@ -317,6 +341,18 @@ def remove_install_target(target: pathlib.Path) -> None:
         target.unlink()
     elif target.is_dir():
         shutil.rmtree(target)
+
+
+def copy_skill_tree(source: pathlib.Path, target: pathlib.Path) -> None:
+    shutil.copytree(
+        source,
+        target,
+        ignore=shutil.ignore_patterns(
+            "__pycache__",
+            "*.pyc",
+            INSTALL_MARKER_FILE,
+        ),
+    )
 
 
 def collect_install_plan(
@@ -419,14 +455,97 @@ def apply_install_plan(
         if action in {"create", "replace", "update"}:
             if target.is_symlink() or target.exists():
                 remove_install_target(target)
-            shutil.copytree(
-                source,
-                target,
-                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
-            )
+            copy_skill_tree(source, target)
             write_install_marker(target, name)
         elif action == "remove":
             remove_install_target(target)
+
+
+def paths_overlap(left: pathlib.Path, right: pathlib.Path) -> bool:
+    return path_is_under(left, right) or path_is_under(right, left)
+
+
+def package_archive_path(output_dir: pathlib.Path) -> pathlib.Path:
+    return output_dir.with_suffix(".zip")
+
+
+def collect_package_conflicts(
+    output_dir: pathlib.Path, force: bool, archive: bool
+) -> list[str]:
+    conflicts: list[str] = []
+    skills_root = package_skills_root()
+    source_paths = [skills_root / name for name in INSTALL_SKILL_NAMES]
+
+    for name, source in zip(INSTALL_SKILL_NAMES, source_paths, strict=True):
+        if not source.is_dir():
+            conflicts.append(f"{name}: source skill directory is missing at {source}")
+
+    for source in source_paths:
+        if source.exists() and paths_overlap(output_dir, source):
+            conflicts.append(f"Package output overlaps source skill directory: {source}")
+
+    if output_dir.exists() and not force:
+        conflicts.append(f"Package output already exists: {output_dir}")
+
+    archive_path = package_archive_path(output_dir)
+    if archive and archive_path.exists() and not force:
+        conflicts.append(f"Package archive already exists: {archive_path}")
+
+    if output_dir.is_symlink():
+        conflicts.append(f"Package output must not be a symlink: {output_dir}")
+
+    return conflicts
+
+
+def write_package_manifest(output_dir: pathlib.Path) -> None:
+    manifest = {
+        "package": INSTALL_MARKER_PACKAGE,
+        "version": VERSION,
+        "packaged_skill": INSTALLER_SKILL_NAME,
+        "bundled_skills": list(RUNTIME_SKILL_NAMES),
+    }
+    manifest_path = output_dir / PACKAGE_MANIFEST_RELATIVE_PATH
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def build_packaged_skill(
+    output_dir: pathlib.Path, archive: bool, force: bool
+) -> pathlib.Path | None:
+    skills_root = package_skills_root()
+    installer_source = skills_root / INSTALLER_SKILL_NAME
+
+    if output_dir.exists():
+        remove_install_target(output_dir)
+
+    copy_skill_tree(installer_source, output_dir)
+
+    scripts_dir = output_dir / "scripts"
+    scripts_dir.mkdir(exist_ok=True)
+    shutil.copy2(pathlib.Path(__file__).resolve(), scripts_dir / "obsidian_wiki.py")
+
+    bundled_root = output_dir / BUNDLED_SKILLS_ASSET_DIR
+    bundled_root.mkdir(parents=True, exist_ok=True)
+    for name in RUNTIME_SKILL_NAMES:
+        copy_skill_tree(skills_root / name, bundled_root / name)
+
+    write_package_manifest(output_dir)
+
+    if not archive:
+        return None
+
+    archive_path = package_archive_path(output_dir)
+    if archive_path.exists() and force:
+        archive_path.unlink()
+    shutil.make_archive(
+        str(archive_path.with_suffix("")),
+        "zip",
+        root_dir=output_dir.parent,
+        base_dir=output_dir.name,
+    )
+    return archive_path
 
 
 def path_has_symlink_component(root: pathlib.Path, relative_path: pathlib.Path) -> bool:
@@ -1866,13 +1985,14 @@ def run_install(args) -> int:
 
     if (
         not args.uninstall
+        and not has_bundled_install_sources()
         and target_dir.resolve(strict=False) == package_skills_root().resolve()
     ):
         print_text_section(
             "Conflicts:",
             [
                 "Install source and target are the same directory.",
-                "Run install.sh from a fresh checkout or temporary clone before installing.",
+                "Run install from a packaged obsidian-wiki-install skill or a fresh temporary checkout.",
             ],
         )
         return 2
@@ -1896,6 +2016,48 @@ def run_install(args) -> int:
         print("Project Obsidian Wiki skills uninstalled from this target.")
     else:
         print("Next: restart Codex, then run $obsidian-wiki-init in a target repo")
+    return 0
+
+
+def run_package(args) -> int:
+    output_dir = pathlib.Path(args.output).expanduser()
+    print(f"Package output: {output_dir}")
+
+    conflicts = collect_package_conflicts(output_dir, args.force, args.archive)
+    if conflicts:
+        print_text_section("Conflicts:", conflicts)
+        return 2
+
+    archive_path = package_archive_path(output_dir)
+    if args.dry_run:
+        print_text_section(
+            "Would build packaged skill:",
+            [
+                output_dir.as_posix(),
+                f"{output_dir / 'scripts' / 'obsidian_wiki.py'}",
+                f"{output_dir / BUNDLED_SKILLS_ASSET_DIR}",
+                f"{output_dir / PACKAGE_MANIFEST_RELATIVE_PATH}",
+            ],
+        )
+        if args.archive:
+            print_text_section("Would build package archive:", [archive_path.as_posix()])
+        print("Dry run only; no package files were written.")
+        return 0
+
+    built_archive = build_packaged_skill(output_dir, args.archive, args.force)
+    print_text_section(
+        "Built packaged skill:",
+        [
+            output_dir.as_posix(),
+            f"bundled skills: {', '.join(RUNTIME_SKILL_NAMES)}",
+        ],
+    )
+    if built_archive is not None:
+        print_text_section("Built package archive:", [built_archive.as_posix()])
+    print(
+        "Next: install the packaged obsidian-wiki-install skill, "
+        "restart Codex, then run $obsidian-wiki-install"
+    )
     return 0
 
 
@@ -2030,6 +2192,33 @@ def build_parser():
         help="remove only Project Obsidian Wiki directories owned by this installer",
     )
     install.set_defaults(func=run_install)
+
+    package = subcommands.add_parser(
+        "package",
+        help="build the packaged obsidian-wiki-install bootstrap skill",
+        description="build the packaged obsidian-wiki-install bootstrap skill",
+    )
+    package.add_argument(
+        "--output",
+        default=str(default_package_output()),
+        help="directory to write; defaults to dist/obsidian-wiki-install",
+    )
+    package.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="report planned package files without writing",
+    )
+    package.add_argument(
+        "--force",
+        action="store_true",
+        help="replace an existing package output directory or archive",
+    )
+    package.add_argument(
+        "--archive",
+        action="store_true",
+        help="also create a zip archive next to the package directory",
+    )
+    package.set_defaults(func=run_package)
 
     lint = subcommands.add_parser("lint", help="lint Wiki structure")
     lint.add_argument("--json", action="store_true", help="render lint findings as JSON")

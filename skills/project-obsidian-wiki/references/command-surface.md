@@ -2,7 +2,7 @@
 
 ## Current Contract
 
-The package exposes one main `project-obsidian-wiki` skill plus thin alias skills for common modes. The deterministic helper is:
+The package exposes one main `project-obsidian-wiki` skill, thin alias skills for common modes, and one packaged bootstrap installer skill. The deterministic helper is:
 
 ```bash
 python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py
@@ -16,6 +16,8 @@ Operational commands are repo-local. The helper resolves the current Git root an
 
 Copies package-owned Codex skill directories into `${CODEX_HOME:-~/.codex}/skills` or an explicit `--target`.
 
+When run from a repo checkout, install copies the repo-local skill directories. When run from the packaged `obsidian-wiki-install` bootstrap skill, install copies bundled runtime skills from `assets/packaged-skills/`; it does not require a project repo clone.
+
 ```bash
 obsidian-wiki install
 obsidian-wiki install --dry-run
@@ -25,6 +27,27 @@ obsidian-wiki install --uninstall
 ```
 
 Install manages only marker-owned skill directories. It does not initialize a repository or patch `AGENTS.md`.
+
+### obsidian-wiki package
+
+Builds the single-skill bootstrap package used for clone-free installs.
+
+```bash
+obsidian-wiki package
+obsidian-wiki package --dry-run
+obsidian-wiki package --output dist/obsidian-wiki-install
+obsidian-wiki package --force
+obsidian-wiki package --archive
+```
+
+The package command writes an `obsidian-wiki-install` skill directory containing:
+
+- `SKILL.md`
+- `scripts/obsidian_wiki.py`
+- `assets/packaged-skills/` with the runtime Project Obsidian Wiki skills
+- `assets/package-manifest.json`
+
+The packaged installer skill is a bootstrap surface only. Running `$obsidian-wiki-install` installs or updates the runtime skills and does not initialize, lint, query, ingest, or mutate a target repository.
 
 ### obsidian-wiki-init
 
@@ -125,5 +148,8 @@ Video sources require transcript, summary, or curated notes before core ingest.
 - `$obsidian-wiki-lint`
 - `$obsidian-wiki-query`
 - `$obsidian-wiki-ingest`
+- `$obsidian-wiki-install`
 
-Each alias reads the main `project-obsidian-wiki` skill and follows its matching mode.
+The mode aliases read the main `project-obsidian-wiki` skill and follow their matching modes.
+
+`$obsidian-wiki-install` follows the installer skill. It uses the local packaged helper when present, or the sibling `project-obsidian-wiki` helper when installed from a full repo layout.

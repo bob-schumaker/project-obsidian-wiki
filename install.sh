@@ -30,4 +30,4 @@ else
 fi
 
 python3 "$install_dir/skills/project-obsidian-wiki/scripts/obsidian_wiki.py" install "$@"
-echo 'Restart Codex, then run $obsidian-wiki-init inside a target vault.'
+echo 'Restart Codex, then run $obsidian-wiki-init inside a target repo.'
