@@ -1,0 +1,70 @@
+# Testing
+
+## Commands
+
+Run the full package suite:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+```
+
+Run targeted suites:
+
+```bash
+python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_init.py
+python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_lint.py
+python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_query.py
+python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_ingest.py
+python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_install.py
+python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_package.py
+```
+
+## Coverage
+
+Init tests cover:
+
+- focused `Wiki/` scaffold creation
+- idempotent reruns
+- refusal outside a Git repository
+- dry-run reporting without writes
+- marker-bounded `AGENTS.md` creation, append, update, and conflict handling
+
+Lint tests cover:
+
+- broken wikilinks
+- missing index entries
+- secret-looking content
+- stale page frontmatter
+- conservative repo-path drift
+- JSON output and fixed finding fields
+- read-only behavior
+
+Query tests cover:
+
+- index-first support packets
+- candidate page extraction from `Wiki/index.md`
+- bounded `Wiki/log.md` query entries
+- not-covered logging
+- rejection of unsafe persisted content
+
+Ingest tests cover:
+
+- text, file, and URL-provenance curated inputs
+- video URL preprocessing requirements
+- existing-page updates before new-page creation
+- explicit reason for new pages
+- frontmatter for new pages
+- log append behavior
+- rejection of secrets, full transcripts/logs, active task state, private data, oversized sources, and parent-directory page targets
+- explicit rejection of `--preserve-raw`
+
+Install/package tests cover:
+
+- copied skill directory ownership markers
+- dry-run, install, update, force, and uninstall behavior
+- package metadata and command-surface docs
+- Python standard-library-only helper imports
+
+## No Dependency Rule
+
+The helper script stays on the Python standard library. Update the import whitelist test only when `obsidian_wiki.py` imports a new standard-library module.
