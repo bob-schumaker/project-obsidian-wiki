@@ -29,27 +29,27 @@ Package build output is generated under `dist/obsidian-wiki-install/` by default
 
 ## Repo Boundary
 
-Project Obsidian Wiki mutation happens only through `obsidian-wiki init`, `lint`, `query`, or `ingest` modes run from inside the intended Git repository. The helper resolves the Git root and operates only under `<git-root>/Wiki`.
+Project Obsidian Wiki mutation happens only through `obsidian-wiki init`, `lint`, `query`, or `ingest` modes run from inside the intended Git repository. The helper resolves the Git root and operates only under `<git-root>/<project-name>-llm-wki`.
 
 Operational commands must not target Obsidian's active/default vault or accept a vault-path override.
 
 The generated wiki structure is:
 
-- `Wiki/sources/`
-- `Wiki/entities/`
-- `Wiki/concepts/`
-- `Wiki/synthesis/`
-- `Wiki/overview.md`
-- `Wiki/index.md`
-- `Wiki/log.md`
+- `<git-root>/<project-name>-llm-wki/sources/`
+- `<git-root>/<project-name>-llm-wki/entities/`
+- `<git-root>/<project-name>-llm-wki/concepts/`
+- `<git-root>/<project-name>-llm-wki/synthesis/`
+- `<git-root>/<project-name>-llm-wki/overview.md`
+- `<git-root>/<project-name>-llm-wki/index.md`
+- `<git-root>/<project-name>-llm-wki/log.md`
 
-Raw captures stay outside `Wiki/` and remain immutable.
+Raw captures stay outside `<git-root>/<project-name>-llm-wki/` and remain immutable.
 
 ## Non-Goals
 
-- Do not create or manage a `Wiki/raw/` scaffold.
+- Do not create or manage a `<git-root>/<project-name>-llm-wki/raw/` scaffold.
 - Do not install Obsidian plugins.
 - Do not write generated wiki pages to global or default Obsidian vaults.
 - Do not configure global Codex state except through explicit install.
 - Do not require a repo checkout for packaged bootstrap installs.
-- Do not store active task state, full transcripts, full logs, secrets, private data, or execution checkpoints in `Wiki/`.
+- Do not store active task state, full transcripts, full logs, secrets, private data, or execution checkpoints in `<git-root>/<project-name>-llm-wki/`.

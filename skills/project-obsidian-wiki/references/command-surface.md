@@ -8,7 +8,7 @@ The package exposes one main `project-obsidian-wiki` skill, thin alias skills fo
 python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py
 ```
 
-Operational commands are repo-local. The helper resolves the current Git root and targets only `<git-root>/Wiki`; it does not use Obsidian's active/default vault and does not accept a vault-path override.
+Operational commands are repo-local. The helper resolves the current Git root and targets only `<git-root>/<project-name>-llm-wki`; it does not use Obsidian's active/default vault and does not accept a vault-path override.
 
 ## Modes
 
@@ -54,7 +54,7 @@ The packaged installer skill is a bootstrap surface only. Running `$obsidian-wik
 Creates the focused Obsidian wiki scaffold:
 
 ```text
-Wiki/
+<project-name>-llm-wki/
 ├── README.md
 ├── AGENTS.md
 ├── index.md
@@ -85,7 +85,7 @@ Read-only checks for:
 - broken wikilinks
 - missing index entries
 - secret-looking content
-- oversized raw-like files if a user-created `Wiki/raw/` exists
+- oversized raw-like files if a user-created `<git-root>/<project-name>-llm-wki/raw/` exists
 - stale `updated:` frontmatter
 - conservative missing repo path references
 
@@ -106,7 +106,7 @@ JSON output:
     {
       "code": "broken_wikilink",
       "message": "Human-readable problem statement.",
-      "path": "Wiki/concepts/agent-memory.md",
+      "path": "<project-name>-llm-wki/concepts/agent-memory.md",
       "remediation": "Actionable repair guidance.",
       "severity": "error"
     }
@@ -140,7 +140,7 @@ obsidian-wiki ingest --text TEXT --title TITLE --new-page PAGE --new-page-reason
 
 Video sources require transcript, summary, or curated notes before core ingest.
 
-`--preserve-raw` is a compatibility flag that returns an error. Raw captures remain immutable outside `Wiki/`.
+`--preserve-raw` is a compatibility flag that returns an error. Raw captures remain immutable outside `<git-root>/<project-name>-llm-wki/`.
 
 ## Alias Skills
 

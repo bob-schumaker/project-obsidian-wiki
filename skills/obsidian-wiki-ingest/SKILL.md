@@ -1,6 +1,6 @@
 ---
 name: obsidian-wiki-ingest
-description: Ingest curated, de-secreted source notes into a repo-local Wiki/ knowledge layer.
+description: Ingest curated, de-secreted source notes into a repo-local <project-name>-llm-wki/ knowledge layer.
 ---
 
 # obsidian-wiki-ingest
@@ -11,11 +11,11 @@ When invoked:
 
 1. Read the `project-obsidian-wiki` skill in the same skill root.
 2. Use `obsidian-vault` and `obsidian-note` for live source reads when needed.
-3. Treat raw sources outside `Wiki/` as immutable.
+3. Treat raw sources outside `<git-root>/<project-name>-llm-wki/` as immutable.
 4. Ingest only curated, de-secreted source text, file content, or URL provenance paired with curated text.
 5. Update existing pages before creating new pages.
 6. Create a new page only with an explicit reason.
-7. Update `<git-root>/Wiki/index.md` when page coverage changes and append `<git-root>/Wiki/log.md`.
+7. Update `<git-root>/<project-name>-llm-wki/index.md` when page coverage changes and append `<git-root>/<project-name>-llm-wki/log.md`.
 
 Never write generated wiki updates to the active/default Obsidian vault. Project Obsidian Wiki operations are repo-local.
 

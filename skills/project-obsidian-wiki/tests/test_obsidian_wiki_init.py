@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,15 @@ For live Obsidian source discovery and reads, use the global Obsidian skills (`o
 
 
 class ObsidianWikiInitTests(unittest.TestCase):
+    def wiki_root(self, repo: Path) -> Path:
+        slug = re.sub(r"[^a-z0-9]+", "-", repo.name.lower()).strip("-")
+        return repo / f"{slug or 'project'}-llm-wki"
+
+    def managed_section(self, repo: Path) -> str:
+        return ROOT_AGENTS_MANAGED_SECTION.replace(
+            "Wiki/", f"{self.wiki_root(repo).name}/"
+        )
+
     def run_git(self, repo: Path, *args: str):
         return subprocess.run(
             ["git", *args],
@@ -87,7 +97,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertEqual(
-                ROOT_AGENTS_MANAGED_SECTION,
+                self.managed_section(repo),
                 (repo / "AGENTS.md").read_text(encoding="utf-8"),
             )
             self.assertIn("Root AGENTS.md: created", output)
@@ -113,7 +123,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertTrue(updated.startswith(original), updated)
-            self.assertIn(ROOT_AGENTS_MANAGED_SECTION, updated)
+            self.assertIn(self.managed_section(repo), updated)
             self.assertIn("Root AGENTS.md: updated", output)
 
     def test_init_appends_to_crlf_agents_without_rewriting_existing_bytes(self):
@@ -135,7 +145,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertTrue(updated.startswith(original), updated)
-            self.assertIn(ROOT_AGENTS_MANAGED_SECTION.encode("utf-8"), updated)
+            self.assertIn(self.managed_section(repo).encode("utf-8"), updated)
             self.assertIn("Root AGENTS.md: updated", output)
 
     def test_init_updates_only_marker_bounded_obsidian_wiki_section(self):
@@ -168,7 +178,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
                 self.marker_external_bytes(updated),
             )
             updated_text = updated.decode("utf-8")
-            self.assertIn(ROOT_AGENTS_MANAGED_SECTION.rstrip("\n"), updated_text)
+            self.assertIn(self.managed_section(repo).rstrip("\n"), updated_text)
             self.assertNotIn("Old wiki instructions", updated_text)
             self.assertIn("Root AGENTS.md: updated", output)
 
@@ -201,7 +211,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
                 self.marker_external_bytes(original),
                 self.marker_external_bytes(updated),
             )
-            self.assertIn(ROOT_AGENTS_MANAGED_SECTION.rstrip("\n").encode("utf-8"), updated)
+            self.assertIn(self.managed_section(repo).rstrip("\n").encode("utf-8"), updated)
             self.assertNotIn(b"Old wiki instructions", updated)
             self.assertIn("Root AGENTS.md: updated", output)
 
@@ -258,11 +268,11 @@ class ObsidianWikiInitTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertFalse((repo / "Wiki").exists())
+            self.assertFalse((self.wiki_root(repo)).exists())
             self.assertFalse((repo / "AGENTS.md").exists())
             self.assertIn("Root AGENTS.md: would create", output)
             self.assertIn("Managed AGENTS.md section:", output)
-            self.assertIn(ROOT_AGENTS_MANAGED_SECTION, output)
+            self.assertIn(self.managed_section(repo), output)
 
     def test_init_no_patch_agents_skips_root_agents_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -276,7 +286,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
-            self.assertTrue((repo / "Wiki" / "index.md").is_file())
+            self.assertTrue((self.wiki_root(repo) / "index.md").is_file())
             self.assertIn("Root AGENTS.md: skipped by --no-patch-agents", output)
 
     def test_init_rejects_invalid_utf8_root_agents_without_writing(self):
@@ -295,7 +305,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
                 output,
             )
             self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
-            self.assertFalse((repo / "Wiki").exists())
+            self.assertFalse((self.wiki_root(repo)).exists())
 
     def test_init_rejects_unmatched_obsidian_wiki_marker_without_writing(self):
         cases = (
@@ -324,7 +334,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
                     self.assertEqual(2, result.returncode, output)
                     self.assertIn(expected, output)
                     self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
-                    self.assertFalse((repo / "Wiki").exists())
+                    self.assertFalse((self.wiki_root(repo)).exists())
 
     def test_init_rejects_duplicate_obsidian_wiki_markers_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -351,7 +361,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertEqual(2, result.returncode, output)
             self.assertIn("AGENTS.md: multiple Project Obsidian Wiki marker pairs", output)
             self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
-            self.assertFalse((repo / "Wiki").exists())
+            self.assertFalse((self.wiki_root(repo)).exists())
 
     def test_init_creates_wiki_at_git_root_from_subdirectory(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -367,16 +377,16 @@ class ObsidianWikiInitTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             expected_files = [
-                "Wiki/README.md",
-                "Wiki/AGENTS.md",
-                "Wiki/index.md",
-                "Wiki/log.md",
-                "Wiki/overview.md",
-                "Wiki/concepts/ideas.md",
-                "Wiki/sources/.gitkeep",
-                "Wiki/entities/.gitkeep",
-                "Wiki/concepts/.gitkeep",
-                "Wiki/synthesis/.gitkeep",
+                f"{self.wiki_root(repo).name}/README.md",
+                f"{self.wiki_root(repo).name}/AGENTS.md",
+                f"{self.wiki_root(repo).name}/index.md",
+                f"{self.wiki_root(repo).name}/log.md",
+                f"{self.wiki_root(repo).name}/overview.md",
+                f"{self.wiki_root(repo).name}/concepts/ideas.md",
+                f"{self.wiki_root(repo).name}/sources/.gitkeep",
+                f"{self.wiki_root(repo).name}/entities/.gitkeep",
+                f"{self.wiki_root(repo).name}/concepts/.gitkeep",
+                f"{self.wiki_root(repo).name}/synthesis/.gitkeep",
             ]
             for relative_path in expected_files:
                 self.assertTrue((repo / relative_path).is_file(), relative_path)
@@ -406,7 +416,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertFalse((repo / "Wiki").exists())
+            self.assertFalse((self.wiki_root(repo)).exists())
             self.assertIn("Resolved Git root:", output)
             self.assertIn("Would create paths:", output)
             self.assertIn("Sources found: README.md", output)
@@ -416,7 +426,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
-            wiki = repo / "Wiki"
+            wiki = self.wiki_root(repo)
             wiki.mkdir()
             (wiki / "sources").write_text("not a directory\n", encoding="utf-8")
 
@@ -424,14 +434,14 @@ class ObsidianWikiInitTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("Wiki/sources: expected directory, found file", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources: expected directory, found file", output)
             self.assertFalse((wiki / "README.md").exists())
 
     def test_dry_run_conflict_reports_plan_and_conflicts_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
-            wiki = repo / "Wiki"
+            wiki = self.wiki_root(repo)
             wiki.mkdir()
             (wiki / "sources").write_text("not a directory\n", encoding="utf-8")
 
@@ -442,7 +452,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertIn("Would create paths:", output)
             self.assertIn("Would skip existing paths:", output)
             self.assertIn("Conflicts:", output)
-            self.assertIn("Wiki/sources: expected directory, found file", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources: expected directory, found file", output)
             self.assertFalse((wiki / "README.md").exists())
 
     def test_init_rejects_symlinked_required_paths_before_writing(self):
@@ -453,14 +463,14 @@ class ObsidianWikiInitTests(unittest.TestCase):
             repo.mkdir()
             outside.mkdir()
             self.init_repo(repo)
-            wiki = repo / "Wiki"
+            wiki = self.wiki_root(repo)
             wiki.symlink_to(outside, target_is_directory=True)
 
             result = self.run_helper(repo, "init")
             output = result.stdout + result.stderr
 
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("Wiki: expected real directory, found symlink", output)
+            self.assertIn("repo-llm-wki: expected real directory, found symlink", output)
             self.assertFalse((outside / "README.md").exists())
 
     def test_init_rejects_symlinked_wiki_before_reading_index(self):
@@ -472,13 +482,13 @@ class ObsidianWikiInitTests(unittest.TestCase):
             outside.mkdir()
             self.init_repo(repo)
             (outside / "index.md").write_bytes(b"\xff\xfeoutside index\n")
-            (repo / "Wiki").symlink_to(outside, target_is_directory=True)
+            (self.wiki_root(repo)).symlink_to(outside, target_is_directory=True)
 
             result = self.run_helper(repo, "init")
             output = result.stdout + result.stderr
 
             self.assertEqual(2, result.returncode, output)
-            self.assertIn("Wiki: expected real directory, found symlink", output)
+            self.assertIn("repo-llm-wki: expected real directory, found symlink", output)
             self.assertNotIn("Traceback", output)
 
     def test_init_rejects_broken_symlinked_required_file_before_writing(self):
@@ -488,7 +498,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             outside_file = parent / "outside-readme.md"
             repo.mkdir()
             self.init_repo(repo)
-            wiki = repo / "Wiki"
+            wiki = self.wiki_root(repo)
             wiki.mkdir()
             (wiki / "README.md").symlink_to(outside_file)
 
@@ -496,14 +506,14 @@ class ObsidianWikiInitTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("Wiki/README.md: expected real file, found symlink", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/README.md: expected real file, found symlink", output)
             self.assertFalse(outside_file.exists())
 
     def test_init_rejects_invalid_existing_index_before_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
-            wiki = repo / "Wiki"
+            wiki = self.wiki_root(repo)
             wiki.mkdir()
             (wiki / "index.md").write_bytes(b"\xff\xfeinvalid index\n")
 
@@ -512,7 +522,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
 
             self.assertEqual(2, result.returncode, output)
             self.assertIn(
-                "Wiki/index.md: expected UTF-8 markdown, could not read",
+                f"{self.wiki_root(repo).name}/index.md: expected UTF-8 markdown, could not read",
                 output,
             )
             self.assertNotIn("Traceback", output)
@@ -523,7 +533,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
-            wiki = repo / "Wiki"
+            wiki = self.wiki_root(repo)
             wiki.mkdir()
             (wiki / "index.md").write_bytes(b"\xff\xfeinvalid index\n")
 
@@ -533,7 +543,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertEqual(2, result.returncode, output)
             self.assertIn("Would create paths:", output)
             self.assertIn(
-                "Wiki/index.md: expected UTF-8 markdown, could not read",
+                f"{self.wiki_root(repo).name}/index.md: expected UTF-8 markdown, could not read",
                 output,
             )
             self.assertNotIn("Traceback", output)
@@ -551,16 +561,16 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertEqual(0, status.returncode, status.stdout + status.stderr)
             self.assertTrue(
-                "?? Wiki/" in status.stdout or "Wiki/" in status.stdout,
+                "?? Wiki/" in status.stdout or f"{self.wiki_root(repo).name}/" in status.stdout,
                 status.stdout,
             )
-            self.assertTrue((repo / "Wiki" / "README.md").exists())
-            self.assertTrue((repo / "Wiki" / "index.md").exists())
-            self.assertTrue((repo / "Wiki" / "sources").is_dir())
-            self.assertTrue((repo / "Wiki" / "entities").is_dir())
-            self.assertTrue((repo / "Wiki" / "concepts" / "ideas.md").exists())
-            self.assertTrue((repo / "Wiki" / "synthesis").is_dir())
-            self.assertTrue((repo / "Wiki" / "overview.md").exists())
+            self.assertTrue((self.wiki_root(repo) / "README.md").exists())
+            self.assertTrue((self.wiki_root(repo) / "index.md").exists())
+            self.assertTrue((self.wiki_root(repo) / "sources").is_dir())
+            self.assertTrue((self.wiki_root(repo) / "entities").is_dir())
+            self.assertTrue((self.wiki_root(repo) / "concepts" / "ideas.md").exists())
+            self.assertTrue((self.wiki_root(repo) / "synthesis").is_dir())
+            self.assertTrue((self.wiki_root(repo) / "overview.md").exists())
 
     def test_rerun_preserves_existing_files_and_reports_missing_index_links(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -571,8 +581,8 @@ class ObsidianWikiInitTests(unittest.TestCase):
             first_output = first.stdout + first.stderr
             self.assertEqual(0, first.returncode, first_output)
 
-            index = repo / "Wiki" / "index.md"
-            overview = repo / "Wiki" / "overview.md"
+            index = self.wiki_root(repo) / "index.md"
+            overview = self.wiki_root(repo) / "overview.md"
             index.write_text("# Custom Index\n\nSentinel\n", encoding="utf-8")
             overview.write_text("# Custom Overview\n\nSentinel\n", encoding="utf-8")
 
@@ -600,7 +610,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
 
             result = self.run_helper(repo, "init")
             output = result.stdout + result.stderr
-            overview = repo / "Wiki" / "overview.md"
+            overview = self.wiki_root(repo) / "overview.md"
 
             self.assertEqual(0, result.returncode, output)
             overview_text = overview.read_text(encoding="utf-8")
@@ -619,13 +629,16 @@ class ObsidianWikiInitTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            readme = (repo / "Wiki" / "README.md").read_text(encoding="utf-8")
-            agents = (repo / "Wiki" / "AGENTS.md").read_text(encoding="utf-8")
-            ideas = (repo / "Wiki" / "concepts" / "ideas.md").read_text(
+            readme = (self.wiki_root(repo) / "README.md").read_text(encoding="utf-8")
+            agents = (self.wiki_root(repo) / "AGENTS.md").read_text(encoding="utf-8")
+            ideas = (self.wiki_root(repo) / "concepts" / "ideas.md").read_text(
                 encoding="utf-8"
             )
 
-            self.assertIn("Raw sources outside `Wiki/` are authoritative", readme)
+            self.assertIn(
+                f"Raw sources outside `{self.wiki_root(repo).name}/` are authoritative",
+                readme,
+            )
             self.assertIn("Use the global Obsidian skills", agents)
             self.assertIn("type: concept", ideas)
             self.assertIn("Use this page for durable ideas", ideas)

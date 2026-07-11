@@ -12,7 +12,7 @@ This directory contains the inspectable default template assets used by `obsidia
 
 ## Ownership
 
-The Project Obsidian Wiki package owns these default `Wiki/` skeleton templates and idempotent init behavior.
+The Project Obsidian Wiki package owns these default `<git-root>/<project-name>-llm-wki/` skeleton templates and idempotent init behavior.
 
 Template changes must stay inside the Project Obsidian Wiki package boundary unless a later plan explicitly adds target-vault initialization behavior.
 
@@ -20,6 +20,6 @@ Template changes must stay inside the Project Obsidian Wiki package boundary unl
 
 Templates must not contain secrets, customer data, logs, database exports, or generated dumps.
 
-Templates must preserve the rule that immutable raw sources outside `Wiki/` win over generated wiki notes.
+Templates must preserve the rule that immutable raw sources outside `<git-root>/<project-name>-llm-wki/` win over generated wiki notes.
 
 Templates must keep durable project knowledge separate from `.planning/`, Linear, OMX, workflow files, pull requests, and other volatile task state.

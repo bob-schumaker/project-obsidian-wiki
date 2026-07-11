@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,10 @@ HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
 
 
 class ObsidianWikiIngestTests(unittest.TestCase):
+    def wiki_root(self, repo: Path) -> Path:
+        slug = re.sub(r"[^a-z0-9]+", "-", repo.name.lower()).strip("-")
+        return repo / f"{slug or 'project'}-llm-wki"
+
     def run_git(self, repo: Path, *args: str):
         return subprocess.run(
             ["git", *args],
@@ -180,8 +185,8 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas_path = repo / "Wiki" / "concepts" / "ideas.md"
-            log_path = repo / "Wiki" / "log.md"
+            ideas_path = self.wiki_root(repo) / "concepts" / "ideas.md"
+            log_path = self.wiki_root(repo) / "log.md"
             ideas_before = ideas_path.read_text(encoding="utf-8")
             log_before = log_path.read_text(encoding="utf-8")
 
@@ -319,13 +324,13 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 "--key-idea",
                 "Existing pages receive the durable update first.",
             )
-            ideas = (repo / "Wiki" / "concepts" / "ideas.md").read_text(
+            ideas = (self.wiki_root(repo) / "concepts" / "ideas.md").read_text(
                 encoding="utf-8"
             )
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("Existing pages receive the durable update first.", ideas)
-            self.assertFalse((repo / "Wiki" / "concepts" / "new-page.md").exists())
+            self.assertFalse((self.wiki_root(repo) / "concepts" / "new-page.md").exists())
 
     def test_ingest_requires_reason_before_creating_new_page(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -374,8 +379,8 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas_path = repo / "Wiki" / "concepts" / "ideas.md"
-            log_path = repo / "Wiki" / "log.md"
+            ideas_path = self.wiki_root(repo) / "concepts" / "ideas.md"
+            log_path = self.wiki_root(repo) / "log.md"
             ideas_before = ideas_path.read_text(encoding="utf-8")
             log_before = log_path.read_text(encoding="utf-8")
 
@@ -406,8 +411,8 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas_path = repo / "Wiki" / "concepts" / "ideas.md"
-            log_path = repo / "Wiki" / "log.md"
+            ideas_path = self.wiki_root(repo) / "concepts" / "ideas.md"
+            log_path = self.wiki_root(repo) / "log.md"
             outside_log = repo / "outside-log.md"
             outside_log.write_text("outside\n", encoding="utf-8")
             ideas_before = ideas_path.read_text(encoding="utf-8")
@@ -437,7 +442,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            index_path = repo / "Wiki" / "index.md"
+            index_path = self.wiki_root(repo) / "index.md"
             outside_index = repo / "outside-index.md"
             outside_index.write_text("outside\n", encoding="utf-8")
             index_path.unlink()
@@ -462,7 +467,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertEqual(2, result.returncode, output)
             self.assertIn("write target must stay inside Wiki", output)
             self.assertFalse(
-                (repo / "Wiki" / "concepts" / "symlink-index.md").exists()
+                (self.wiki_root(repo) / "concepts" / "symlink-index.md").exists()
             )
             self.assertEqual("outside\n", outside_index.read_text(encoding="utf-8"))
 
@@ -492,7 +497,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            overview = repo / "Wiki" / "overview.md"
+            overview = self.wiki_root(repo) / "overview.md"
 
             result = self.run_helper(
                 repo,
@@ -508,7 +513,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 "--key-idea",
                 "Every touched page receives provenance.",
             )
-            ideas = (repo / "Wiki" / "concepts" / "ideas.md").read_text(
+            ideas = (self.wiki_root(repo) / "concepts" / "ideas.md").read_text(
                 encoding="utf-8"
             )
             overview_text = overview.read_text(encoding="utf-8")
@@ -521,7 +526,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            index_path = repo / "Wiki" / "index.md"
+            index_path = self.wiki_root(repo) / "index.md"
             before = index_path.read_text(encoding="utf-8")
 
             existing_result = self.run_helper(
@@ -578,7 +583,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 "--key-idea",
                 "Ingest logs touched pages.",
             )
-            log_text = (repo / "Wiki" / "log.md").read_text(encoding="utf-8")
+            log_text = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("] ingest | Log Source", log_text)
@@ -589,7 +594,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas_path = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas_path = self.wiki_root(repo) / "concepts" / "ideas.md"
             before = ideas_path.read_text(encoding="utf-8")
 
             result = self.run_helper(
@@ -610,7 +615,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertEqual(2, result.returncode, output)
             self.assertIn("Raw preservation is not supported", output)
             self.assertEqual(before, ideas_path.read_text(encoding="utf-8"))
-            self.assertFalse((repo / "Wiki" / "raw").exists())
+            self.assertFalse((self.wiki_root(repo) / "raw").exists())
 
     def test_ingest_rejects_raw_copy_for_duplicate_titles(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -634,13 +639,13 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 self.assertEqual(2, result.returncode, result.stdout + result.stderr)
                 self.assertIn("Raw preservation is not supported", result.stdout)
 
-            self.assertFalse((repo / "Wiki" / "raw").exists())
+            self.assertFalse((self.wiki_root(repo) / "raw").exists())
 
     def test_ingest_rejects_preserve_raw_before_page_write(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas_path = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas_path = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas_before = ideas_path.read_text(encoding="utf-8")
 
             result = self.run_helper(
@@ -679,13 +684,13 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 "--key-idea",
                 "Existing page update is preferred.",
             )
-            ideas = (repo / "Wiki" / "concepts" / "ideas.md").read_text(
+            ideas = (self.wiki_root(repo) / "concepts" / "ideas.md").read_text(
                 encoding="utf-8"
             )
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("Existing page update is preferred.", ideas)
-            self.assertFalse((repo / "Wiki" / "concepts" / "auto-created.md").exists())
+            self.assertFalse((self.wiki_root(repo) / "concepts" / "auto-created.md").exists())
 
     def test_ingest_creates_synthesis_page_without_cross_cutting_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -753,15 +758,15 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertEqual(0, missing_flag.returncode, missing_flag.stdout)
             self.assertEqual(0, wikilink_missing_flag.returncode, wikilink_missing_flag.stdout)
             self.assertTrue(
-                (repo / "Wiki" / "synthesis" / "wikilink-source-note.md").exists()
+                (self.wiki_root(repo) / "synthesis" / "wikilink-source-note.md").exists()
             )
             self.assertEqual(0, summary_result.returncode, summary_result.stdout)
             self.assertTrue(
-                (repo / "Wiki" / "synthesis" / "source-note.md").is_file()
+                (self.wiki_root(repo) / "synthesis" / "source-note.md").is_file()
             )
             self.assertEqual(0, durable_result.returncode, durable_result.stdout)
             self.assertTrue(
-                (repo / "Wiki" / "concepts" / "durable-note.md").is_file()
+                (self.wiki_root(repo) / "concepts" / "durable-note.md").is_file()
             )
 
     def test_ingest_new_page_adds_index_link_once(self):
@@ -788,7 +793,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 )
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
-            index_text = (repo / "Wiki" / "index.md").read_text(encoding="utf-8")
+            index_text = (self.wiki_root(repo) / "index.md").read_text(encoding="utf-8")
             self.assertEqual(1, index_text.count("[[concepts/indexed-topic]]"))
 
     def test_ingest_raw_copy_is_optional(self):
@@ -808,7 +813,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 "--key-idea",
                 "Raw copy is optional.",
             )
-            raw_path = repo / "Wiki" / "raw" / "curated" / "optional-raw-source.md"
+            raw_path = self.wiki_root(repo) / "raw" / "curated" / "optional-raw-source.md"
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertFalse(raw_path.exists())
@@ -830,7 +835,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
                 "--key-idea",
                 "Stable URLs can be provenance only.",
             )
-            raw_path = repo / "Wiki" / "raw" / "curated" / "url-only-source.md"
+            raw_path = self.wiki_root(repo) / "raw" / "curated" / "url-only-source.md"
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("Provenance: https://example.com/source", result.stdout)

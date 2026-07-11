@@ -2,9 +2,9 @@
 
 ## Project
 
-Project Obsidian Wiki is a reusable Codex skill package for creating and maintaining an LLM-generated, repo-local `Wiki/` layer.
+Project Obsidian Wiki is a reusable Codex skill package for creating and maintaining an LLM-generated, repo-local `<project-name>-llm-wki/` vault.
 
-The package adapts the Obsidian LLM-wiki pattern: raw sources outside `Wiki/` are immutable, Codex owns generated wiki pages, and every wiki mutation updates `<git-root>/Wiki/index.md` and `<git-root>/Wiki/log.md`.
+The package adapts the Obsidian LLM-wiki pattern: raw sources outside the project vault are immutable, Codex owns generated wiki pages, and every wiki mutation updates `<git-root>/<project-name>-llm-wki/index.md` and `<git-root>/<project-name>-llm-wki/log.md`.
 
 ## Scope
 
@@ -15,9 +15,9 @@ The package adapts the Obsidian LLM-wiki pattern: raw sources outside `Wiki/` ar
 
 ## Development Rules
 
-- Preserve the focused `Wiki/` structure: `sources/`, `entities/`, `concepts/`, `synthesis/`, `overview.md`, `index.md`, and `log.md`.
+- Preserve the focused `<project-name>-llm-wki/` structure: `sources/`, `entities/`, `concepts/`, `synthesis/`, `overview.md`, `index.md`, and `log.md`.
 - Enforce repo-local operations. Do not add back `--vault-path` or active/default Obsidian vault targeting for `init`, `lint`, `query`, or `ingest`.
-- Do not reintroduce an owned `Wiki/raw/` scaffold. Raw sources stay immutable outside `Wiki/`.
+- Do not reintroduce an owned `<project-name>-llm-wki/raw/` scaffold. Raw sources stay immutable outside the vault.
 - Use marker-bounded `AGENTS.md` patches only.
 - Keep the helper Python standard-library only.
 - Keep install separate from target-repo mutation.

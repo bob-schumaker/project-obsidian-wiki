@@ -23,7 +23,7 @@ python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsid
 
 Init tests cover:
 
-- focused `Wiki/` scaffold creation
+- focused `<git-root>/<project-name>-llm-wki/` scaffold creation
 - idempotent reruns
 - refusal outside a Git repository
 - dry-run reporting without writes
@@ -42,8 +42,8 @@ Lint tests cover:
 Query tests cover:
 
 - index-first support packets
-- candidate page extraction from `Wiki/index.md`
-- bounded `Wiki/log.md` query entries
+- candidate page extraction from `<git-root>/<project-name>-llm-wki/index.md`
+- bounded `<git-root>/<project-name>-llm-wki/log.md` query entries
 - not-covered logging
 - rejection of unsafe persisted content
 

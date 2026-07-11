@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,10 @@ PACKAGE = ROOT / "skills" / "project-obsidian-wiki"
 
 
 class ObsidianWikiPackageTests(unittest.TestCase):
+    def wiki_root(self, repo: Path) -> Path:
+        slug = re.sub(r"[^a-z0-9]+", "-", repo.name.lower()).strip("-")
+        return repo / f"{slug or 'project'}-llm-wki"
+
     def run_helper(self, *args):
         return subprocess.run(
             [sys.executable, str(PACKAGE / "scripts" / "obsidian_wiki.py"), *args],
@@ -69,7 +74,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
 
         self.assertIn("reusable Project Obsidian Wiki Codex skill package", contract)
         self.assertIn("marker-owned skill directories", contract)
-        self.assertIn("Raw captures stay outside `Wiki/`", contract)
+        self.assertIn("Raw captures stay outside `<git-root>/<project-name>-llm-wki/`", contract)
         self.assertIn("obsidian-wiki-install", contract)
         self.assertIn("does not require a project repo clone", contract)
 
@@ -436,7 +441,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "test_obsidian_wiki_query.py",
             "test_obsidian_wiki_ingest.py",
             "index-first support packets",
-            "bounded `Wiki/log.md` query entries",
+            "bounded `<git-root>/<project-name>-llm-wki/log.md` query entries",
             "video URL preprocessing requirements",
             "explicit rejection of `--preserve-raw`",
         ):
@@ -449,7 +454,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "Run targeted suites:",
             'python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_init.py',
             "Init tests cover:",
-            "focused `Wiki/` scaffold creation",
+            "focused `<git-root>/<project-name>-llm-wki/` scaffold creation",
             "refusal outside a Git repository",
             "marker-bounded `AGENTS.md` creation",
         ):
@@ -475,7 +480,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
 
             self.assertEqual(2, result.returncode, output)
             self.assertIn("No git repository found for current directory.", output)
-            self.assertFalse((tmp_path / "Wiki").exists())
+            self.assertFalse((self.wiki_root(tmp_path)).exists())
 
     def test_helper_imports_only_allowed_modules(self):
         allowed = {

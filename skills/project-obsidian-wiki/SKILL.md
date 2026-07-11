@@ -1,6 +1,6 @@
 ---
 name: project-obsidian-wiki
-description: Create and maintain a Codex-managed repo-local Wiki/ layer for Obsidian.
+description: Create and maintain a Codex-managed repo-local <project-name>-llm-wki/ layer for Obsidian.
 ---
 
 # project-obsidian-wiki
@@ -23,15 +23,15 @@ Use the global Obsidian skills only for live Obsidian reads or source discovery:
 - `obsidian-note` for note reads, searches, creates, appends, moves, and opens.
 - `obsidian-vault-health` for read-only structural health reports before repairs.
 
-All Project Obsidian Wiki operations are repo-local. The helper always resolves the current Git root and reads or writes only `<git-root>/Wiki`. It must not target the active/default Obsidian vault or an arbitrary vault path.
+All Project Obsidian Wiki operations are repo-local. The helper always resolves the current Git root and reads or writes only `<git-root>/<project-name>-llm-wki`. It must not target the active/default Obsidian vault or an arbitrary vault path.
 
-Raw sources outside `Wiki/` are immutable. Read them completely when ingesting, but do not modify them as part of wiki maintenance.
+Raw sources outside `<git-root>/<project-name>-llm-wki/` are immutable. Read them completely when ingesting, but do not modify them as part of wiki maintenance.
 
-Codex owns generated files under `Wiki/`: `sources/`, `entities/`, `concepts/`, `synthesis/`, `overview.md`, `index.md`, and `log.md`.
+Codex owns generated files under `<git-root>/<project-name>-llm-wki/`: `sources/`, `entities/`, `concepts/`, `synthesis/`, `overview.md`, `index.md`, and `log.md`.
 
-Use `Wiki/index.md` as the entry point for wiki lookups, then read only task-relevant linked pages.
+Use `<git-root>/<project-name>-llm-wki/index.md` as the entry point for wiki lookups, then read only task-relevant linked pages.
 
-Every wiki mutation must update `Wiki/index.md` when page coverage changes and append a concise entry to `Wiki/log.md`.
+Every wiki mutation must update `<git-root>/<project-name>-llm-wki/index.md` when page coverage changes and append a concise entry to `<git-root>/<project-name>-llm-wki/log.md`.
 
 Every generated wiki page should include `type:`, `tags:`, and `date_updated:` frontmatter. Entity and concept pages should include `source_count:` when support can be counted.
 
@@ -39,9 +39,9 @@ Keep source summaries factual. Put interpretation, contradictions, and cross-sou
 
 ## Modes
 
-`obsidian-wiki-init` creates the initial `<git-root>/Wiki/` skeleton and patches root `AGENTS.md` by default when safe.
+`obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton and patches root `AGENTS.md` by default when safe.
 
-Use `obsidian-wiki init --dry-run` to preview `Wiki/` and `AGENTS.md` effects without writing.
+Use `obsidian-wiki init --dry-run` to preview `<git-root>/<project-name>-llm-wki/` and `AGENTS.md` effects without writing.
 
 Use `obsidian-wiki init --no-patch-agents` to skip root `AGENTS.md` patching intentionally.
 
@@ -51,12 +51,12 @@ Use `obsidian-wiki init --no-patch-agents` to skip root `AGENTS.md` patching int
 
 Query protocol:
 
-1. Read `Wiki/index.md` first.
+1. Read `<git-root>/<project-name>-llm-wki/index.md` first.
 2. Inspect the relevant linked wiki pages before answering.
 3. Cite direct claims with repo-local `[[wikilink]]` citations.
 4. Put synthesis or cross-page reasoning under an `Inference` section.
-5. If `Wiki/` does not currently cover the topic, say that clearly, list pages consulted, and suggest the source type to ingest next.
-6. Append only concise query learnings to `Wiki/log.md`; never store full chat transcripts.
+5. If `<git-root>/<project-name>-llm-wki/` does not currently cover the topic, say that clearly, list pages consulted, and suggest the source type to ingest next.
+6. Append only concise query learnings to `<git-root>/<project-name>-llm-wki/log.md`; never store full chat transcripts.
 
 `obsidian-wiki-ingest` updates durable wiki pages from curated, de-secreted source notes or provenance.
 
@@ -64,18 +64,18 @@ Ingest protocol:
 
 1. Accept curated text, curated file content, or URL provenance paired with curated text.
 2. Video sources require transcript, summary, or curated notes before core ingest.
-3. Read raw sources using the global Obsidian skills when they live in an Obsidian vault, but write generated wiki updates only to `<git-root>/Wiki`.
-4. Create a factual source summary in `Wiki/sources/` when a source is newly processed.
+3. Read raw sources using the global Obsidian skills when they live in an Obsidian vault, but write generated wiki updates only to `<git-root>/<project-name>-llm-wki`.
+4. Create a factual source summary in `<git-root>/<project-name>-llm-wki/sources/` when a source is newly processed.
 5. Update entity and concept pages before creating new pages.
 6. Create a new page only with an explicit reason.
 7. Record contradictions explicitly; do not silently overwrite prior claims.
-8. Update `Wiki/index.md`, update `Wiki/overview.md` if the big picture changed, and append `Wiki/log.md`.
+8. Update `<git-root>/<project-name>-llm-wki/index.md`, update `<git-root>/<project-name>-llm-wki/overview.md` if the big picture changed, and append `<git-root>/<project-name>-llm-wki/log.md`.
 
-Raw preservation inside `Wiki/` is intentionally unsupported. Keep raw captures in their original vault location and ingest generated summaries or notes.
+Raw preservation inside `<git-root>/<project-name>-llm-wki/` is intentionally unsupported. Keep raw captures in their original vault location and ingest generated summaries or notes.
 
 ## Safety Boundaries
 
-Do not store secrets, credentials, private customer data, auth tokens, full logs, database exports, generated dumps, full transcripts, private data, active task state, execution checkpoints, or unvalidated raw material in `Wiki/`.
+Do not store secrets, credentials, private customer data, auth tokens, full logs, database exports, generated dumps, full transcripts, private data, active task state, execution checkpoints, or unvalidated raw material in `<git-root>/<project-name>-llm-wki/`.
 
 The ingest blast-radius hard cap is 15 touched pages.
 

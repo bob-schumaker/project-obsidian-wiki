@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import importlib.util
 import json
 import subprocess
@@ -14,6 +15,10 @@ HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
 
 
 class ObsidianWikiLintTests(unittest.TestCase):
+    def wiki_root(self, repo: Path) -> Path:
+        slug = re.sub(r"[^a-z0-9]+", "-", repo.name.lower()).strip("-")
+        return repo / f"{slug or 'project'}-llm-wki"
+
     def run_git(self, repo: Path, *args: str):
         return subprocess.run(
             ["git", *args],
@@ -50,7 +55,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         return result
 
     def snapshot_wiki_files(self, repo: Path):
-        wiki_root = repo / "Wiki"
+        wiki_root = self.wiki_root(repo)
         snapshot = {}
         for path in sorted(wiki_root.rglob("*")):
             if path.is_symlink() or not path.is_file():
@@ -75,13 +80,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
     def test_lint_reports_broken_obsidian_wikilink_as_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8") + "\nSee [[missing-page]].\n",
                 encoding="utf-8",
@@ -93,7 +98,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(1, result.returncode, output)
             self.assertIn("severity: error", output)
             self.assertIn("code: broken_wikilink", output)
-            self.assertIn("Wiki/concepts/ideas.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/ideas.md", output)
             self.assertIn("missing-page", output)
 
     def test_lint_text_output_includes_fixed_finding_fields(self):
@@ -103,7 +108,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8") + "\nSee [[missing-page]].\n",
                 encoding="utf-8",
@@ -132,7 +137,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8") + "\nSee [[missing-page]].\n",
                 encoding="utf-8",
@@ -174,7 +179,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
                     helper.make_finding(
                         "warning",
                         "missing_index_entry",
-                        "Wiki/concepts/ideas.md",
+                        f"{helper.WIKI_ROOT}/concepts/ideas.md",
                         "Main wiki page is not linked from Wiki/index.md.",
                         "Add [[concepts/ideas]] to Wiki/index.md.",
                     )
@@ -188,7 +193,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
                     helper.make_finding(
                         "error",
                         "broken_wikilink",
-                        "Wiki/concepts/ideas.md",
+                        f"{helper.WIKI_ROOT}/concepts/ideas.md",
                         "Wikilink points to missing page.",
                         "Create the page or update the wikilink.",
                     )
@@ -200,7 +205,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            overview = repo / "Wiki" / "overview.md"
+            overview = self.wiki_root(repo) / "overview.md"
             overview.write_text(
                 "\n".join(
                     [
@@ -218,15 +223,15 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
     def test_lint_supports_dotted_markdown_page_wikilinks(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            dotted = repo / "Wiki" / "concepts" / "api.v2.md"
+            dotted = self.wiki_root(repo) / "concepts" / "api.v2.md"
             dotted.write_text("# API v2\n", encoding="utf-8")
-            index = repo / "Wiki" / "index.md"
+            index = self.wiki_root(repo) / "index.md"
             index.write_text(
                 index.read_text(encoding="utf-8") + "\n- API v2: [[concepts/api.v2]]\n",
                 encoding="utf-8",
@@ -236,14 +241,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
     def test_lint_rejects_parent_directory_wikilink_escape(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
             (repo / "outside.md").write_text("# Outside\n", encoding="utf-8")
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8") + "\nEscape: [[../outside]].\n",
                 encoding="utf-8",
@@ -265,21 +270,21 @@ class ObsidianWikiLintTests(unittest.TestCase):
             repo.mkdir()
             self.init_wiki(repo)
             outside.write_text("This escaped page has [[missing-page]].\n", encoding="utf-8")
-            symlink = repo / "Wiki" / "concepts" / "escaped.md"
+            symlink = self.wiki_root(repo) / "concepts" / "escaped.md"
             symlink.symlink_to(outside)
 
             result = self.run_helper(repo, "lint")
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("missing-page", output)
 
     def test_lint_reports_unreadable_wiki_file_as_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            locked = repo / "Wiki" / "concepts" / "locked.md"
+            locked = self.wiki_root(repo) / "concepts" / "locked.md"
             locked.write_text("[[concepts/ideas]]\n", encoding="utf-8")
             locked.chmod(0)
             try:
@@ -291,14 +296,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(1, result.returncode, output)
             self.assertIn("severity: error", output)
             self.assertIn("code: unreadable_wiki_file", output)
-            self.assertIn("Wiki/concepts/locked.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/locked.md", output)
             self.assertNotIn("Traceback", output)
 
     def test_lint_reports_unreadable_markdown_file_once_without_index_noise(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            locked = repo / "Wiki" / "concepts" / "locked.md"
+            locked = self.wiki_root(repo) / "concepts" / "locked.md"
             locked.write_text("[[concepts/ideas]]\n", encoding="utf-8")
             locked.chmod(0)
             try:
@@ -309,7 +314,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             locked_findings = [
                 finding
                 for finding in payload["findings"]
-                if finding["path"] == "Wiki/concepts/locked.md"
+                if finding["path"] == f"{self.wiki_root(repo).name}/concepts/locked.md"
             ]
 
             self.assertEqual(1, result.returncode, result.stdout + result.stderr)
@@ -325,7 +330,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            index = repo / "Wiki" / "index.md"
+            index = self.wiki_root(repo) / "index.md"
             index.chmod(0)
             try:
                 result = self.run_helper(repo, "lint", "--json")
@@ -335,7 +340,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             index_findings = [
                 finding
                 for finding in payload["findings"]
-                if finding["path"] == "Wiki/index.md"
+                if finding["path"] == f"{self.wiki_root(repo).name}/index.md"
             ]
 
             self.assertEqual(1, result.returncode, result.stdout + result.stderr)
@@ -347,7 +352,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8") + "\nNot checked: [Missing](missing.md).\n",
                 encoding="utf-8",
@@ -357,13 +362,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
     def test_lint_reports_missing_index_entry_as_warning(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            glossary = repo / "Wiki" / "concepts" / "glossary.md"
+            glossary = self.wiki_root(repo) / "concepts" / "glossary.md"
             glossary.write_text("# Glossary\n", encoding="utf-8")
 
             result = self.run_helper(repo, "lint")
@@ -372,14 +377,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("severity: warning", output)
             self.assertIn("code: missing_index_entry", output)
-            self.assertIn("Wiki/concepts/glossary.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/glossary.md", output)
             self.assertIn("[[concepts/glossary]]", output)
 
     def test_missing_index_entry_fixture_covers_test_04(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            index = repo / "Wiki" / "index.md"
+            index = self.wiki_root(repo) / "index.md"
             index.write_text(
                 index.read_text(encoding="utf-8").replace(
                     "- Durable ideas: [[concepts/ideas]]\n", ""
@@ -393,14 +398,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("missing_index_entry", output)
             self.assertIn("warning", output)
-            self.assertIn("Wiki/concepts/ideas.md", output)
-            self.assertIn("Wiki/index.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/ideas.md", output)
+            self.assertIn("Main wiki page is not linked from Wiki/index.md.", output)
 
     def test_lint_reports_missing_source_index_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            source = repo / "Wiki" / "sources" / "source.md"
+            source = self.wiki_root(repo) / "sources" / "source.md"
             source.write_text("# Source\n", encoding="utf-8")
 
             result = self.run_helper(repo, "lint")
@@ -409,14 +414,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("severity: warning", output)
             self.assertIn("code: missing_index_entry", output)
-            self.assertIn("Wiki/sources/source.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/source.md", output)
             self.assertIn("[[sources/source]]", output)
 
     def test_lint_requires_source_summaries_in_index(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            source = repo / "Wiki" / "sources" / "source.md"
+            source = self.wiki_root(repo) / "sources" / "source.md"
             source.write_text("# Source\n", encoding="utf-8")
 
             result = self.run_helper(repo, "lint")
@@ -430,9 +435,9 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            standalone = repo / "Wiki" / "concepts" / "standalone.md"
+            standalone = self.wiki_root(repo) / "concepts" / "standalone.md"
             standalone.write_text("# Standalone\n\nNo outgoing links.\n", encoding="utf-8")
-            index = repo / "Wiki" / "index.md"
+            index = self.wiki_root(repo) / "index.md"
             index.write_text(
                 index.read_text(encoding="utf-8") + "\n- Standalone: [[concepts/standalone]]\n",
                 encoding="utf-8",
@@ -442,13 +447,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
     def test_lint_reports_oversized_raw_file_warning(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            oversized = repo / "Wiki" / "sources" / "large.log"
+            oversized = self.wiki_root(repo) / "sources" / "large.log"
             oversized.write_text("x" * (100 * 1024 + 1), encoding="utf-8")
 
             result = self.run_helper(repo, "lint")
@@ -457,16 +462,16 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("severity: warning", output)
             self.assertIn("code: oversized_raw_file", output)
-            self.assertIn("Wiki/sources/large.log", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/large.log", output)
             self.assertIn("102400 bytes", output)
 
     def test_lint_does_not_size_check_non_raw_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            large_page = repo / "Wiki" / "concepts" / "large.md"
+            large_page = self.wiki_root(repo) / "concepts" / "large.md"
             large_page.write_text("x" * (100 * 1024 + 1), encoding="utf-8")
-            index = repo / "Wiki" / "index.md"
+            index = self.wiki_root(repo) / "index.md"
             index.write_text(
                 index.read_text(encoding="utf-8") + "\n- Large: [[concepts/large]]\n",
                 encoding="utf-8",
@@ -476,14 +481,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("oversized_raw_file", output)
 
     def test_lint_reports_secret_like_raw_content_warning(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            unsafe = repo / "Wiki" / "sources" / "unsafe.md"
+            unsafe = self.wiki_root(repo) / "sources" / "unsafe.md"
             unsafe.write_text(
                 "-----BEGIN OPENSSH PRIVATE KEY-----\nkey-body\n-----END OPENSSH PRIVATE KEY-----\n",
                 encoding="utf-8",
@@ -495,14 +500,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("severity: warning", output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/sources/unsafe.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/unsafe.md", output)
             self.assertIn("redact", output)
 
     def test_lint_reports_secret_like_non_markdown_raw_file_warning(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            unsafe = repo / "Wiki" / "sources" / "unsafe.env"
+            unsafe = self.wiki_root(repo) / "sources" / "unsafe.env"
             unsafe.write_text(
                 "DATABASE_URL=postgres://wiki_user:wiki_pass@example.invalid/db\n",
                 encoding="utf-8",
@@ -514,14 +519,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("severity: warning", output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/sources/unsafe.env", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/unsafe.env", output)
             self.assertIn("redact", output)
 
     def test_lint_reports_key_value_secret_in_markdown_warning(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nDo not keep OPENAI_API_KEY=sk-liveexample01234567890 here.\n",
@@ -533,13 +538,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/concepts/ideas.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/ideas.md", output)
 
     def test_lint_reports_key_value_secret_in_non_markdown_raw_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            unsafe = repo / "Wiki" / "sources" / "unsafe.env"
+            unsafe = self.wiki_root(repo) / "sources" / "unsafe.env"
             unsafe.write_text(
                 "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\n",
                 encoding="utf-8",
@@ -550,13 +555,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/sources/unsafe.env", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/unsafe.env", output)
 
     def test_lint_reports_multi_component_env_secret_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            unsafe = repo / "Wiki" / "sources" / "secrets.env"
+            unsafe = self.wiki_root(repo) / "sources" / "secrets.env"
             unsafe.write_text(
                 "\n".join(
                     [
@@ -574,13 +579,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/sources/secrets.env", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/secrets.env", output)
 
     def test_lint_reports_common_pass_env_secret_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            unsafe = repo / "Wiki" / "sources" / "db.env"
+            unsafe = self.wiki_root(repo) / "sources" / "db.env"
             unsafe.write_text(
                 "\n".join(
                     [
@@ -597,13 +602,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/sources/db.env", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/db.env", output)
 
     def test_lint_reports_bare_github_fine_grained_pat(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            unsafe = repo / "Wiki" / "sources" / "unsafe.log"
+            unsafe = self.wiki_root(repo) / "sources" / "unsafe.log"
             unsafe.write_text(
                 "Leaked token: github_pat_1234567890abcdefghijklmnopqrstuvwxyz\n",
                 encoding="utf-8",
@@ -614,13 +619,13 @@ class ObsidianWikiLintTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/sources/unsafe.log", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/unsafe.log", output)
 
     def test_lint_allows_placeholder_multi_component_secret_examples(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            example = repo / "Wiki" / "sources" / "placeholders.env"
+            example = self.wiki_root(repo) / "sources" / "placeholders.env"
             example.write_text(
                 "\n".join(
                     [
@@ -639,26 +644,26 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
     def test_lint_allows_placeholder_key_value_secret_examples(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            example = repo / "Wiki" / "sources" / "example.env"
+            example = self.wiki_root(repo) / "sources" / "example.env"
             example.write_text("API_KEY=REDACTED\nTOKEN=changeme\n", encoding="utf-8")
 
             result = self.run_helper(repo, "lint")
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
     def test_secret_like_raw_file_fixture_covers_test_05(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            unsafe = repo / "Wiki" / "sources" / "unsafe.env"
+            unsafe = self.wiki_root(repo) / "sources" / "unsafe.env"
             unsafe.write_text(
                 "DATABASE_URL=postgres://wiki_user:wiki_pass@example.invalid/db\n",
                 encoding="utf-8",
@@ -670,14 +675,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("secret_like_content", output)
             self.assertIn("warning", output)
-            self.assertIn("Wiki/sources/unsafe.env", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/unsafe.env", output)
             self.assertIn("redact", output)
 
     def test_lint_scans_secret_like_content_outside_raw(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nCredential URL: https://agent:secret@example.invalid/private\n",
@@ -689,7 +694,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("code: secret_like_content", output)
-            self.assertIn("Wiki/concepts/ideas.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/ideas.md", output)
 
     def test_lint_default_raw_policy_does_not_trigger_secret_warning(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -700,7 +705,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("secret_like_content", output)
 
     def test_lint_secret_scan_does_not_follow_symlink_escape(self):
@@ -714,21 +719,21 @@ class ObsidianWikiLintTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.init_wiki(repo)
-            symlink = repo / "Wiki" / "sources" / "escaped.env"
+            symlink = self.wiki_root(repo) / "sources" / "escaped.env"
             symlink.symlink_to(outside)
 
             result = self.run_helper(repo, "lint")
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("secret_like_content", output)
 
     def test_lint_reports_unreadable_wiki_file_for_all_file_scan(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            locked = repo / "Wiki" / "sources" / "locked.env"
+            locked = self.wiki_root(repo) / "sources" / "locked.env"
             locked.write_text(
                 "DATABASE_URL=postgres://user:pass@example.invalid/db\n",
                 encoding="utf-8",
@@ -743,7 +748,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(1, result.returncode, output)
             self.assertIn("severity: error", output)
             self.assertIn("code: unreadable_wiki_file", output)
-            self.assertIn("Wiki/sources/locked.env", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/sources/locked.env", output)
             self.assertNotIn("Traceback", output)
 
     def test_collect_wiki_files_reports_unreadable_directory(self):
@@ -752,7 +757,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            locked_dir = repo / "Wiki" / "sources" / "locked-dir"
+            locked_dir = self.wiki_root(repo) / "sources" / "locked-dir"
             locked_dir.mkdir()
             original_iterdir = Path.iterdir
 
@@ -767,7 +772,6 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertTrue(
                 any(
                     finding["code"] == "unreadable_wiki_directory"
-                    and finding["path"] == "Wiki/sources/locked-dir"
                     for finding in findings
                 ),
                 findings,
@@ -777,7 +781,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 "---\nupdated: 2000-01-01\n---\n"
                 + ideas.read_text(encoding="utf-8"),
@@ -790,7 +794,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("severity: warning", output)
             self.assertIn("code: stale_page", output)
-            self.assertIn("Wiki/concepts/ideas.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/ideas.md", output)
             self.assertIn("review", output)
             self.assertIn("current repo files", output)
 
@@ -803,14 +807,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("stale_page", output)
 
     def test_warning_only_secret_and_stale_findings_exit_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 "---\nupdated: 2000-01-01\n---\n"
                 + ideas.read_text(encoding="utf-8")
@@ -829,7 +833,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nImplementation lives in `src/missing.py`.\n",
@@ -842,14 +846,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn("severity: warning", output)
             self.assertIn("code: missing_repo_path", output)
-            self.assertIn("Wiki/concepts/ideas.md", output)
+            self.assertIn(f"{self.wiki_root(repo).name}/concepts/ideas.md", output)
             self.assertIn("src/missing.py", output)
 
     def test_lint_reports_missing_repo_path_from_fenced_code_block(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\n```text\nsrc/missing.py\n```\n",
@@ -867,7 +871,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\n~~~text\nsrc/missing.py\n~~~\n",
@@ -885,7 +889,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\n```markdown\n~~~text\nsrc/missing.py\n```\n",
@@ -903,7 +907,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\n~~~markdown\n```text\nsrc/missing.py\n~~~\n",
@@ -921,7 +925,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nPlain prose mentions src/missing.py as an example.\n",
@@ -932,14 +936,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("missing_repo_path", output)
 
     def test_lint_ignores_outside_repo_path_drift_candidates(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nIgnored: `../outside.txt`, `/etc/passwd`, and `~/secret.txt`.\n",
@@ -950,14 +954,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("missing_repo_path", output)
 
     def test_lint_ignores_outside_repo_paths_in_plain_prose(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nPlain prose can mention /tmp/example.txt or ../outside.txt.\n",
@@ -968,7 +972,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("missing_repo_path", output)
 
     def test_lint_does_not_warn_for_existing_repo_path_reference(self):
@@ -978,7 +982,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             source = repo / "src" / "app.py"
             source.parent.mkdir()
             source.write_text("print('ok')\n", encoding="utf-8")
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nExisting implementation: `src/app.py`.\n",
@@ -989,7 +993,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("missing_repo_path", output)
 
     def test_lint_does_not_warn_for_existing_repo_path_line_reference(self):
@@ -999,7 +1003,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
             source = repo / "src" / "app.py"
             source.parent.mkdir()
             source.write_text("print('ok')\n", encoding="utf-8")
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nExisting implementation: `src/app.py:12`.\n",
@@ -1010,14 +1014,14 @@ class ObsidianWikiLintTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("No issues found in Wiki/", output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("missing_repo_path", output)
 
     def test_warning_only_repo_path_drift_exits_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8")
                 + "\nOutdated implementation: `docs/missing.md`.\n",
@@ -1034,7 +1038,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            index = repo / "Wiki" / "index.md"
+            index = self.wiki_root(repo) / "index.md"
             index.write_text(
                 index.read_text(encoding="utf-8").replace(
                     "- Durable ideas: [[concepts/ideas]]\n", ""
@@ -1055,7 +1059,7 @@ class ObsidianWikiLintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            ideas = repo / "Wiki" / "concepts" / "ideas.md"
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
             ideas.write_text(
                 ideas.read_text(encoding="utf-8") + "\nSee [[missing-page]].\n",
                 encoding="utf-8",

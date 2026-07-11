@@ -1,6 +1,6 @@
 # Project Obsidian Wiki
 
-Project Obsidian Wiki is a Codex skill package for maintaining an LLM-generated, repo-local `Wiki/` layer for Obsidian-oriented project knowledge.
+Project Obsidian Wiki is a Codex skill package for maintaining an LLM-generated, repo-local `<git-root>/<project-name>-llm-wki/` layer for Obsidian-oriented project knowledge.
 
 It adapts the LLM-wiki pattern from the Obsidian setup guide at <https://gist.githubusercontent.com/kennyg/6c45cace2e1c4e424a28fcd51dd6c25b/raw/da1c0e5843a92f2b4d18e579714ecbd06c7f7dc9/llm-wiki-obsidian-setup.md>: raw sources stay immutable, generated wiki pages are heavily interlinked, and every change updates the index and log.
 
@@ -50,7 +50,7 @@ Install that single bootstrap skill, restart Codex, then run:
 $obsidian-wiki-install
 ```
 
-The packaged installer installs the runtime Codex skills. Then run `$obsidian-wiki-init` inside a target Git repository to create or update that repo's `Wiki/` layer.
+The packaged installer installs the runtime Codex skills. Then run `$obsidian-wiki-init` inside a target Git repository to create or update that repo's `<git-root>/<project-name>-llm-wki/` layer.
 
 To also copy the packaged installer skill into Codex's skills directory:
 
@@ -85,13 +85,13 @@ After initialization:
 ```text
 $obsidian-wiki-lint
 $obsidian-wiki-query: What does this repo wiki know about agent memory?
-$obsidian-wiki-ingest: Add this curated source note to Wiki/concepts/...
+$obsidian-wiki-ingest: Add this curated source note to <project-name>-llm-wki/concepts/...
 ```
 
 ## What Init Produces
 
 ```text
-Wiki/
+<project-name>-llm-wki/
 ├── README.md
 ├── AGENTS.md
 ├── index.md
@@ -112,20 +112,20 @@ Init also patches root `AGENTS.md` with a managed Project Obsidian Wiki section 
 <!-- PROJECT-OBSIDIAN-WIKI:END -->
 ```
 
-Re-running init is idempotent: existing `Wiki/` pages are preserved, missing skeleton files are added, and the managed `AGENTS.md` section is updated in place.
+Re-running init is idempotent: existing `<git-root>/<project-name>-llm-wki/` pages are preserved, missing skeleton files are added, and the managed `AGENTS.md` section is updated in place.
 
-The helper always resolves the current Git root and reads or writes only `<git-root>/Wiki`. It does not use Obsidian's active/default vault, and operational commands do not accept a vault-path override.
+The helper always resolves the current Git root and reads or writes only `<git-root>/<project-name>-llm-wki`. It does not use Obsidian's active/default vault, and operational commands do not accept a vault-path override.
 
 ## Operating Model
 
-- Raw sources outside `Wiki/` are immutable.
-- Codex owns generated pages under `Wiki/`.
-- Read `Wiki/index.md` first for wiki work.
+- Raw sources outside `<git-root>/<project-name>-llm-wki/` are immutable.
+- Codex owns generated pages under `<git-root>/<project-name>-llm-wki/`.
+- Read `<git-root>/<project-name>-llm-wki/index.md` first for wiki work.
 - Use `[[wikilinks]]` heavily for Obsidian graph view.
 - Every generated page gets `type:`, `tags:`, and `date_updated:` frontmatter.
 - Source summaries stay factual; interpretation goes in `concepts/` or `synthesis/`.
 - Contradictions are recorded explicitly instead of silently overwritten.
-- Every wiki mutation updates `Wiki/index.md` when coverage changes and appends `Wiki/log.md`.
+- Every wiki mutation updates `<git-root>/<project-name>-llm-wki/index.md` when coverage changes and appends `<git-root>/<project-name>-llm-wki/log.md`.
 
 ## Obsidian Integration
 

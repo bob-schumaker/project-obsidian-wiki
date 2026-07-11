@@ -12,7 +12,16 @@ import textwrap
 
 
 VERSION = "0.1.0-foundation"
-WIKI_ROOT = pathlib.Path("Wiki")
+def derive_wiki_root(project_name: str) -> pathlib.Path:
+    """Return the repo-local Obsidian vault name for a project directory."""
+    kebab_name = re.sub(r"[^a-z0-9]+", "-", project_name.lower()).strip("-")
+    return pathlib.Path(f"{kebab_name or 'project'}-llm-wki")
+
+
+# This value is configured from the resolved Git root before an operational command
+# reads or writes a wiki. The initial value keeps module-level path tables valid for
+# non-operational commands such as `package` and `--help`.
+WIKI_ROOT = derive_wiki_root(pathlib.Path.cwd().name)
 ROOT_AGENTS_RELATIVE_PATH = pathlib.Path("AGENTS.md")
 ROOT_AGENTS_START_MARKER = "<!-- PROJECT-OBSIDIAN-WIKI:START -->"
 ROOT_AGENTS_END_MARKER = "<!-- PROJECT-OBSIDIAN-WIKI:END -->"
@@ -114,6 +123,43 @@ TEMPLATE_FILES = tuple(
     for relative_path in REQUIRED_FILES
     if relative_path not in GENERATED_FILES
 )
+
+
+def configure_wiki_root(git_root: pathlib.Path) -> None:
+    """Configure all scaffold paths for the resolved repository's vault."""
+    global WIKI_ROOT, REQUIRED_DIRECTORIES, REQUIRED_FILES, GENERATED_FILES, TEMPLATE_FILES
+    WIKI_ROOT = derive_wiki_root(git_root.name)
+    REQUIRED_DIRECTORIES = tuple(
+        WIKI_ROOT / relative_path
+        for relative_path in ("", "sources", "entities", "concepts", "synthesis")
+    )
+    REQUIRED_FILES = tuple(
+        WIKI_ROOT / relative_path
+        for relative_path in (
+            "README.md",
+            "AGENTS.md",
+            "index.md",
+            "log.md",
+            "overview.md",
+            "concepts/ideas.md",
+            "sources/.gitkeep",
+            "entities/.gitkeep",
+            "concepts/.gitkeep",
+            "synthesis/.gitkeep",
+        )
+    )
+    GENERATED_FILES = {
+        WIKI_ROOT / "overview.md",
+        WIKI_ROOT / "sources/.gitkeep",
+        WIKI_ROOT / "entities/.gitkeep",
+        WIKI_ROOT / "concepts/.gitkeep",
+        WIKI_ROOT / "synthesis/.gitkeep",
+    }
+    TEMPLATE_FILES = tuple(
+        relative_path
+        for relative_path in REQUIRED_FILES
+        if relative_path not in GENERATED_FILES
+    )
 FINDING_FIELDS = ("severity", "code", "path", "message", "remediation")
 TEXT_FINDING_LABELS = (
     ("severity", "severity:"),
@@ -170,6 +216,7 @@ def resolve_git_root(cwd: pathlib.Path) -> tuple[pathlib.Path | None, str | None
 def resolve_repo_wiki_root(cwd: pathlib.Path) -> tuple[pathlib.Path | None, str | None]:
     git_root, message = resolve_git_root(cwd)
     if git_root is not None:
+        configure_wiki_root(git_root)
         return git_root, None
     return None, message
 
@@ -205,7 +252,7 @@ def load_template_contents() -> tuple[dict[str, str], list[str]]:
         if template_path.is_file():
             contents[target_path.as_posix()] = template_path.read_text(
                 encoding="utf-8"
-            )
+            ).replace("Wiki/", f"{WIKI_ROOT}/").replace("Wiki", WIKI_ROOT.as_posix())
         else:
             missing.append(template_relative_path.as_posix())
     return contents, missing
@@ -240,7 +287,7 @@ def build_vault_overview(vault_root: pathlib.Path) -> tuple[str, list[str], list
             f"Sources found: {format_source_status(found)}",
             f"Sources skipped: {format_source_status(skipped)}",
             "",
-            "Raw sources outside Wiki/ remain authoritative when they disagree with generated wiki pages.",
+            f"Raw sources outside {WIKI_ROOT}/ remain authoritative when they disagree with generated wiki pages.",
             "",
         ]
     )
@@ -252,11 +299,11 @@ def build_init_file_contents(
 ) -> tuple[dict[str, str], list[str], list[str]]:
     overview, found_sources, skipped_sources = build_vault_overview(vault_root)
     contents = dict(template_contents)
-    contents["Wiki/overview.md"] = overview
-    contents["Wiki/sources/.gitkeep"] = ""
-    contents["Wiki/entities/.gitkeep"] = ""
-    contents["Wiki/concepts/.gitkeep"] = ""
-    contents["Wiki/synthesis/.gitkeep"] = ""
+    contents[(WIKI_ROOT / "overview.md").as_posix()] = overview
+    contents[(WIKI_ROOT / "sources/.gitkeep").as_posix()] = ""
+    contents[(WIKI_ROOT / "entities/.gitkeep").as_posix()] = ""
+    contents[(WIKI_ROOT / "concepts/.gitkeep").as_posix()] = ""
+    contents[(WIKI_ROOT / "synthesis/.gitkeep").as_posix()] = ""
     return contents, found_sources, skipped_sources
 
 
@@ -1081,19 +1128,19 @@ def root_agents_managed_section() -> str:
             ROOT_AGENTS_START_MARKER,
             "## Project Obsidian Wiki",
             "",
-            "Before answering from or changing the generated wiki, read `Wiki/index.md` first, then only task-relevant linked pages.",
+            f"Before answering from or changing the generated wiki, read `{WIKI_ROOT}/index.md` first, then only task-relevant linked pages.",
             "",
-            "Raw sources outside `Wiki/` are immutable. Read them when ingesting, but do not modify them as part of wiki maintenance.",
+            f"Raw sources outside `{WIKI_ROOT}/` are immutable. Read them when ingesting, but do not modify them as part of wiki maintenance.",
             "",
-            "Codex owns generated files under `Wiki/`: source summaries, entity pages, concept pages, synthesis pages, `overview.md`, `index.md`, and `log.md`.",
+            f"Codex owns generated files under `{WIKI_ROOT}/`: source summaries, entity pages, concept pages, synthesis pages, `overview.md`, `index.md`, and `log.md`.",
             "",
-            "Every wiki mutation must update `Wiki/index.md` when page coverage changes and append a concise entry to `Wiki/log.md`.",
+            f"Every wiki mutation must update `{WIKI_ROOT}/index.md` when page coverage changes and append a concise entry to `{WIKI_ROOT}/log.md`.",
             "",
             "Use Obsidian wikilinks heavily. Every generated page should include `type:`, `tags:`, and `date_updated:` frontmatter.",
             "",
             "Keep source summaries factual. Put interpretation, contradictions, and cross-source reasoning in concept or synthesis pages.",
             "",
-            "For live Obsidian source discovery and reads, use the global Obsidian skills (`obsidian-vault` and `obsidian-note`), but write generated wiki updates only to this repository's `Wiki/` directory.",
+            f"For live Obsidian source discovery and reads, use the global Obsidian skills (`obsidian-vault` and `obsidian-note`), but write generated wiki updates only to this repository's `{WIKI_ROOT}/` directory.",
             ROOT_AGENTS_END_MARKER,
             "",
         ]
@@ -1234,14 +1281,14 @@ def apply_agents_patch_plan(git_root: pathlib.Path, plan: dict[str, object]) -> 
 
 
 def collect_missing_index_links(git_root: pathlib.Path) -> tuple[list[str], str | None]:
-    index_path = git_root / "Wiki" / "index.md"
+    index_path = git_root / WIKI_ROOT / "index.md"
     if not index_path.is_file():
         return [], None
 
     try:
         index_text = index_path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
-        return [], "Wiki/index.md: expected UTF-8 markdown, could not read"
+        return [], f"{WIKI_ROOT}/index.md: expected UTF-8 markdown, could not read"
     return [link for link in RECOMMENDED_INDEX_LINKS if link not in index_text], None
 
 
@@ -1329,7 +1376,7 @@ def sort_findings(findings: list[dict[str, str]]) -> list[dict[str, str]]:
 def render_text_findings(findings: list[dict[str, str]]) -> None:
     sorted_findings = sort_findings(findings)
     if not sorted_findings:
-        print("No issues found in Wiki/")
+        print(f"No issues found in {WIKI_ROOT}/")
         return
 
     for index, finding in enumerate(sorted_findings):
@@ -1371,7 +1418,7 @@ def run_lint(args) -> int:
         or wiki_root.is_symlink()
         or not path_is_under(wiki_root, git_root)
     ):
-        print("No Wiki directory found in the resolved Git root.")
+        print(f"No {WIKI_ROOT} directory found in the resolved Git root.")
         return 2
 
     wiki_files, inventory_findings = collect_wiki_files(git_root)
@@ -1436,11 +1483,11 @@ def read_query_index(
         or wiki_root.is_symlink()
         or not path_is_under(wiki_root, git_root)
     ):
-        return None, [], "No Wiki directory found in the resolved Git root."
+        return None, [], f"No {WIKI_ROOT} directory found in the resolved Git root."
 
     index_path = wiki_root / "index.md"
     if not index_path.is_file() or index_path.is_symlink():
-        return None, [], "No Wiki/index.md found in the resolved Git root."
+        return None, [], f"No {WIKI_ROOT}/index.md found in the resolved Git root."
 
     index_text, read_error = read_wiki_text(index_path, git_root)
     if read_error is not None:
@@ -1466,15 +1513,15 @@ def build_query_packet(git_root: pathlib.Path, question: str) -> dict[str, objec
         raise ValueError(error)
     return {
         "question": question,
-        "index_path": "Wiki/index.md",
+        "index_path": f"{WIKI_ROOT}/index.md",
         "candidate_pages": candidate_pages,
         "answer_contract": [
-            "Read Wiki/index.md first.",
+            f"Read {WIKI_ROOT}/index.md first.",
             "Direct claims require [[wikilink]] citations.",
             "Put synthesis or inference under a labeled Inference section.",
         ],
         "not_covered_template": [
-            "Say `Wiki/` does not currently cover the topic.",
+            f"Say `{WIKI_ROOT}/` does not currently cover the topic.",
             "List pages consulted.",
             "Suggest the source type to ingest next.",
         ],
@@ -1556,7 +1603,7 @@ def run_query(args) -> int:
         if args.not_covered:
             title = f"not-covered: {args.question}"
             insight = (
-                "Wiki/ does not currently cover this topic; "
+                f"{WIKI_ROOT}/ does not currently cover this topic; "
                 f"next ingest source type: {source_suggestion}."
             )
         else:
@@ -1809,12 +1856,12 @@ def run_ingest(args) -> int:
         or wiki_root.is_symlink()
         or not path_is_under(wiki_root, git_root)
     ):
-        print("No Wiki directory found in the resolved Git root.")
+        print(f"No {WIKI_ROOT} directory found in the resolved Git root.")
         return 2
     if args.preserve_raw:
         print(
             "Raw preservation is not supported by Project Obsidian Wiki. "
-            "Keep raw sources immutable outside Wiki/ and ingest curated summaries or notes."
+            f"Keep raw sources immutable outside {WIKI_ROOT}/ and ingest curated summaries or notes."
         )
         return 2
 
@@ -2103,7 +2150,7 @@ def run_init(args) -> int:
             return 2
         if missing_index_links:
             print_text_section("Missing recommended index links:", missing_index_links)
-        print("Next: review Wiki/index.md")
+        print(f"Next: review {WIKI_ROOT}/index.md")
         return 0
 
     all_conflicts = [*conflicts, *agents_conflicts]
@@ -2127,7 +2174,7 @@ def run_init(args) -> int:
     print(apply_agents_patch_plan(git_root, agents_plan))
     if missing_index_links:
         print_text_section("Missing recommended index links:", missing_index_links)
-    print("Next: review Wiki/index.md")
+    print(f"Next: review {WIKI_ROOT}/index.md")
     return 0
 
 

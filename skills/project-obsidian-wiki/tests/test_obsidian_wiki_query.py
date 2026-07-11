@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import json
 import subprocess
 import sys
@@ -12,6 +13,10 @@ HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
 
 
 class ObsidianWikiQueryTests(unittest.TestCase):
+    def wiki_root(self, repo: Path) -> Path:
+        slug = re.sub(r"[^a-z0-9]+", "-", repo.name.lower()).strip("-")
+        return repo / f"{slug or 'project'}-llm-wki"
+
     def run_git(self, repo: Path, *args: str):
         return subprocess.run(
             ["git", *args],
@@ -64,7 +69,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertIn("Index: Wiki/index.md", output)
+            self.assertIn(f"Index: {self.wiki_root(repo).name}/index.md", output)
             self.assertIn("Candidate pages:", output)
             self.assertIn("[[concepts/ideas]]", output)
             self.assertIn("[[overview]]", output)
@@ -79,7 +84,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("Answer contract:", output)
-            self.assertIn("Read Wiki/index.md first.", output)
+            self.assertIn(f"Read {self.wiki_root(repo).name}/index.md first.", output)
             self.assertIn("Direct claims require [[wikilink]] citations.", output)
             self.assertIn(
                 "Put synthesis or inference under a labeled Inference section.",
@@ -96,7 +101,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
 
             self.assertEqual(2, result.returncode, output)
             self.assertIn(
-                "No Wiki directory found in the resolved Git root.",
+                f"No {self.wiki_root(repo).name} directory found in the resolved Git root.",
                 output,
             )
 
@@ -104,14 +109,14 @@ class ObsidianWikiQueryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            (repo / "Wiki" / "index.md").unlink()
+            (self.wiki_root(repo) / "index.md").unlink()
 
             result = self.run_helper(repo, "query", "What does the wiki cover?")
             output = result.stdout + result.stderr
 
             self.assertEqual(2, result.returncode, output)
             self.assertIn(
-                "No Wiki/index.md found in the resolved Git root.",
+                f"No {self.wiki_root(repo).name}/index.md found in the resolved Git root.",
                 output,
             )
 
@@ -142,7 +147,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
                 "--key-insight",
                 "Ideas are tracked in the Obsidian wiki.",
             )
-            log_text = (repo / "Wiki" / "log.md").read_text(encoding="utf-8")
+            log_text = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("] query | What ideas are tracked?", log_text)
@@ -164,7 +169,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
                 "--suggest-source",
                 "architecture note",
             )
-            log_text = (repo / "Wiki" / "log.md").read_text(encoding="utf-8")
+            log_text = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("query | not-covered: What does the wiki know about billing?", log_text)
@@ -193,7 +198,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
                 "--key-insight",
                 transcript,
             )
-            log_text = (repo / "Wiki" / "log.md").read_text(encoding="utf-8")
+            log_text = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertNotIn("\n\nFull answer transcript", log_text)
@@ -213,7 +218,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
                 "--key-insight",
                 "Ideas are tracked in the Obsidian wiki.",
             )
-            log_text = (repo / "Wiki" / "log.md").read_text(encoding="utf-8")
+            log_text = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("Pages consulted: [[concepts/ideas]]", log_text)
@@ -222,7 +227,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            log_path = repo / "Wiki" / "log.md"
+            log_path = self.wiki_root(repo) / "log.md"
             before = log_path.read_text(encoding="utf-8")
 
             result = self.run_helper(
@@ -246,7 +251,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            log_path = repo / "Wiki" / "log.md"
+            log_path = self.wiki_root(repo) / "log.md"
             before = log_path.read_text(encoding="utf-8")
 
             result = self.run_helper(
@@ -270,7 +275,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            log_path = repo / "Wiki" / "log.md"
+            log_path = self.wiki_root(repo) / "log.md"
             outside_log = repo / "outside-log.md"
             outside_log.write_text("outside\n", encoding="utf-8")
             log_path.unlink()
@@ -295,11 +300,11 @@ class ObsidianWikiQueryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_wiki(repo)
-            (repo / "Wiki" / "concepts" / "ideas.md").write_text(
+            (self.wiki_root(repo) / "concepts" / "ideas.md").write_text(
                 "# Ideas\n\nIdeas are tracked in the Obsidian wiki.\n",
                 encoding="utf-8",
             )
-            overview = repo / "Wiki" / "overview.md"
+            overview = self.wiki_root(repo) / "overview.md"
             overview.write_text(
                 overview.read_text(encoding="utf-8")
                 + "\nRelated evidence lives in [[concepts/ideas]].\n",
@@ -332,7 +337,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
                 "--key-insight",
                 "Ideas are tracked in the Obsidian wiki.",
             )
-            log_text = (repo / "Wiki" / "log.md").read_text(encoding="utf-8")
+            log_text = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("Pages consulted: [[concepts/ideas]]", log_text)
@@ -354,7 +359,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
                 "billing architecture note",
             )
             output = result.stdout + result.stderr
-            log_text = (repo / "Wiki" / "log.md").read_text(encoding="utf-8")
+            log_text = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
 
             self.assertEqual(0, result.returncode, output)
             self.assertIn("Not-covered template:", output)
@@ -375,7 +380,7 @@ class ObsidianWikiQueryTests(unittest.TestCase):
             payload = json.loads(result.stdout)
 
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            self.assertEqual("Wiki/index.md", payload["index_path"])
+            self.assertEqual(f"{self.wiki_root(repo).name}/index.md", payload["index_path"])
             self.assertIn("[[concepts/ideas]]", payload["candidate_pages"])
             self.assertIn(
                 "Direct claims require [[wikilink]] citations.",

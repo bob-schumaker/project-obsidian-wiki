@@ -1,6 +1,6 @@
 ---
 name: obsidian-wiki-init
-description: Initialize a Codex-managed repo-local Wiki/ layer.
+description: Initialize a Codex-managed repo-local <project-name>-llm-wki/ layer.
 ---
 
 # obsidian-wiki-init
@@ -14,4 +14,4 @@ When invoked:
 3. Run `obsidian-wiki init` by default so the alias initializes or updates the current Git repository immediately.
 4. Run `obsidian-wiki init --dry-run` only when the user asks to preview, dry run, or avoid writes.
 
-Do not initialize `Wiki/` in the active/default Obsidian vault. Project Obsidian Wiki writes only to the current repository's Git root.
+Do not initialize `<git-root>/<project-name>-llm-wki/` in the active/default Obsidian vault. Project Obsidian Wiki writes only to the current repository's Git root.
