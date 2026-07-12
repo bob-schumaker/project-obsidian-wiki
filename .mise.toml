@@ -1,0 +1,104 @@
+[tools]
+python = "3.14.6"
+
+[env]
+
+[_.python]
+venv = ".venv"
+
+[tasks."project-update"]
+run = "bash -c 'set -e; python -m pip install -U pip setuptools wheel' project-update \"$@\"; bash -c 'set -e; for requirements_file in requirements.txt dev-requirements.txt; do if [ -f \"${requirements_file}\" ]; then python -m pip install -r \"${requirements_file}\"; fi; done' project-update \"$@\""
+
+# dot-mise-python:start
+[hooks.enter]
+shell = "bash"
+script = '''
+PROJECT_HISTFILE="${MISE_PROJECT_ROOT}/.bash_custom_history"
+if [ -f "${PROJECT_HISTFILE}" ]; then
+    if [ -n "${HISTFILE+x}" ] && [ "${HISTFILE}" != "${PROJECT_HISTFILE}" ]; then
+        export MISE_PREVIOUS_HISTFILE="${HISTFILE}"
+        export MISE_PREVIOUS_HISTFILE_SET=1
+    fi
+    HISTFILE="${PROJECT_HISTFILE}"
+    export HISTFILE
+    history -c && history -r "${HISTFILE}"
+fi
+
+if [ "$(type -t set-both-title)" = "function" ]; then
+    set-both-title "${MISE_PROJECT_ROOT##*/}"
+fi
+
+__dot_mise_hook_add_venv_bin() {
+    local ENV_DIR=${1:-${VIRTUAL_ENV:-}}
+    if [ -n "${ENV_DIR}" ] && [ -d "${ENV_DIR}" ]; then
+        if [ "$(type -t PATH_add)" = "function" ]; then
+            PATH_add "${ENV_DIR}/bin"
+        elif [ "$(type -t pathprepend)" = "function" ]; then
+            pathprepend "${ENV_DIR}/bin"
+        elif [[ ":${PATH}:" != *":${ENV_DIR}/bin:"* ]]; then
+            PATH="${ENV_DIR}/bin${PATH:+:${PATH}}"
+            export PATH
+        fi
+    fi
+}
+
+
+__dot_mise_hook_remove_venv_bin() {
+    local ENV_DIR=${1:-${VIRTUAL_ENV:-}}
+    if [ -n "${ENV_DIR}" ] && [ -d "${ENV_DIR}" ]; then
+        if [ "$(type -t pathremove)" = "function" ]; then
+            pathremove "${ENV_DIR}/bin"
+        elif [ -n "${PATH:-}" ]; then
+            local NEW_PATH
+            NEW_PATH=$(printf '%s
+' "${PATH}" | awk -v RS=: -v ORS=: -v target="${ENV_DIR}/bin" '$0 != target && $0 != "" { print $0 }')
+            NEW_PATH=${NEW_PATH%:}
+            PATH="${NEW_PATH}"
+            export PATH
+        fi
+    fi
+}
+
+export VIRTUAL_ENV="${MISE_PROJECT_ROOT}/.venv"
+if [ ! -d "${VIRTUAL_ENV}" ]; then
+    python -m venv "${VIRTUAL_ENV}" >/dev/null 2>&1 || true
+fi
+if [ -d "${VIRTUAL_ENV}" ]; then
+    __dot_mise_add_venv_bin "${VIRTUAL_ENV}"
+    python -m pip install -U pip setuptools wheel >/dev/null 2>&1 || true
+    bash -c 'set -e; for requirements_file in requirements.txt dev-requirements.txt; do if [ -f "${requirements_file}" ]; then python -m pip install -r "${requirements_file}" >/dev/null 2>&1 || true; fi; done' >/dev/null 2>&1 || true
+    set_project_path "${MISE_PROJECT_ROOT}" "${VIRTUAL_ENV}"
+fi
+
+if [ -f "${MISE_PROJECT_ROOT}/env_setup" ]; then
+    # shellcheck disable=SC1091
+    source "${MISE_PROJECT_ROOT}/env_setup"
+fi
+'''
+
+[hooks.leave]
+shell = "bash"
+script = '''
+PROJECT_HISTFILE="${MISE_PROJECT_ROOT}/.bash_custom_history"
+if [ -n "${HISTFILE}" ] && [ "${HISTFILE}" = "${PROJECT_HISTFILE}" ] && [ -f "${PROJECT_HISTFILE}" ]; then
+    history -a "${HISTFILE}" 2>/dev/null || history -a 2>/dev/null || true
+fi
+if [ -n "${MISE_PREVIOUS_HISTFILE_SET}" ]; then
+    HISTFILE="${MISE_PREVIOUS_HISTFILE}"
+    export HISTFILE
+    unset MISE_PREVIOUS_HISTFILE MISE_PREVIOUS_HISTFILE_SET
+elif [ -n "${HISTFILE}" ] && [ "${HISTFILE}" = "${PROJECT_HISTFILE}" ]; then
+    unset HISTFILE
+fi
+
+if [ "$(type -t set-both-title)" = "function" ]; then
+    set-both-title
+fi
+
+__dot_mise_remove_venv_bin "${VIRTUAL_ENV}"
+unset VIRTUAL_ENV
+if [ "$(type -t deactivate)" = "function" ]; then
+    deactivate >/dev/null 2>&1 || true
+fi
+'''
+# dot-mise-python:end
