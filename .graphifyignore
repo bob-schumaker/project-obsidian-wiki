@@ -1,0 +1,38 @@
+# Curated semantic knowledge corpus: authored project guidance only.
+/*
+
+!/AGENTS.md
+!/AGENTS.local.md
+!/README.md
+!/memory-bank/
+!/memory-bank/**
+
+# Approved feature specifications preserve requirements and implementation rationale.
+!/specs/
+!/specs/**
+
+# Reviewed work items preserve proposed objectives, constraints, and rationale.
+!/work-items/
+!/work-items/**
+
+!/skills/
+!/skills/obsidian-wiki-ingest/
+!/skills/obsidian-wiki-ingest/SKILL.md
+!/skills/obsidian-wiki-init/
+!/skills/obsidian-wiki-init/SKILL.md
+!/skills/obsidian-wiki-install/
+!/skills/obsidian-wiki-install/SKILL.md
+!/skills/obsidian-wiki-lint/
+!/skills/obsidian-wiki-lint/SKILL.md
+!/skills/obsidian-wiki-query/
+!/skills/obsidian-wiki-query/SKILL.md
+!/skills/project-obsidian-wiki/
+!/skills/project-obsidian-wiki/SKILL.md
+!/skills/project-obsidian-wiki/references/
+!/skills/project-obsidian-wiki/references/**
+
+# Never include generated graph state, executable code, tests, templates, or assets.
+/graphify-out/
+/.graphify-snapshots/
+*.py
+*.sh
