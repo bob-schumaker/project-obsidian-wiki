@@ -84,6 +84,7 @@ Read-only checks for:
 
 - broken wikilinks
 - missing index entries
+- `concept_induction_needed` when at least three source summaries exist but no durable concept page exists beyond `concepts/ideas.md`; this is advisory and requires an LLM review of recurring themes
 - secret-looking content
 - oversized raw-like files if a user-created `<git-root>/<project-name>-llm-wki/raw/` exists
 - stale `updated:` frontmatter

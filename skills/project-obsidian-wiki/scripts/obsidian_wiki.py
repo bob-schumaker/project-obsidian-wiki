@@ -95,6 +95,7 @@ LINE_REFERENCE_PATTERN = re.compile(
 )
 RAW_SIZE_WARNING_BYTES = 100 * 1024
 STALE_AFTER_DAYS = 90
+CONCEPT_INDUCTION_SOURCE_THRESHOLD = 3
 LOG_TITLE_MAX_CHARS = 120
 LOG_INSIGHT_MAX_CHARS = 240
 SHELL_INTERPOLATION_CHARS = frozenset("$`{}()<>|;&")
@@ -995,6 +996,39 @@ def check_stale_pages(
     return findings
 
 
+def check_concept_induction(git_root: pathlib.Path) -> list[dict[str, str]]:
+    """Warn when factual source coverage has outgrown durable interpretation."""
+    wiki_root = git_root / WIKI_ROOT
+    sources_root = wiki_root / "sources"
+    concepts_root = wiki_root / "concepts"
+    source_count = len(
+        [path for path in sources_root.glob("*.md") if path.is_file() and not path.is_symlink()]
+    )
+    durable_concepts = [
+        path
+        for path in concepts_root.glob("*.md")
+        if path.is_file() and not path.is_symlink() and path.name != "ideas.md"
+    ]
+    if source_count < CONCEPT_INDUCTION_SOURCE_THRESHOLD or durable_concepts:
+        return []
+    return [
+        make_finding(
+            "warning",
+            "concept_induction_needed",
+            repo_relative_path(sources_root, git_root),
+            (
+                f"{source_count} source summaries exist, but no durable concept page "
+                "has been created beyond concepts/ideas.md."
+            ),
+            (
+                "Review recurring themes across the sources; create or update a concept "
+                "page with source_count, or record --concept-review none-warranted on "
+                "the next ingest after documenting why no durable concept is supported."
+            ),
+        )
+    ]
+
+
 def is_markdown_fence(line: str) -> bool:
     return markdown_fence_marker(line) is not None
 
@@ -1373,10 +1407,11 @@ def sort_findings(findings: list[dict[str, str]]) -> list[dict[str, str]]:
     )
 
 
-def render_text_findings(findings: list[dict[str, str]]) -> None:
+def render_text_findings(findings: list[dict[str, str]], quiet: bool) -> None:
     sorted_findings = sort_findings(findings)
     if not sorted_findings:
-        print(f"No issues found in {WIKI_ROOT}/")
+        if not quiet:
+            print(f"No issues found in {WIKI_ROOT}/")
         return
 
     for index, finding in enumerate(sorted_findings):
@@ -1391,11 +1426,11 @@ def render_json_findings(findings: list[dict[str, str]]) -> None:
     print(json.dumps({"findings": sorted_findings}, indent=2, sort_keys=True))
 
 
-def render_findings(findings: list[dict[str, str]], as_json: bool) -> None:
+def render_findings(findings: list[dict[str, str]], as_json: bool, quiet: bool) -> None:
     if as_json:
         render_json_findings(findings)
     else:
-        render_text_findings(findings)
+        render_text_findings(findings, quiet)
 
 
 def lint_exit_code(findings: list[dict[str, str]]) -> int:
@@ -1444,9 +1479,10 @@ def run_lint(args) -> int:
         *check_raw_file_sizes(git_root, readable_wiki_files),
         *check_secret_like_content(git_root, readable_wiki_files),
         *check_stale_pages(git_root, markdown_files),
+        *check_concept_induction(git_root),
         *check_repo_path_drift(git_root, markdown_files),
     ]
-    render_findings(findings, args.json)
+    render_findings(findings, args.json, args.quiet)
     return lint_exit_code(findings)
 
 
@@ -1713,9 +1749,11 @@ def normalize_source_record(args) -> tuple[dict[str, str] | None, str | None]:
     }, None
 
 
-def render_ingest_result(result: dict[str, object], as_json: bool) -> None:
+def render_ingest_result(result: dict[str, object], as_json: bool, quiet: bool) -> None:
     if as_json:
         print(json.dumps(result, indent=2, sort_keys=True))
+        return
+    if quiet:
         return
 
     print("Ingest source accepted.")
@@ -1723,6 +1761,7 @@ def render_ingest_result(result: dict[str, object], as_json: bool) -> None:
     print(f"Title: {result['title']}")
     print(f"Provenance: {result['provenance']}")
     print(f"Raw preservation: {result['raw_preservation']}")
+    print(f"Concept review: {result['concept_review']}")
     touched_pages = result.get("touched_pages", [])
     if isinstance(touched_pages, list):
         print("Pages touched:")
@@ -1864,6 +1903,9 @@ def run_ingest(args) -> int:
             f"Keep raw sources immutable outside {WIKI_ROOT}/ and ingest curated summaries or notes."
         )
         return 2
+    if not args.concept_review:
+        print("Ingest requires --concept-review updated or --concept-review none-warranted.")
+        return 2
 
     source_record, error = normalize_source_record(args)
     if error is not None:
@@ -1895,6 +1937,14 @@ def run_ingest(args) -> int:
         return 2
     if len(touched_page_names) > 15:
         print("Ingest touches more than the 15 page hard cap.")
+        return 2
+    concept_pages = [
+        page
+        for page in touched_page_names
+        if pathlib.PurePosixPath(page).parts[:1] == ("concepts",)
+    ]
+    if args.concept_review == "updated" and not concept_pages:
+        print("--concept-review updated requires a concepts/ target or new page.")
         return 2
 
     new_path: pathlib.Path | None = None
@@ -1995,6 +2045,21 @@ def run_ingest(args) -> int:
         except ValueError as error:
             print(str(error))
             return 2
+    try:
+        append_wiki_log_entry(
+            git_root,
+            "concept-review",
+            args.title,
+            concept_pages,
+            (
+                "updated a concept page"
+                if args.concept_review == "updated"
+                else "no durable concept warranted after reviewing recurring themes"
+            ),
+        )
+    except ValueError as error:
+        print(str(error))
+        return 2
 
     result: dict[str, object] = {
         "kind": source_record["kind"],
@@ -2004,8 +2069,9 @@ def run_ingest(args) -> int:
         "target_pages": args.target_page,
         "new_page": args.new_page,
         "touched_pages": touched_pages,
+        "concept_review": args.concept_review,
     }
-    render_ingest_result(result, args.json)
+    render_ingest_result(result, args.json, args.quiet)
     return 0
 
 
@@ -2121,7 +2187,8 @@ def run_init(args) -> int:
         print("Next: cd into the intended repo before running obsidian-wiki init")
         return 2
 
-    print(f"Resolved Git root: {git_root}")
+    if not args.quiet:
+        print(f"Resolved Git root: {git_root}")
     conflicts = find_init_conflicts(git_root)
     template_contents, missing_templates = load_template_contents()
     file_contents, found_sources, skipped_sources = build_init_file_contents(
@@ -2133,10 +2200,11 @@ def run_init(args) -> int:
     )
     agents_conflicts = list(agents_plan["conflicts"])
     if args.dry_run:
-        print_path_section("Would create paths:", would_create)
-        print_path_section("Would skip existing paths:", would_skip)
-        print_source_status(found_sources, skipped_sources)
-        print_agents_patch_plan(agents_plan)
+        if not args.quiet:
+            print_path_section("Would create paths:", would_create)
+            print_path_section("Would skip existing paths:", would_skip)
+            print_source_status(found_sources, skipped_sources)
+            print_agents_patch_plan(agents_plan)
         all_conflicts = [*conflicts, *agents_conflicts]
         if all_conflicts:
             print_text_section("Conflicts:", all_conflicts)
@@ -2150,7 +2218,8 @@ def run_init(args) -> int:
             return 2
         if missing_index_links:
             print_text_section("Missing recommended index links:", missing_index_links)
-        print(f"Next: review {WIKI_ROOT}/index.md")
+        if not args.quiet:
+            print(f"Next: review {WIKI_ROOT}/index.md")
         return 0
 
     all_conflicts = [*conflicts, *agents_conflicts]
@@ -2168,13 +2237,15 @@ def run_init(args) -> int:
         return 2
 
     created, skipped = apply_init_plan(git_root, file_contents)
-    print_path_section("Created paths:", created)
-    print_path_section("Skipped existing paths:", skipped)
-    print_source_status(found_sources, skipped_sources)
-    print(apply_agents_patch_plan(git_root, agents_plan))
+    if not args.quiet:
+        print_path_section("Created paths:", created)
+        print_path_section("Skipped existing paths:", skipped)
+        print_source_status(found_sources, skipped_sources)
+        print(apply_agents_patch_plan(git_root, agents_plan))
     if missing_index_links:
         print_text_section("Missing recommended index links:", missing_index_links)
-    print(f"Next: review {WIKI_ROOT}/index.md")
+    if not args.quiet:
+        print(f"Next: review {WIKI_ROOT}/index.md")
     return 0
 
 
@@ -2207,6 +2278,11 @@ def build_parser():
         "--dry-run",
         action="store_true",
         help="report planned changes without writing files",
+    )
+    init.add_argument(
+        "--quiet",
+        action="store_true",
+        help="suppress routine success and preview output",
     )
     init.add_argument(
         "--no-patch-agents",
@@ -2269,6 +2345,11 @@ def build_parser():
 
     lint = subcommands.add_parser("lint", help="lint Wiki structure")
     lint.add_argument("--json", action="store_true", help="render lint findings as JSON")
+    lint.add_argument(
+        "--quiet",
+        action="store_true",
+        help="suppress the no-issues success message",
+    )
     lint.set_defaults(func=run_lint)
 
     query = subcommands.add_parser(
@@ -2279,6 +2360,11 @@ def build_parser():
     )
     query.add_argument(
         "--json", action="store_true", help="render query support packet as JSON"
+    )
+    query.add_argument(
+        "--quiet",
+        action="store_true",
+        help="accepted for LLM workflows; query evidence remains visible",
     )
     query.add_argument(
         "--consulted",
@@ -2312,6 +2398,11 @@ def build_parser():
         "--url",
         help="source URL used as provenance; pair with --text for curated content",
     )
+    ingest.add_argument(
+        "--quiet",
+        action="store_true",
+        help="suppress routine ingest acknowledgement output",
+    )
     ingest.add_argument("--title", required=True, help="short source title")
     ingest.add_argument(
         "--target-page",
@@ -2332,6 +2423,12 @@ def build_parser():
     )
     ingest.add_argument(
         "--key-idea", required=True, help="concise durable idea to add and log"
+    )
+    ingest.add_argument(
+        "--concept-review",
+        default="",
+        choices=("updated", "none-warranted"),
+        help="explicit result of reviewing recurring themes across the ingest batch",
     )
     ingest.add_argument(
         "--preserve-raw",

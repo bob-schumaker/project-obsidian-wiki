@@ -102,6 +102,16 @@ class ObsidianWikiInitTests(unittest.TestCase):
             )
             self.assertIn("Root AGENTS.md: created", output)
 
+    def test_quiet_dry_run_suppresses_routine_preview_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+
+            result = self.run_helper(repo, "init", "--dry-run", "--quiet")
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual("", result.stdout)
+
     def test_init_appends_obsidian_wiki_section_without_overwriting_existing_agents(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

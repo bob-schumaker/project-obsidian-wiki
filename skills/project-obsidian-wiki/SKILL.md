@@ -45,7 +45,9 @@ Use `obsidian-wiki init --dry-run` to preview `<git-root>/<project-name>-llm-wki
 
 Use `obsidian-wiki init --no-patch-agents` to skip root `AGENTS.md` patching intentionally.
 
-`obsidian-wiki-lint` checks wiki structure, broken wikilinks, missing index entries, secret-looking content, stale pages, and conservative repo-path drift. Keep lint read-only.
+For LLM tool calls, pass `--quiet` to `init`, `lint`, and `ingest` unless the user needs a human-readable progress report. Quiet mode suppresses repeated inputs and routine success messages, while preserving errors, conflicts, lint findings, and query evidence. Query accepts `--quiet`, but its index-first packet remains visible because it is decision-relevant.
+
+`obsidian-wiki-lint` checks wiki structure, broken wikilinks, missing index entries, source-heavy vaults lacking durable concepts, secret-looking content, stale pages, and conservative repo-path drift. Keep lint read-only.
 
 `obsidian-wiki-query` prepares an index-first query support packet and can append bounded query history after the agent answers.
 
@@ -66,10 +68,11 @@ Ingest protocol:
 2. Video sources require transcript, summary, or curated notes before core ingest.
 3. Read raw sources using the global Obsidian skills when they live in an Obsidian vault, but write generated wiki updates only to `<git-root>/<project-name>-llm-wki`.
 4. Create a factual source summary in `<git-root>/<project-name>-llm-wki/sources/` when a source is newly processed.
-5. Update entity and concept pages before creating new pages.
-6. Create a new page only with an explicit reason.
-7. Record contradictions explicitly; do not silently overwrite prior claims.
-8. Update `<git-root>/<project-name>-llm-wki/index.md`, update `<git-root>/<project-name>-llm-wki/overview.md` if the big picture changed, and append `<git-root>/<project-name>-llm-wki/log.md`.
+5. Review the batch for repeated themes before deciding that source summaries are complete.
+6. Create or update a durable concept when a pattern is recurring, cross-source, durable, and supported by the available evidence; include or revise `source_count:` when it can be counted.
+7. Pass `--concept-review updated` only when a `concepts/` page was updated or created. Otherwise pass `--concept-review none-warranted` after explicitly deciding that no durable concept is yet supported; the helper records that decision in the wiki log.
+8. Create a new page only with an explicit reason. Record contradictions explicitly; do not silently overwrite prior claims.
+9. Update `<git-root>/<project-name>-llm-wki/index.md`, update `<git-root>/<project-name>-llm-wki/overview.md` if the big picture changed, and append `<git-root>/<project-name>-llm-wki/log.md`.
 
 Raw preservation inside `<git-root>/<project-name>-llm-wki/` is intentionally unsupported. Keep raw captures in their original vault location and ingest generated summaries or notes.
 

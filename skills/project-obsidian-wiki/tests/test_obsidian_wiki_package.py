@@ -54,9 +54,9 @@ class ObsidianWikiPackageTests(unittest.TestCase):
     def test_obsidian_wiki_init_alias_applies_by_default(self):
         alias = (ROOT / "skills" / "obsidian-wiki-init" / "SKILL.md").read_text()
 
-        self.assertIn("Run `obsidian-wiki init` by default", alias)
+        self.assertIn("Run `obsidian-wiki init --quiet` by default", alias)
         self.assertIn("initializes or updates the current Git repository immediately", alias)
-        self.assertIn("Run `obsidian-wiki init --dry-run` only when", alias)
+        self.assertIn("Run `obsidian-wiki init --dry-run --quiet` only when", alias)
         self.assertNotIn("Prefer `init --dry-run` before writing", alias)
 
     def test_obsidian_wiki_install_skill_documents_bootstrap_flow(self):

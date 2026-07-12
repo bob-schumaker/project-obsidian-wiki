@@ -37,8 +37,20 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         return result
 
     def run_helper(self, cwd: Path, *args: str):
+        command_args = list(args)
+        if command_args and command_args[0] == "ingest" and "--concept-review" not in command_args:
+            concept_review = (
+                "updated"
+                if any(
+                    value.startswith("concepts/")
+                    for index, value in enumerate(command_args)
+                    if index and command_args[index - 1] in {"--target-page", "--new-page"}
+                )
+                else "none-warranted"
+            )
+            command_args.extend(["--concept-review", concept_review])
         return subprocess.run(
-            [sys.executable, str(HELPER), *args],
+            [sys.executable, str(HELPER), *command_args],
             cwd=cwd,
             capture_output=True,
             text=True,
@@ -82,6 +94,76 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertIn("Ingest source accepted.", output)
             self.assertIn("Source kind: text", output)
             self.assertIn("Raw preservation: skipped", output)
+            self.assertIn("Concept review: updated", output)
+
+    def test_quiet_ingest_suppresses_routine_acknowledgement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+
+            result = self.run_helper(
+                repo,
+                "ingest",
+                "--quiet",
+                "--text",
+                "Curated source note.",
+                "--title",
+                "Quiet Ingest",
+                "--target-page",
+                "concepts/ideas",
+                "--key-idea",
+                "Routine acknowledgement is unnecessary.",
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual("", result.stdout)
+
+    def test_ingest_requires_an_explicit_concept_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(HELPER),
+                    "ingest",
+                    "--text",
+                    "Curated source note.",
+                    "--title",
+                    "Review Required",
+                    "--target-page",
+                    "concepts/ideas",
+                    "--key-idea",
+                    "A review decision is required.",
+                ],
+                cwd=repo,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(2, result.returncode)
+            self.assertIn("Ingest requires --concept-review", result.stdout)
+
+    def test_ingest_rejects_updated_review_without_a_concept_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            result = self.run_helper(
+                repo,
+                "ingest",
+                "--text",
+                "Curated source note.",
+                "--title",
+                "Review Mismatch",
+                "--target-page",
+                "overview",
+                "--key-idea",
+                "A concept update must be real.",
+                "--concept-review",
+                "updated",
+            )
+            self.assertEqual(2, result.returncode)
+            self.assertIn("requires a concepts/ target", result.stdout)
 
     def test_ingest_accepts_file_source(self):
         with tempfile.TemporaryDirectory() as tmp:

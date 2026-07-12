@@ -82,6 +82,30 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
+    def test_quiet_lint_suppresses_clean_success_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+
+            result = self.run_helper(repo, "lint", "--quiet")
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual("", result.stdout)
+
+    def test_lint_warns_when_sources_outgrow_durable_concepts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            sources = self.wiki_root(repo) / "sources"
+            for index in range(3):
+                (sources / f"source-{index}.md").write_text("# Source\n", encoding="utf-8")
+
+            result = self.run_helper(repo, "lint")
+            output = result.stdout + result.stderr
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertIn("concept_induction_needed", output)
+
     def test_lint_reports_broken_obsidian_wikilink_as_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

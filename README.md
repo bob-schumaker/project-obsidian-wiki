@@ -152,7 +152,8 @@ python3 "$SKILL/scripts/obsidian_wiki.py" ingest \
   --text "Curated source note." \
   --title "Source note" \
   --target-page concepts/agent-memory \
-  --key-idea "Agent memory patterns should be linked to durable source summaries."
+  --key-idea "Agent memory patterns should be linked to durable source summaries." \
+  --concept-review updated
 ```
 
 Key flags:
@@ -162,7 +163,7 @@ Key flags:
 - `init`: `--dry-run`, `--no-patch-agents`
 - `lint`: `--json`
 - `query`: `--consulted PAGE`, `--key-insight TEXT`, `--not-covered`, `--json`
-- `ingest`: `--text` / `--file` / `--url`, `--title`, `--target-page`, `--new-page`, `--new-page-reason`, `--key-idea`
+- `ingest`: `--text` / `--file` / `--url`, `--title`, `--target-page`, `--new-page`, `--new-page-reason`, `--key-idea`, and the required `--concept-review updated|none-warranted`; use `--quiet` for LLM tool calls to suppress routine acknowledgements.
 
 `--preserve-raw` is intentionally unsupported. Keep raw captures in their original vault location.
 
