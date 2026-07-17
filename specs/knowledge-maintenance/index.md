@@ -29,9 +29,8 @@ item and separates shared constraints from independently reviewable features.
 ## Status and Gates
 
 - Mode: guided.
-- Spec status: draft; council blocking questions are resolved, but user
-  approval is still required before technical `plan.md` and `tasks.md`
-  artifacts are created.
-- Implementation status: not started.
+- Spec status: approved for technical planning on 2026-07-17.
+- Plan and task status: approved for implementation on 2026-07-17.
+- Implementation status: in progress.
 - Deferred work remains explicitly out of the MVP until pilot evidence supports
   a separate feature specification.

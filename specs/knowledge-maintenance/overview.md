@@ -1,6 +1,6 @@
 ---
 type: feature-overview
-status: draft
+status: approved
 version: 0.1.0
 created: 2026-07-16
 ---
@@ -72,7 +72,8 @@ The council questions are resolved for this MVP:
    `ingest --apply --plan FILE`.
 2. The plan contains canonical, exact declared output bytes and bounded target
    pre-states. Hashes and schema/version determine validity; it has no separate
-   time expiry.
+   time expiry. Apply validates the plan and target pre-states only; source
+   changes after analysis do not invalidate the approved exact-output plan.
 3. Same content at different safe locators receives distinct provenance
    receipts that share its normalized content hash.
 4. `purpose.md` is an inert, index-linked `init` artifact. Source-card prose
@@ -82,9 +83,9 @@ The council questions are resolved for this MVP:
    `ingest --recover --rollback` command. It restores the recorded pre-state,
    is idempotent, and is the only recovery behavior in the MVP.
 6. The pilot uses a small non-sensitive Markdown source, an unchanged repeat,
-   source and target drift cases, a secret-bearing rejection fixture, and
-   injected failures at every replacement boundary. Its results are recorded
-   with the package test evidence.
+   target-drift rejection, a secret-bearing rejection fixture, and injected
+   failures at every replacement boundary. Its results are recorded with the
+   package test evidence.
 
 ## Council Findings Adopted
 

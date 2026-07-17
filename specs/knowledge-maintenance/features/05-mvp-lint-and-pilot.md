@@ -1,6 +1,6 @@
 ---
 type: feature-spec
-status: draft
+status: approved
 priority: should
 ---
 
@@ -20,7 +20,7 @@ whether deferred enrichment features justify further specifications.
   reports a stable blocking finding; analyze and apply refuse until idempotent
   rollback recovery completes.
 - [MUST] LP-003: The pilot proves repeatable analysis, secret rejection,
-  successful apply, stale source/target rejection, hostile-plan rejection, and
+  successful apply, stale-target rejection, hostile-plan rejection, and
   injected replacement failure recovery using a small, non-sensitive Markdown
   source plus an unchanged-repeat case.
 - [SHOULD] LP-004: Pilot evidence identifies whether a separate specification

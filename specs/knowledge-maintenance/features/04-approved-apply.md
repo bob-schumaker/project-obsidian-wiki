@@ -1,6 +1,6 @@
 ---
 type: feature-spec
-status: draft
+status: approved
 priority: must
 ---
 
@@ -15,9 +15,10 @@ wiki state is changed.
 
 - [MUST] AA-001: Apply is explicitly user-invoked as `ingest --apply --plan
   FILE` and preserves compatibility with the existing ingest command surface.
-- [MUST] AA-002: Apply validates the canonical plan digest against current
-  source content, plan/schema version, each declared target pre-state, exact
-  output bytes/digests, and the 15-page cap. The plan is untrusted input:
+- [MUST] AA-002: Apply validates the canonical plan digest, plan/schema
+  version, each declared target pre-state, exact output bytes/digests, and the
+  15-page cap. It does not reread source content; source changes after analysis
+  do not invalidate an approved exact-output plan. The plan is untrusted input:
   malformed or unknown schema versions, oversized plans, duplicate/colliding
   paths, absolute/traversal/symlink escapes, and paths outside the repo-local
   wiki are rejected before staging.
@@ -38,8 +39,8 @@ wiki state is changed.
 
 - Given a reviewed, current plan, when apply succeeds, then every changed page
   is reflected in the index and log according to existing mutation rules.
-- Given a changed source or target page, when apply runs, then it makes no
-  write and directs the user to re-analyze.
+- Given a changed target page, when apply runs, then it makes no write and
+  directs the user to re-analyze.
 - Given a write-set validation failure, when apply exits, then the generated
   vault has no partial page, index, or log changes.
 - Given an injected replacement failure, when apply exits, then a recovery

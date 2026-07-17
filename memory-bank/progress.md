@@ -10,6 +10,8 @@
 - The knowledge-maintenance specification resolves the plan-before-apply
   transaction boundary: exact approved bytes, bounded drift checks, and
   rollback-only recovery; implementation has not started.
+- Technical `plan.md` and `tasks.md` are drafted; the user selected plan-only
+  apply validation, so source changes after analysis do not invalidate a plan.
 
 ## In Flight
 

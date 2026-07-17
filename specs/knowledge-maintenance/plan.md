@@ -1,0 +1,163 @@
+---
+type: implementation-plan
+status: approved
+created: 2026-07-17
+---
+
+# Knowledge-Maintenance Implementation Plan
+
+## Spec Trace and Gate
+
+- Authority: [index.md](index.md), [overview.md](overview.md), and Features
+  01–05.
+- Planning approval: user approved on 2026-07-17.
+- Implementation approval: user approved on 2026-07-17.
+
+## Objective
+
+Add a deterministic `analyze → reviewed plan → apply or rollback` ingest loop
+that writes only exact, reviewed plan bytes to the repo-local wiki.
+
+## Current State
+
+`run_ingest` validates curated input and then directly appends or creates wiki
+pages, updates `index.md` for new pages, and appends `log.md`. `run_lint`
+collects read-only findings. The parser currently makes normal-ingest fields
+required unconditionally. Existing path helpers reject traversal and symlinked
+wiki write targets.
+
+## Scope
+
+In scope: purpose-page initialization, source admission and receipts, canonical
+external plans, apply preflight, staging, rollback recovery, lint findings,
+tests, and command documentation.
+
+Out of scope: semantic source-card prose, claim extraction, review queues,
+legacy migration, RAG, publishing, and UI work.
+
+## Architecture and Data Flow
+
+```text
+curated input
+  → admission + deterministic render
+  → external canonical plan (no wiki writes)
+  → validate plan and bounded wiki pre-states
+  → stage exact output bytes + backups
+  → replace outputs → clean
+                    └→ recovery journal → rollback → clean
+```
+
+### Command Modes
+
+- Keep existing normal ingest behavior as the compatibility path.
+- Add `ingest --analyze --plan FILE` for source admission and canonical-plan
+  creation. It accepts the same source and destination inputs as normal ingest,
+  but makes no wiki mutation and refuses to overwrite `FILE`.
+- Add `ingest --apply --plan FILE`. It accepts no source or destination input,
+  validates the plan and current declared target pre-states, and writes exactly
+  the plan’s bytes. Source changes after analysis are intentionally irrelevant.
+- Add `ingest --recover --rollback` as the only recovery mode.
+- Make parser validation mode-aware so existing required normal-ingest fields
+  remain required only for normal/analyze modes.
+
+### Plan and Receipt Contract
+
+Use canonical UTF-8 JSON encoded with stable key ordering and compact
+separators. The format has an explicit version and a whole-plan SHA-256 digest
+computed over the canonical object with its `plan_digest` field omitted; apply
+recomputes that exact digest before trusting any declared output.
+Each output contains a normalized wiki-relative path, expected pre-state
+(`absent` or SHA-256), Base64-encoded exact output bytes, and a per-output
+digest. The applyable plan contains no semantic claims beyond the existing
+mechanically rendered ingest output.
+
+Receipts live in `sources/.ingest-receipts.json` and are written only by apply
+as part of the declared write set. They record schema/tool version, normalized
+content SHA-256, and a safe locator. Inline text uses `inline:<content-sha256>`;
+file input uses `file:<sha256(resolved-path)>`; URL input uses its lowercase
+scheme/host and path after removing credentials, query, and fragment. Same
+content at a new locator creates a new receipt; an exact locator/hash match
+produces a zero-write no-op plan.
+
+The external plan path must resolve outside the wiki. Its leaf must not exist;
+its parent must exist, be a real non-symlink directory, and resolve outside the
+wiki. Analysis refuses every other path shape instead of overwriting or
+following a symlink. Apply treats plan content as untrusted: size, version,
+digest, path, duplicate-target, cap, and declared-output validation all happen
+before staging.
+
+### Transaction and Recovery
+
+Use `synthesis/.ingest-transaction/` for a journal, staged exact outputs, and
+pre-state backups. Create a journal before the first replacement. The journal
+records operation ID, declared targets, pre-state identities, backup locations,
+and replacement progress.
+
+Apply validates every target before staging, then stages and validates the
+complete set. An exception after journal creation leaves `recovery-required`.
+Analyze and apply refuse while that journal exists. `--recover --rollback`
+restores every recorded pre-state (deleting targets whose pre-state was absent),
+verifies the restored state, and removes the journal. Repeating recovery after
+success is harmless.
+
+### Initialization, Lint, and Compatibility
+
+Add an inert index-linked `purpose.md` template and include it in the required
+init shape. Read-only commands do not migrate legacy wikis: missing new
+artifacts produce stable remediation. Lint reports the journal as a stable
+blocking finding and does not index transaction artifacts as wiki content.
+
+## Affected Areas
+
+- `skills/project-obsidian-wiki/scripts/obsidian_wiki.py` — parser, plan
+  serialization, receipts, transaction lifecycle, lint, init, and recovery.
+- `skills/project-obsidian-wiki/assets/templates/obsidian-wiki/` — purpose page
+  template and index link.
+- `skills/project-obsidian-wiki/tests/test_obsidian_wiki_ingest.py` — command,
+  plan, admission, apply, tamper, and recovery fixtures.
+- `skills/project-obsidian-wiki/tests/test_obsidian_wiki_lint.py` — recovery
+  finding and legacy compatibility fixtures.
+- `skills/project-obsidian-wiki/tests/test_obsidian_wiki_init.py` — purpose
+  page and legacy-init expectations.
+- `skills/project-obsidian-wiki/tests/test_obsidian_wiki_package.py` and
+  `references/command-surface.md` — shipped command contract.
+
+## Compatibility and Rollout
+
+Additive commands leave normal ingest behavior and its existing flags intact.
+No legacy wiki is rewritten by lint or analysis. `init` adds `purpose.md` only
+when it is safe to create; legacy remediation remains explicit. There is no
+automatic migration or destructive cleanup.
+
+## Verification Strategy
+
+| Requirements | Evidence | Command |
+| --- | --- | --- |
+| FC-001–004 | init and legacy compatibility tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p 'test_obsidian_wiki_init.py'` |
+| SR-001–006, IA-001–005 | admission, receipt, plan determinism, and no-write tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p 'test_obsidian_wiki_ingest.py'` |
+| AA-001–005, LP-001–003 | apply, tampered-plan, target-drift, crash, recovery, and lint tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests` |
+| Command contract | help and package tests | `python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help` |
+
+## Risks and Mitigations
+
+| Risk | Trigger | Mitigation |
+| --- | --- | --- |
+| Partial replacement | injected or real interruption | journal-before-replace, backups, rollback-only recovery tests |
+| Plan path escape or tampering | malformed external plan | preflight validation before any staging |
+| Compatibility regression | existing ingest tests fail | preserve normal mode and run the full suite |
+| Scope creep into semantics | new generated prose or queues | enforce exact rendered bytes and explicit non-goals |
+| Stale CodeGraph detail | source changes before implementation | re-read relevant symbols at each task start |
+
+## Rejected Alternatives
+
+- Re-rendering content during apply — rejected because it changes the reviewed
+  authorization artifact.
+- Source revalidation at apply — rejected by user choice; target-state and plan
+  integrity are the validity boundary.
+- Commit-forward recovery — rejected for the MVP; rollback has a simpler,
+  auditable end state.
+
+## Plan Approval
+
+- Technical planning: approved 2026-07-17.
+- Implementation: approved 2026-07-17.
