@@ -485,7 +485,9 @@ class ObsidianWikiPackageTests(unittest.TestCase):
     def test_helper_imports_only_allowed_modules(self):
         allowed = {
             "argparse",
+            "base64",
             "datetime",
+            "hashlib",
             "json",
             "os",
             "pathlib",
@@ -494,6 +496,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "subprocess",
             "sys",
             "textwrap",
+            "urllib",
         }
         script = (PACKAGE / "scripts" / "obsidian_wiki.py").read_text()
         imported = set()

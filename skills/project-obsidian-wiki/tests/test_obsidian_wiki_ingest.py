@@ -1,4 +1,6 @@
 from pathlib import Path
+import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -95,6 +97,259 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertIn("Source kind: text", output)
             self.assertIn("Raw preservation: skipped", output)
             self.assertIn("Concept review: updated", output)
+
+    def test_analyze_writes_canonical_external_plan_without_wiki_mutation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            before = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            plan_path = base / "ingest-plan.json"
+
+            result = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(plan_path),
+                "--text", "Curated source note about deterministic plans.",
+                "--title", "Plan Note", "--target-page", "concepts/ideas",
+                "--key-idea", "Plans contain reviewed exact bytes.",
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue(plan_path.is_file())
+            after = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            self.assertEqual(before, after)
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            self.assertEqual(1, plan["format_version"])
+            self.assertEqual("inline:" + plan["admitted_content_sha256"], plan["locator"])
+            digest_payload = dict(plan)
+            digest_payload.pop("plan_digest")
+            canonical = json.dumps(digest_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            self.assertEqual(hashlib.sha256(canonical).hexdigest(), plan["plan_digest"])
+            self.assertEqual(sorted(output["path"] for output in plan["outputs"]), [output["path"] for output in plan["outputs"]])
+            repeat_path = base / "repeat-plan.json"
+            repeat = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(repeat_path),
+                "--text", "Curated source note about deterministic plans.",
+                "--title", "Plan Note", "--target-page", "concepts/ideas",
+                "--key-idea", "Plans contain reviewed exact bytes.",
+            )
+            self.assertEqual(0, repeat.returncode, repeat.stdout + repeat.stderr)
+            self.assertEqual(plan_path.read_bytes(), repeat_path.read_bytes())
+
+    def test_analyze_matching_receipt_is_zero_write_no_op(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            source = "Unchanged curated source."
+            digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
+            receipts = wiki / "sources" / ".ingest-receipts.json"
+            receipts.write_text(json.dumps({"schema_version": 1, "tool_version": "test", "receipts": [{"locator": "inline:" + digest, "content_sha256": digest}]}), encoding="utf-8")
+            before = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            plan_path = base / "no-op.json"
+
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--text", source, "--title", "Unchanged", "--target-page", "concepts/ideas", "--key-idea", "No durable change.")
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            self.assertEqual("no-op", plan["receipt_status"])
+            self.assertEqual([], plan["outputs"])
+            after = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            self.assertEqual(before, after)
+
+    def test_analyze_refuses_wiki_or_existing_plan_paths_without_mutation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            before = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            plan_path = wiki / "analysis.json"
+
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--text", "Safe text.", "--title", "Unsafe plan location", "--target-page", "concepts/ideas", "--key-idea", "Plan locations must be external.")
+
+            self.assertEqual(2, result.returncode)
+            self.assertIn("outside the wiki", result.stdout + result.stderr)
+            self.assertFalse(plan_path.exists())
+            after = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            self.assertEqual(before, after)
+
+    def test_analyze_refuses_plan_parent_with_nested_symlink_ancestor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            real_parent = base / "real" / "plans"
+            real_parent.mkdir(parents=True)
+            linked_parent = base / "linked"
+            self.symlink_or_skip(linked_parent, base / "real", target_is_directory=True)
+            plan_path = linked_parent / "plans" / "analysis.json"
+
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--text", "Safe text.", "--title", "Symlink parent", "--target-page", "concepts/ideas", "--key-idea", "Plan parents must be real.")
+
+            self.assertEqual(2, result.returncode)
+            self.assertIn("ancestry must not contain a symlink", result.stdout + result.stderr)
+            self.assertFalse(plan_path.exists())
+
+    def test_analyze_refuses_plan_parent_with_root_symlink_ancestor(self):
+        root_alias = next(
+            (
+                path
+                for path in (Path("/tmp"), Path("/var"))
+                if path.exists() and path.is_symlink()
+            ),
+            None,
+        )
+        if root_alias is None:
+            self.skipTest("no root-level symlink alias is available on this platform")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            try:
+                with tempfile.TemporaryDirectory(dir=str(root_alias)) as plan_tmp:
+                    plan_path = Path(plan_tmp) / "analysis.json"
+                    result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--text", "Safe text.", "--title", "Root symlink parent", "--target-page", "concepts/ideas", "--key-idea", "Plan parent ancestry must be real.")
+            except OSError as error:
+                self.skipTest(f"root-level symlink alias is not writable: {error}")
+
+            self.assertEqual(2, result.returncode)
+            self.assertIn("ancestry must not contain a symlink", result.stdout + result.stderr)
+            self.assertFalse(plan_path.exists())
+
+    def test_analyze_rejects_duplicate_target_and_new_page_output_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            repeated_plan = base / "repeated.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(repeated_plan), "--text", "Safe text.", "--title", "Duplicate", "--target-page", "concepts/ideas", "--target-page", "concepts/ideas", "--key-idea", "Duplicate targets are invalid.")
+            self.assertEqual(2, result.returncode)
+            self.assertIn("duplicate output path", result.stdout + result.stderr)
+            self.assertFalse(repeated_plan.exists())
+            overlap_plan = base / "overlap.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(overlap_plan), "--text", "Safe text.", "--title", "Overlap", "--target-page", "concepts/ideas", "--new-page", "concepts/ideas", "--new-page-reason", "Exercise duplicate validation.", "--key-idea", "New pages cannot overlap targets.")
+            self.assertEqual(2, result.returncode)
+            self.assertIn("duplicate output path", result.stdout + result.stderr)
+            self.assertFalse(overlap_plan.exists())
+
+    def test_analyze_rejects_collisions_with_automatic_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            log_plan = base / "log-collision.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(log_plan), "--text", "Safe text.", "--title", "Log collision", "--target-page", "concepts/ideas", "--target-page", "log", "--key-idea", "Automatic log output must not collide with target pages.")
+            self.assertEqual(2, result.returncode)
+            self.assertIn("duplicate output path(s): log.md", result.stdout + result.stderr)
+            self.assertFalse(log_plan.exists())
+
+            index_plan = base / "index-collision.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(index_plan), "--text", "Safe text.", "--title", "Index collision", "--target-page", "concepts/ideas", "--target-page", "index", "--new-page", "concepts/index-collision", "--new-page-reason", "Exercise automatic index output collision.", "--key-idea", "Automatic index output must not collide with target pages.")
+            self.assertEqual(2, result.returncode)
+            self.assertIn("duplicate output path(s): index.md", result.stdout + result.stderr)
+            self.assertFalse(index_plan.exists())
+
+    def test_analyze_file_locator_is_hashed_and_source_moves_or_changes_are_not_no_ops(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            first = base / "first.md"
+            second = base / "second.md"
+            first.write_text("Shared curated content.\n", encoding="utf-8")
+            second.write_text("Shared curated content.\n", encoding="utf-8")
+            first_plan = base / "first.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(first_plan), "--file", str(first), "--title", "File", "--target-page", "concepts/ideas", "--key-idea", "File provenance is safe.")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            first_data = json.loads(first_plan.read_text(encoding="utf-8"))
+            expected_first_locator = "file:" + hashlib.sha256(str(first.resolve()).encode("utf-8")).hexdigest()
+            self.assertEqual(expected_first_locator, first_data["locator"])
+
+            digest = first_data["admitted_content_sha256"]
+            (wiki / "sources" / ".ingest-receipts.json").write_text(json.dumps({"receipts": [{"locator": expected_first_locator, "content_sha256": digest}]}), encoding="utf-8")
+            moved_plan = base / "moved.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(moved_plan), "--file", str(second), "--title", "File", "--target-page", "concepts/ideas", "--key-idea", "File provenance is safe.")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            moved_data = json.loads(moved_plan.read_text(encoding="utf-8"))
+            self.assertEqual(digest, moved_data["admitted_content_sha256"])
+            self.assertNotEqual(expected_first_locator, moved_data["locator"])
+            self.assertEqual("new", moved_data["receipt_status"])
+
+            first.write_text("Changed curated content.\n", encoding="utf-8")
+            changed_plan = base / "changed.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(changed_plan), "--file", str(first), "--title", "File", "--target-page", "concepts/ideas", "--key-idea", "File provenance is safe.")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            changed_data = json.loads(changed_plan.read_text(encoding="utf-8"))
+            self.assertNotEqual(digest, changed_data["admitted_content_sha256"])
+            self.assertEqual("new", changed_data["receipt_status"])
+
+    def test_analyze_url_locator_strips_credentials_query_and_fragment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            plan_path = base / "url.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--url", "HTTPS://user@Example.COM/design/note?private=value#section", "--text", "Curated URL content.", "--title", "URL", "--target-page", "concepts/ideas", "--key-idea", "URL locators are sanitized.")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            self.assertEqual("url:https://example.com/design/note", plan["locator"])
+            self.assertNotIn("private=value", plan_path.read_text(encoding="utf-8"))
+            self.assertNotIn("user@", plan_path.read_text(encoding="utf-8"))
+            port_plan_path = base / "url-port.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(port_plan_path), "--url", "https://example.com:8443/design/note", "--text", "Curated URL content.", "--title", "URL", "--target-page", "concepts/ideas", "--key-idea", "URL locators are sanitized.")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            port_plan = json.loads(port_plan_path.read_text(encoding="utf-8"))
+            self.assertEqual("url:https://example.com:8443/design/note", port_plan["locator"])
+            self.assertNotEqual(plan["locator"], port_plan["locator"])
+
+    def test_analyze_rejects_malformed_url_locator_without_traceback_or_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            for url in ("https://example.com:bad/design/note", "https://[example.com/design/note"):
+                with self.subTest(url=url):
+                    plan_path = base / (hashlib.sha256(url.encode("utf-8")).hexdigest() + ".json")
+                    result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--url", url, "--text", "Curated URL content.", "--title", "Malformed URL", "--target-page", "concepts/ideas", "--key-idea", "Malformed URL authorities must be rejected safely.")
+                    output = result.stdout + result.stderr
+                    self.assertEqual(2, result.returncode)
+                    self.assertIn("Could not normalize curated source locator.", output)
+                    self.assertNotIn("Traceback", output)
+                    self.assertNotIn(url, output)
+                    self.assertFalse(plan_path.exists())
+
+    def test_analyze_rejects_unavailable_or_secret_sources_without_plan_or_wiki_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            before = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            missing_plan = base / "missing.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(missing_plan), "--file", str(base / "missing.md"), "--title", "Missing", "--target-page", "concepts/ideas", "--key-idea", "Unavailable sources have no receipt.")
+            self.assertEqual(2, result.returncode)
+            self.assertFalse(missing_plan.exists())
+            secret_plan = base / "secret.json"
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(secret_plan), "--text", "DATABASE_PASSWORD=super-secret-value", "--title", "Secret", "--target-page", "concepts/ideas", "--key-idea", "Unsafe input is rejected.")
+            self.assertEqual(2, result.returncode)
+            self.assertNotIn("super-secret-value", result.stdout + result.stderr)
+            self.assertFalse(secret_plan.exists())
+            after = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            self.assertEqual(before, after)
 
     def test_quiet_ingest_suppresses_routine_acknowledgement(self):
         with tempfile.TemporaryDirectory() as tmp:

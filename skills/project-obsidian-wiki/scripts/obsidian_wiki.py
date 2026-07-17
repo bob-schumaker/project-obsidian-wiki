@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import datetime
+import hashlib
 import json
 import os
 import pathlib
@@ -9,9 +11,13 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import urllib.parse
 
 
 VERSION = "0.1.0-foundation"
+PLAN_FORMAT_VERSION = 1
+RECEIPTS_SCHEMA_VERSION = 1
+INGEST_PAGE_CAP = 15
 def derive_wiki_root(project_name: str) -> pathlib.Path:
     """Return the repo-local Obsidian vault name for a project directory."""
     kebab_name = re.sub(r"[^a-z0-9]+", "-", project_name.lower()).strip("-")
@@ -1781,6 +1787,173 @@ def normalize_source_record(args) -> tuple[dict[str, str] | None, str | None]:
     }, None
 
 
+def normalized_content(text: str) -> bytes:
+    """Return the stable byte representation used for receipt identity."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8")
+
+
+def sha256_bytes(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def deterministic_render_date(content_digest: str) -> str:
+    """Return a stable display date without making a plan depend on wall-clock time."""
+    offset_days = int(content_digest[:8], 16) % (100 * 365)
+    return (datetime.date(2000, 1, 1) + datetime.timedelta(days=offset_days)).isoformat()
+
+
+def safe_source_locator(args, source_record: dict[str, str], content_digest: str) -> str:
+    if source_record["kind"] == "text":
+        return f"inline:{content_digest}"
+    if source_record["kind"] == "file":
+        # The path itself is deliberately not persisted: it may be machine-specific.
+        resolved = pathlib.Path(args.file).resolve(strict=True)
+        return f"file:{sha256_bytes(str(resolved).encode('utf-8'))}"
+    try:
+        parsed = urllib.parse.urlsplit(args.url)
+        host = (parsed.hostname or "").lower()
+        scheme = parsed.scheme.lower()
+        path = parsed.path or "/"
+        port = parsed.port
+    except ValueError as error:
+        raise ValueError("invalid URL source locator") from error
+    if not scheme or not host:
+        raise ValueError("invalid URL source locator")
+    port_suffix = f":{port}" if port is not None else ""
+    return f"url:{scheme}://{host}{port_suffix}{path}"
+
+
+def canonical_json_bytes(value: dict[str, object], *, omit_digest: bool = False) -> bytes:
+    payload = dict(value)
+    if omit_digest:
+        payload.pop("plan_digest", None)
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def safe_external_plan_path(plan_argument: str, wiki_root: pathlib.Path) -> tuple[pathlib.Path | None, str | None]:
+    plan_path = pathlib.Path(plan_argument)
+    if plan_path.exists() or plan_path.is_symlink():
+        return None, "Plan file already exists; analysis refuses to overwrite it."
+    parent = plan_path.parent
+    if not parent.exists() or not parent.is_dir() or parent.is_symlink():
+        return None, "Plan parent must exist and be a real non-symlink directory."
+    absolute_parent = parent.absolute()
+    for ancestor in (absolute_parent, *absolute_parent.parents):
+        if ancestor.is_symlink():
+            return None, "Plan parent ancestry must not contain a symlink."
+    resolved_parent = parent.resolve()
+    resolved_plan = resolved_parent / plan_path.name
+    if path_is_under(resolved_plan, wiki_root):
+        return None, "Plan file must resolve outside the wiki."
+    return resolved_plan, None
+
+
+def planned_output(relative_path: str, before: bytes | None, after: bytes) -> dict[str, str]:
+    return {
+        "content_base64": base64.b64encode(after).decode("ascii"),
+        "content_digest": sha256_bytes(after),
+        "expected_pre_state": "absent" if before is None else sha256_bytes(before),
+        "path": relative_path,
+    }
+
+
+def receipt_file_data(path: pathlib.Path) -> tuple[dict[str, object] | None, str | None]:
+    if not path.exists():
+        return {"schema_version": RECEIPTS_SCHEMA_VERSION, "tool_version": VERSION, "receipts": []}, None
+    if not path.is_file() or path.is_symlink():
+        return None, "Ingest receipts path must be a regular non-symlink file."
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None, "Ingest receipts file is invalid."
+    if not isinstance(data, dict) or not isinstance(data.get("receipts"), list):
+        return None, "Ingest receipts file is invalid."
+    return data, None
+
+
+def plan_ingest_analysis(
+    args, git_root: pathlib.Path, wiki_root: pathlib.Path, source_record: dict[str, str],
+    target_paths: list[tuple[str, pathlib.Path]], new_path: pathlib.Path | None,
+    concept_pages: list[str], cap_exceeded: bool,
+) -> tuple[dict[str, object] | None, str | None]:
+    content_digest = sha256_bytes(normalized_content(source_record["text"]))
+    render_date = deterministic_render_date(content_digest)
+    try:
+        locator = safe_source_locator(args, source_record, content_digest)
+    except (OSError, ValueError):
+        return None, "Could not normalize curated source locator."
+    receipts_path = wiki_root / "sources" / ".ingest-receipts.json"
+    receipts, receipt_error = receipt_file_data(receipts_path)
+    if receipt_error:
+        return None, receipt_error
+    assert receipts is not None
+    existing = receipts["receipts"]
+    assert isinstance(existing, list)
+    no_op = any(
+        isinstance(item, dict)
+        and item.get("locator") == locator
+        and item.get("content_sha256") == content_digest
+        for item in existing
+    )
+    findings: list[dict[str, str]] = []
+    if cap_exceeded:
+        findings.append({"category": "page_cap_exceeded", "severity": "blocking", "message": "Ingest touches more than the 15 page hard cap."})
+    if no_op:
+        findings.append({"category": "unchanged_receipt", "severity": "info", "message": "Matching receipt makes this analysis a zero-write no-op."})
+
+    outputs: list[dict[str, str]] = []
+    if not no_op and not cap_exceeded:
+        for page, target_path in target_paths:
+            before = target_path.read_bytes()
+            after = before + "\n".join(["", f"## Update {render_date}", trim_summary_text(args.key_idea, LOG_INSIGHT_MAX_CHARS), "", f"_Updated from {args.title} {render_date}._", ""]).encode("utf-8")
+            outputs.append(planned_output(target_path.relative_to(wiki_root).as_posix(), before, after))
+        touched_pages = [format_wikilink_page(page) for page, _path in target_paths]
+        if args.new_page:
+            assert new_path is not None
+            before = new_path.read_bytes() if new_path.exists() else None
+            if before is not None:
+                after = before + "\n".join(["", f"## Update {render_date}", trim_summary_text(args.key_idea, LOG_INSIGHT_MAX_CHARS), "", f"_Updated from {args.title} {render_date}._", ""]).encode("utf-8")
+            else:
+                page_type = "synthesis" if new_path.parent.name == "synthesis" else "concept"
+                after = "\n".join(["---", f"type: {page_type}", "tags:", f"  - wiki/{page_type}", f"date_updated: {render_date}", "source_count: 1", "---", "", f"# {args.new_page_title or args.title}", "", args.key_idea, "", f"_Updated from {args.title} {render_date}._", ""]).encode("utf-8")
+            outputs.append(planned_output(new_path.relative_to(wiki_root).as_posix(), before, after))
+            touched_pages.append(format_wikilink_page(args.new_page))
+            if before is None:
+                index_path = wiki_root / "index.md"
+                index_before = index_path.read_bytes()
+                link = format_wikilink_page(args.new_page)
+                if link not in index_before.decode("utf-8"):
+                    outputs.append(planned_output("index.md", index_before, index_before + f"\n- {link} - {args.new_page_title or args.title}\n".encode("utf-8")))
+        log_path = wiki_root / "log.md"
+        log_before = log_path.read_bytes()
+        log_after = log_before
+        for entry_type, pages, insight in (("ingest", touched_pages, args.key_idea), ("concept-review", concept_pages, "updated a concept page" if args.concept_review == "updated" else "no durable concept warranted after reviewing recurring themes")):
+            page_label = "Pages touched:"
+            page_list = ", ".join(format_wikilink_page(page) for page in pages) if pages else "(none)"
+            log_after += "\n".join(["", f"## [{render_date}] {entry_type} | {trim_summary_text(args.title, LOG_TITLE_MAX_CHARS)}", f"- {page_label} {page_list}", f"- Key insight: {trim_summary_text(insight, LOG_INSIGHT_MAX_CHARS)}", ""]).encode("utf-8")
+        outputs.append(planned_output("log.md", log_before, log_after))
+        receipt = {"content_sha256": content_digest, "locator": locator, "schema_version": RECEIPTS_SCHEMA_VERSION, "tool_version": VERSION}
+        receipt_data = dict(receipts)
+        receipt_data["schema_version"] = RECEIPTS_SCHEMA_VERSION
+        receipt_data["tool_version"] = VERSION
+        receipt_data["receipts"] = sorted([*existing, receipt], key=lambda item: (str(item.get("locator", "")), str(item.get("content_sha256", ""))))
+        receipt_before = receipts_path.read_bytes() if receipts_path.exists() else None
+        outputs.append(planned_output("sources/.ingest-receipts.json", receipt_before, canonical_json_bytes(receipt_data) + b"\n"))
+    output_paths = [output["path"] for output in outputs]
+    duplicate_output_paths = sorted(
+        path for path in set(output_paths) if output_paths.count(path) > 1
+    )
+    if duplicate_output_paths:
+        return (
+            None,
+            "Analysis rejects duplicate output path(s): "
+            + ", ".join(duplicate_output_paths),
+        )
+    plan: dict[str, object] = {"admitted_content_sha256": content_digest, "findings": findings, "format_version": PLAN_FORMAT_VERSION, "locator": locator, "outputs": sorted(outputs, key=lambda item: item["path"]), "page_cap": INGEST_PAGE_CAP, "receipt_status": "no-op" if no_op else "new", "title": args.title}
+    plan["plan_digest"] = sha256_bytes(canonical_json_bytes(plan, omit_digest=True))
+    return plan, None
+
+
 def render_ingest_result(result: dict[str, object], as_json: bool, quiet: bool) -> None:
     if as_json:
         print(json.dumps(result, indent=2, sort_keys=True))
@@ -1967,7 +2140,8 @@ def run_ingest(args) -> int:
     if not touched_page_names:
         print("Provide at least one --target-page or --new-page.")
         return 2
-    if len(touched_page_names) > 15:
+    cap_exceeded = len(touched_page_names) > INGEST_PAGE_CAP
+    if cap_exceeded and not args.analyze:
         print("Ingest touches more than the 15 page hard cap.")
         return 2
     concept_pages = [
@@ -2022,6 +2196,44 @@ def run_ingest(args) -> int:
             print(f"Target page does not exist: {format_wikilink_page(page)}")
             return 2
         target_paths.append((page, target_path))
+
+    if args.analyze:
+        declared_paths = [
+            path.relative_to(wiki_root).as_posix() for _page, path in target_paths
+        ]
+        if new_path is not None:
+            declared_paths.append(new_path.relative_to(wiki_root).as_posix())
+        duplicate_paths = sorted(
+            path for path in set(declared_paths) if declared_paths.count(path) > 1
+        )
+        if duplicate_paths:
+            print(
+                "Analysis rejects duplicate output path(s): "
+                + ", ".join(duplicate_paths)
+            )
+            return 2
+        transaction_path = wiki_root / "synthesis" / ".ingest-transaction"
+        if transaction_path.exists() or transaction_path.is_symlink():
+            print("Recovery is required before ingest analysis can run.")
+            return 2
+        assert args.plan
+        plan_path, plan_path_error = safe_external_plan_path(args.plan, wiki_root)
+        if plan_path_error is not None:
+            print(plan_path_error)
+            return 2
+        assert plan_path is not None
+        plan, plan_error = plan_ingest_analysis(
+            args, git_root, wiki_root, source_record, target_paths, new_path,
+            concept_pages, cap_exceeded,
+        )
+        if plan_error is not None:
+            print(plan_error)
+            return 2
+        assert plan is not None
+        plan_path.write_bytes(canonical_json_bytes(plan) + b"\n")
+        if not args.quiet:
+            print(f"Ingest analysis plan written: {plan_path}")
+        return 0
 
     touched_pages: list[str] = []
     for page, target_path in target_paths:
@@ -2431,6 +2643,16 @@ def build_parser():
         help="source URL used as provenance; pair with --text for curated content",
     )
     ingest.add_argument(
+        "--analyze",
+        action="store_true",
+        help="write a canonical external ingest plan without mutating the wiki",
+    )
+    ingest.add_argument(
+        "--plan",
+        default="",
+        help="new external plan path required with --analyze",
+    )
+    ingest.add_argument(
         "--quiet",
         action="store_true",
         help="suppress routine ingest acknowledgement output",
@@ -2482,6 +2704,11 @@ def main(argv: list[str] | None = None) -> int:
     _script_path = pathlib.Path(__file__)
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "ingest":
+        if args.analyze and not args.plan:
+            parser.error("ingest --analyze requires --plan FILE")
+        if args.plan and not args.analyze:
+            parser.error("--plan is only supported with ingest --analyze")
     return args.func(args)
 
 
