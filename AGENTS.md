@@ -37,3 +37,8 @@ For targeted script checks:
 python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help
 python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py init --dry-run
 ```
+
+<!-- BEGIN MANAGED AGENTS.LOCAL INSTRUCTION -->
+Also read `AGENTS.local.md` before every task when it exists; it contains
+repository-local instructions that supplement this file.
+<!-- END MANAGED AGENTS.LOCAL INSTRUCTION -->
