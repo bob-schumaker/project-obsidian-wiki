@@ -2,18 +2,21 @@
 
 ## Current Focus
 
-The durable repository memory bank was refreshed on 2026-07-16 after adding
-local knowledge-graph routing and a proposed knowledge-maintenance work item.
+The current durable planning artifact is the council-resolved
+knowledge-maintenance specification set at
+`specs/knowledge-maintenance/index.md`.
 
 ## Current Status
 
-- Done: captured package context and committed local Graphify/GitNexus agent
-  guidance.
+- Done: captured package context, committed local Graphify/GitNexus guidance,
+  and committed the council-resolved knowledge-maintenance specifications.
 - In progress: no product or code implementation is active.
-- Not started: the proposed knowledge-maintenance improvements in
-  `work-items/2026-07-16-knowledge-maintenance-improvements.md`.
+- Not started: the council-resolved knowledge-maintenance specification set in
+  `specs/knowledge-maintenance/index.md`; technical planning still needs user
+  approval.
 
 ## Next Steps
 
-- Start only an explicitly requested implementation slice from the work item.
+- Obtain user approval before creating technical planning artifacts from the
+  knowledge-maintenance specifications.
 - Refresh this file and `progress.md` when a meaningful package change is completed.

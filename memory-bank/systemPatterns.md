@@ -24,5 +24,14 @@ Source summaries are factual; interpretation belongs in concepts or synthesis. C
 `AGENTS.local.md` routes documented rationale and plans to Graphify, source and
 call-path questions to CodeGraph, and code-impact questions to GitNexus. The
 Graphify corpus is default-deny and admits reviewed project guidance, memory,
-skills, and work items; generated graph artifacts remain excluded. Do not
-refresh graph indexes during ordinary work.
+skills, work items, and specifications; generated graph artifacts remain
+excluded. Do not refresh graph indexes during ordinary work.
+
+## Proposed maintenance transaction
+
+The council-resolved specification proposes a future plan-before-apply ingest
+loop. An external canonical plan carries exact approved output bytes and only
+the bounded target pre-states that influence the mutation. Apply must never
+regenerate reviewed content. Interrupted replacement is to use a repo-local,
+rollback-only transaction journal under `synthesis/.ingest-transaction/`; this
+is a specification, not current package behavior.

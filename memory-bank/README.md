@@ -16,5 +16,7 @@ This directory holds durable context for maintaining the Project Obsidian Wiki p
 - Keep these notes concise and grounded in repository sources.
 - Do not store task plans, transcripts, secrets, or restart checkpoints here; use an appropriate task-control artifact when needed.
 - Update `activeContext.md` and `progress.md` after meaningful work; update the other files only when durable project facts change.
-- Keep execution plans under `work-items/`; record only their current relevance here.
+- Keep draft feature specifications under `specs/` and execution plans or
+  restart state in the appropriate task-control artifact; record only their
+  current relevance here.
 - `AGENTS.local.md` owns local knowledge-graph routing and index-use guardrails.
