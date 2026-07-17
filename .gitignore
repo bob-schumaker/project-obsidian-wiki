@@ -1,6 +1,14 @@
 # Local agent/runtime state
 .omx/
 .omc/
+.claude/
+CLAUDE.md
+
+# Local knowledge-graph indexes and generated graph artifacts
+.codegraph/
+.gitnexus/
+graphify-out/
+.graphify-snapshots/
 
 # Python local artifacts
 __pycache__/
