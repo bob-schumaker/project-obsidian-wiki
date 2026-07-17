@@ -14,16 +14,21 @@ Give users an inspectable plan before any generated wiki state changes.
 
 - [MUST] IA-001: `ingest --analyze --plan FILE` writes a canonical,
   stable-order JSON plan only to the explicitly named external plan file. It
-  writes no wiki page, receipt, index, log, or timestamp.
+  writes no wiki page, receipt, index, log, or timestamp, and refuses to
+  overwrite an existing plan file.
 - [MUST] IA-002: The plan includes format version, admitted-content hash, safe
-  locator, receipt/no-op status, target-state hashes, exact declared write-set
-  bytes or hashes, blocking findings, and the same 15-page cap calculation
-  used by apply. Optional source-card prose is opaque payload.
+  locator, receipt/no-op status, and the exact declared output bytes plus a
+  digest for every bounded target path. Each target has an expected pre-state:
+  its digest or an explicit absent sentinel. It also includes blocking findings
+  and the same 15-page cap calculation used by apply.
 - [MUST] IA-003: A plan that exceeds the cap reports a blocking finding rather
   than producing an applyable plan.
 - [MUST] IA-004: The plan digest binds its format version, admitted source,
-  relevant target-page state, and declared write set. Profiles and semantic
+  declared target pre-states, and exact write set. Hash/schema/version drift is
+  the complete validity rule; no time expiry applies. Profiles and semantic
   interpretation are outside the MVP identity.
+- [MUST] IA-005: Analysis refuses while an incomplete transaction journal
+  exists; its only wiki-related output is the named external plan file.
 
 ## Acceptance Criteria
 
@@ -34,8 +39,5 @@ Give users an inspectable plan before any generated wiki state changes.
   a blocking cap finding.
 - Given the same admitted input and unchanged wiki state, when analysis runs
   twice, then the machine-readable plans are identical.
-
-## Open Questions
-
-- NEEDS CLARIFICATION: What expiry or drift rule determines that an otherwise
-  hash-valid plan is too old to apply?
+- Given an existing plan file or an incomplete recovery journal, when analysis
+  runs, then it makes no change and returns a stable remediation.

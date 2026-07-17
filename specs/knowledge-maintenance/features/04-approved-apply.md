@@ -16,14 +16,21 @@ wiki state is changed.
 - [MUST] AA-001: Apply is explicitly user-invoked as `ingest --apply --plan
   FILE` and preserves compatibility with the existing ingest command surface.
 - [MUST] AA-002: Apply validates the canonical plan digest against current
-  source content, plan/schema version, affected-page state, declared write-set
-  hashes, and the 15-page cap.
+  source content, plan/schema version, each declared target pre-state, exact
+  output bytes/digests, and the 15-page cap. The plan is untrusted input:
+  malformed or unknown schema versions, oversized plans, duplicate/colliding
+  paths, absolute/traversal/symlink escapes, and paths outside the repo-local
+  wiki are rejected before staging.
 - [MUST] AA-003: Stale input or state fails safely with a remediation to
-  re-analyze; apply never silently reinterprets a reviewed plan.
+  re-analyze; apply writes only the reviewed plan bytes and never rereads the
+  source or regenerates content.
 - [MUST] AA-004: Apply stages and validates the full declared write set before
-  replacement. On an interrupted replacement, it leaves a durable detectable
-  recovery record, refuses ordinary ingest until recovery completes, and offers
-  an idempotent recovery command.
+  replacement. It stores staged bytes, backups, and a journal under
+  `synthesis/.ingest-transaction/`; creates the journal before the first
+  replacement; and records replacement progress. An interruption enters
+  `recovery-required`, refuses analyze/apply, and is repaired only through
+  idempotent `ingest --recover --rollback`, which restores every recorded
+  pre-state and removes the journal after verification.
 - [MUST] AA-005: Apply respects the 15-page cap. Review-queue ownership is
   outside the MVP.
 
@@ -36,9 +43,8 @@ wiki state is changed.
 - Given a write-set validation failure, when apply exits, then the generated
   vault has no partial page, index, or log changes.
 - Given an injected replacement failure, when apply exits, then a recovery
-  record is detectable and the next ordinary ingest refuses to proceed.
-
-## Open Questions
-
-- NEEDS CLARIFICATION: What recovery-record location and command syntax best
-  preserve repo-local boundaries without creating an owned raw-source area?
+  record is detectable and the next analyze or apply refuses to proceed.
+- Given a tampered, malformed, path-escaping, or duplicate-target plan, when
+  apply runs, then it performs no staging or generated-wiki write.
+- Given each replacement boundary fails, when `ingest --recover --rollback`
+  runs twice, then the pre-state is restored and the journal is absent.

@@ -23,6 +23,8 @@ plan-before-apply ingest workflow to the repo-local generated wiki.
 - Existing command flags, exit codes, JSON keys, templates, and legacy vaults
   remain compatible unless an additive, documented migration changes them.
 - The existing 15-page ingest cap remains authoritative.
+- A reviewed plan is the sole authorization artifact: apply writes its declared
+  bytes and never regenerates content from the source.
 
 ## Explicit Non-Goals
 
@@ -64,36 +66,58 @@ semantic correctness.
 
 ## Council Questions
 
-The following questions block technical planning. They require an explicit user
-decision or a recorded, approved assumption:
+The council questions are resolved for this MVP:
 
-1. Should `ingest --analyze` require an explicitly named persisted plan file,
-   and should apply be `ingest --apply --plan FILE`?
-2. What recovery record and recovery command should be used when replacement is
-   interrupted after staging succeeds?
-3. Should identical content at different safe locators produce separate
-   provenance receipts or one shared receipt with multiple locators?
-4. Should an opaque source-card payload be in the first apply slice, or should
-   it follow after the transaction loop passes its pilot fixtures?
-5. What small, non-sensitive pilot source set and operator scenarios establish
-   that the transaction loop is useful?
+1. Analysis requires `ingest --analyze --plan FILE`; apply requires
+   `ingest --apply --plan FILE`.
+2. The plan contains canonical, exact declared output bytes and bounded target
+   pre-states. Hashes and schema/version determine validity; it has no separate
+   time expiry.
+3. Same content at different safe locators receives distinct provenance
+   receipts that share its normalized content hash.
+4. `purpose.md` is an inert, index-linked `init` artifact. Source-card prose
+   and opaque payloads are deferred; a provenance-only card is permitted only
+   when it is an existing deterministic artifact.
+5. Recovery uses a repo-local transaction journal and the initial
+   `ingest --recover --rollback` command. It restores the recorded pre-state,
+   is idempotent, and is the only recovery behavior in the MVP.
+6. The pilot uses a small non-sensitive Markdown source, an unchanged repeat,
+   source and target drift cases, a secret-bearing rejection fixture, and
+   injected failures at every replacement boundary. Its results are recorded
+   with the package test evidence.
 
-## Council Opinions
-
-These are recommendations, not approved requirements until the user accepts
-them:
+## Council Findings Adopted
 
 - Prefer a saved canonical JSON plan file. It makes human approval observable:
   the user reviews one exact artifact and apply either uses that artifact or
   refuses it.
 - Bind the plan to a format version, admitted-content hash, safe locator,
-  target-state hashes, declared write-set hashes, and expiry/drift rule.
+  bounded target pre-states, and exact declared write-set bytes/digests. These
+  hashes, rather than elapsed time, define drift.
 - Stage every declared output before replacement. If multi-file replacement is
   interrupted, write a detectable durable recovery record, refuse ordinary
   ingest until recovery completes, and make recovery idempotent.
 - Keep the first plan semantic-neutral: receipt/no-op status, bounded affected
-  paths, blocking findings, and optional opaque proposed bytes. Do not promise
-  helper-generated factual summaries or contradiction detection.
+  paths, blocking findings, and exact proposed bytes. Do not promise
+  helper-generated factual summaries, opaque source-card prose, or
+  contradiction detection.
 - Defer review-queue ownership merges and generalized migration until the core
   loop passes repeatable-analysis, secret-rejection, success, stale-state, and
   injected-failure fixtures.
+
+## Transaction Model
+
+The helper follows this bounded state machine:
+
+```text
+clean → staged → replacing → clean
+                       └──→ recovery-required → recovered-clean
+```
+
+The transaction journal and staged backups live under
+`<project-name>-llm-wki/synthesis/.ingest-transaction/`, are never indexed as
+wiki pages, and are created before the first replacement. While a journal is
+present, `ingest --analyze` and `ingest --apply` refuse to run; lint reports a
+stable blocking finding. Recovery rolls back every declared target to its exact
+pre-state (including deletion when the pre-state was absent) and removes the
+journal only after validating the resulting clean state.

@@ -24,11 +24,13 @@ input.
   query parameters, and machine-specific absolute paths. Informational times
   are excluded from plan identity and no-op comparison.
 - [MUST] SR-004: Identical admitted input follows a documented no-op policy:
+  when the safe locator and normalized content hash match an existing receipt,
   the generated vault remains byte-for-byte unchanged and returns a
   deterministic skip reason.
 - [MUST] SR-005: Source move, source change, and source unavailable have
-  defined behavior and fixture coverage. Duplicate-content provenance policy is
-  an explicit design decision before receipt persistence is implemented.
+  defined behavior and fixture coverage. Identical normalized content at a new
+  safe locator creates a distinct provenance receipt using the shared content
+  hash; it is not a no-op. Source-unavailable findings create no receipt.
 - [MUST] SR-006: Imported content is data only; it cannot supply command-line
   options, templates, or authoritative frontmatter instructions.
 
@@ -39,9 +41,5 @@ input.
 - Given unchanged admitted input, when processing is requested again, then all
   generated-wiki bytes are unchanged.
 - Given a renamed source with identical admitted content, when receipt matching
-  runs, then the documented source-move policy is applied.
-
-## Open Questions
-
-- NEEDS CLARIFICATION: Should same content at two safe locators share one
-  receipt or retain distinct provenance records?
+  runs, then it creates a distinct receipt without exposing either unsafe
+  locator detail or source content.

@@ -13,13 +13,13 @@ analysis and apply commands can consume consistently.
 
 ## Requirements
 
-- [MUST] FC-001: `init` creates an index-linked `purpose.md` with a generic
-  default. Query and analysis packets surface the purpose page; they do not
-  claim to prove an agent consulted it.
-- [MUST] FC-002: A source-card payload, when included in a reviewed plan,
-  records safe provenance and bounded opaque proposed content without copying
-  raw source material. The deterministic helper does not label that prose
-  factual or semantically correct.
+- [MUST] FC-001: `init` creates an index-linked `purpose.md` with a generic,
+  inert default. It is not an analysis or apply input, and no command claims an
+  agent consulted it.
+- [MUST] FC-002: The transaction MVP defers source-card prose and opaque
+  payloads. It may include an existing mechanically generated provenance-only
+  card, but must neither copy raw source material nor label prose factual or
+  semantically correct.
 - [MUST] FC-003: Plan and payload schemas have an explicit version. Read-only
   commands never migrate or rewrite legacy content.
 - [MUST] FC-004: Legacy wikis continue to receive non-mutating compatibility
@@ -34,8 +34,3 @@ analysis and apply commands can consume consistently.
   changed and documented migration guidance is available.
 - Given a legacy wiki, when an MVP command encounters missing new artifacts,
   then it reports the documented compatibility behavior without rewriting them.
-
-## Open Questions
-
-- NEEDS CLARIFICATION: Is the first source-card payload included in the
-  transaction core, or deferred until after the core pilot?
