@@ -10,6 +10,7 @@ date_updated: 2026-07-09
 Start here before using other `Wiki/` pages.
 
 - Overview: [[overview]]
+- Purpose: [[purpose]]
 - Durable ideas: [[concepts/ideas]]
 
 ## Sources

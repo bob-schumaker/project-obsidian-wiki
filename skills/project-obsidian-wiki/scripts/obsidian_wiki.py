@@ -43,6 +43,7 @@ REQUIRED_FILES = tuple(
         "Wiki/index.md",
         "Wiki/log.md",
         "Wiki/overview.md",
+        "Wiki/purpose.md",
         "Wiki/concepts/ideas.md",
         "Wiki/sources/.gitkeep",
         "Wiki/entities/.gitkeep",
@@ -63,7 +64,7 @@ INSTALL_MARKER_FILE = ".project-obsidian-wiki-install.json"
 INSTALL_MARKER_PACKAGE = "project-obsidian-wiki"
 BUNDLED_SKILLS_ASSET_DIR = pathlib.Path("assets") / "packaged-skills"
 PACKAGE_MANIFEST_RELATIVE_PATH = pathlib.Path("assets") / "package-manifest.json"
-RECOMMENDED_INDEX_LINKS = ("[[overview]]", "[[concepts/ideas]]")
+RECOMMENDED_INDEX_LINKS = ("[[overview]]", "[[purpose]]", "[[concepts/ideas]]")
 WIKILINK_PATTERN = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 INLINE_CODE_SPAN_PATTERN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 PRIVATE_KEY_PATTERN = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
@@ -142,6 +143,7 @@ def configure_wiki_root(git_root: pathlib.Path) -> None:
             "index.md",
             "log.md",
             "overview.md",
+            "purpose.md",
             "concepts/ideas.md",
             "sources/.gitkeep",
             "entities/.gitkeep",
@@ -871,6 +873,35 @@ def check_index_coverage(
     return findings
 
 
+def check_purpose_compatibility(git_root: pathlib.Path) -> list[dict[str, str]]:
+    """Report missing inert purpose support without mutating a legacy wiki."""
+    purpose_path = git_root / WIKI_ROOT / "purpose.md"
+    if not purpose_path.is_file() or purpose_path.is_symlink():
+        return [
+            make_finding(
+                "warning",
+                "missing_purpose_page",
+                repo_relative_path(purpose_path, git_root),
+                "Wiki is missing the inert purpose page required by the current scaffold.",
+                "Run obsidian-wiki init to add purpose.md without rewriting existing pages.",
+            )
+        ]
+
+    index_path = git_root / WIKI_ROOT / "index.md"
+    index_text, index_error = read_wiki_text(index_path, git_root)
+    if index_error is not None or index_text is None or "[[purpose]]" in index_text:
+        return []
+    return [
+        make_finding(
+            "warning",
+            "missing_purpose_index_link",
+            repo_relative_path(index_path, git_root),
+            "Wiki purpose page is not linked from the main index.",
+            "Add - Purpose: [[purpose]] to index.md without changing existing content.",
+        )
+    ]
+
+
 def check_raw_file_sizes(
     git_root: pathlib.Path, wiki_files: list[pathlib.Path]
 ) -> list[dict[str, str]]:
@@ -1476,6 +1507,7 @@ def run_lint(args) -> int:
         *read_error_findings,
         *check_broken_wikilinks(git_root, markdown_files),
         *index_coverage_findings,
+        *check_purpose_compatibility(git_root),
         *check_raw_file_sizes(git_root, readable_wiki_files),
         *check_secret_like_content(git_root, readable_wiki_files),
         *check_stale_pages(git_root, markdown_files),

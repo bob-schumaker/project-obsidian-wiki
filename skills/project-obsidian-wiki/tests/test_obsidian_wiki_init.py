@@ -392,6 +392,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
                 f"{self.wiki_root(repo).name}/index.md",
                 f"{self.wiki_root(repo).name}/log.md",
                 f"{self.wiki_root(repo).name}/overview.md",
+                f"{self.wiki_root(repo).name}/purpose.md",
                 f"{self.wiki_root(repo).name}/concepts/ideas.md",
                 f"{self.wiki_root(repo).name}/sources/.gitkeep",
                 f"{self.wiki_root(repo).name}/entities/.gitkeep",
@@ -581,6 +582,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertTrue((self.wiki_root(repo) / "concepts" / "ideas.md").exists())
             self.assertTrue((self.wiki_root(repo) / "synthesis").is_dir())
             self.assertTrue((self.wiki_root(repo) / "overview.md").exists())
+            self.assertTrue((self.wiki_root(repo) / "purpose.md").exists())
 
     def test_rerun_preserves_existing_files_and_reports_missing_index_links(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -606,6 +608,106 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertIn("Missing recommended index links:", output)
             self.assertIn("[[concepts/ideas]]", output)
             self.assertIn("[[overview]]", output)
+            self.assertIn("[[purpose]]", output)
+
+    def test_init_creates_inert_index_linked_purpose_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+
+            result = self.run_helper(repo, "init")
+            output = result.stdout + result.stderr
+            wiki = self.wiki_root(repo)
+            purpose = (wiki / "purpose.md").read_text(encoding="utf-8")
+            index = (wiki / "index.md").read_text(encoding="utf-8")
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertIn("type: wiki-purpose", purpose)
+            self.assertIn("intentionally inert", purpose)
+            self.assertIn(
+                "no helper command treats it as an analysis or apply input", purpose
+            )
+            self.assertIn("[[purpose]]", index)
+
+    def test_legacy_init_creates_purpose_without_rewriting_existing_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+            wiki = self.wiki_root(repo)
+            wiki.mkdir()
+            original_index = "# Legacy Index\n\nKeep this content unchanged.\n"
+            (wiki / "index.md").write_text(original_index, encoding="utf-8")
+
+            result = self.run_helper(repo, "init", "--no-patch-agents")
+            output = result.stdout + result.stderr
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertEqual(
+                original_index, (wiki / "index.md").read_text(encoding="utf-8")
+            )
+            self.assertTrue((wiki / "purpose.md").is_file())
+            self.assertIn("Missing recommended index links:", output)
+            self.assertIn("[[purpose]]", output)
+
+    def test_legacy_read_only_lint_does_not_create_or_rewrite_purpose_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+            initialized = self.run_helper(repo, "init")
+            self.assertEqual(0, initialized.returncode, initialized.stdout + initialized.stderr)
+            wiki = self.wiki_root(repo)
+            purpose = wiki / "purpose.md"
+            purpose.unlink()
+            index = wiki / "index.md"
+            index.write_text(
+                index.read_text(encoding="utf-8").replace(
+                    "- Purpose: [[purpose]]\n", ""
+                ),
+                encoding="utf-8",
+            )
+            before = {
+                path.relative_to(wiki).as_posix(): path.read_bytes()
+                for path in wiki.rglob("*")
+                if path.is_file() and not path.is_symlink()
+            }
+
+            result = self.run_helper(repo, "lint")
+            output = result.stdout + result.stderr
+            after = {
+                path.relative_to(wiki).as_posix(): path.read_bytes()
+                for path in wiki.rglob("*")
+                if path.is_file() and not path.is_symlink()
+            }
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertEqual(before, after)
+            self.assertNotIn("purpose.md", after)
+            self.assertIn("missing_purpose_page", output)
+            self.assertIn("Run obsidian-wiki init", output)
+
+    def test_lint_reports_missing_purpose_index_link_without_rewriting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+            initialized = self.run_helper(repo, "init")
+            self.assertEqual(0, initialized.returncode, initialized.stdout + initialized.stderr)
+            wiki = self.wiki_root(repo)
+            index = wiki / "index.md"
+            index.write_text(
+                index.read_text(encoding="utf-8").replace(
+                    "- Purpose: [[purpose]]\n", ""
+                ),
+                encoding="utf-8",
+            )
+            before = index.read_bytes()
+
+            result = self.run_helper(repo, "lint")
+            output = result.stdout + result.stderr
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertEqual(before, index.read_bytes())
+            self.assertIn("missing_purpose_index_link", output)
+            self.assertIn("Add - Purpose: [[purpose]]", output)
 
     def test_repo_overview_uses_only_readme_and_agents(self):
         with tempfile.TemporaryDirectory() as tmp:
