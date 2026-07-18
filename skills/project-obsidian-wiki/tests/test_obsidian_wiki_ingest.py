@@ -110,6 +110,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
 
             result = self.run_helper(
                 repo, "ingest", "--analyze", "--plan", str(plan_path),
+                "--effective-date", "2026-07-17",
                 "--text", "Curated source note about deterministic plans.",
                 "--title", "Plan Note", "--target-page", "concepts/ideas",
                 "--key-idea", "Plans contain reviewed exact bytes.",
@@ -121,7 +122,9 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertEqual(before, after)
             plan = json.loads(plan_path.read_text(encoding="utf-8"))
             self.assertEqual(1, plan["format_version"])
+            self.assertEqual("2026-07-17", plan["effective_date"])
             self.assertEqual("inline:" + plan["admitted_content_sha256"], plan["locator"])
+            self.assertNotIn("2008-", plan_path.read_text(encoding="utf-8"))
             digest_payload = dict(plan)
             digest_payload.pop("plan_digest")
             canonical = json.dumps(digest_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -130,12 +133,53 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             repeat_path = base / "repeat-plan.json"
             repeat = self.run_helper(
                 repo, "ingest", "--analyze", "--plan", str(repeat_path),
+                "--effective-date", "2026-07-17",
                 "--text", "Curated source note about deterministic plans.",
                 "--title", "Plan Note", "--target-page", "concepts/ideas",
                 "--key-idea", "Plans contain reviewed exact bytes.",
             )
             self.assertEqual(0, repeat.returncode, repeat.stdout + repeat.stderr)
             self.assertEqual(plan_path.read_bytes(), repeat_path.read_bytes())
+
+    def test_analyze_rejects_invalid_effective_date_without_plan_or_wiki_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            before = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            plan_path = base / "bad-date.json"
+
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--effective-date", "2008-99-99", "--text", "Safe text.", "--title", "Bad Date", "--target-page", "concepts/ideas", "--key-idea", "Invalid analysis dates should be rejected.")
+
+            self.assertEqual(2, result.returncode)
+            self.assertIn("--effective-date must be a valid calendar date", result.stdout + result.stderr)
+            self.assertFalse(plan_path.exists())
+            after = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            self.assertEqual(before, after)
+
+    def test_analyze_reports_legacy_source_pages_without_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            (wiki / "sources" / "legacy.md").write_text(
+                "---\ntype: source\n---\n\n# Legacy Source\n", encoding="utf-8"
+            )
+            plan_path = base / "legacy-receipts.json"
+
+            result = self.run_helper(repo, "ingest", "--analyze", "--plan", str(plan_path), "--effective-date", "2026-07-17", "--text", "New curated source.", "--title", "Legacy Receipts", "--target-page", "concepts/ideas", "--key-idea", "Receipt history starts with applied plans.")
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            self.assertIn(
+                "legacy_receipts_absent",
+                [finding["category"] for finding in plan["findings"]],
+            )
+            self.assertEqual("new", plan["receipt_status"])
 
     def test_analyze_matching_receipt_is_zero_write_no_op(self):
         with tempfile.TemporaryDirectory() as tmp:

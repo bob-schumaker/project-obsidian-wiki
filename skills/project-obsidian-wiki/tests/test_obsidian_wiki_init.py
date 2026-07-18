@@ -605,10 +605,12 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertIn("Sentinel", index.read_text(encoding="utf-8"))
             self.assertIn("Sentinel", overview.read_text(encoding="utf-8"))
             self.assertIn("Skipped existing paths:", output)
+            self.assertIn("Added index links:", output)
+            self.assertIn("[[purpose]]", output)
             self.assertIn("Missing recommended index links:", output)
             self.assertIn("[[concepts/ideas]]", output)
             self.assertIn("[[overview]]", output)
-            self.assertIn("[[purpose]]", output)
+            self.assertIn("- Purpose: [[purpose]]", index.read_text(encoding="utf-8"))
 
     def test_init_creates_inert_index_linked_purpose_page(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -642,11 +644,11 @@ class ObsidianWikiInitTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertEqual(
-                original_index, (wiki / "index.md").read_text(encoding="utf-8")
-            )
+            updated_index = (wiki / "index.md").read_text(encoding="utf-8")
+            self.assertTrue(updated_index.startswith(original_index), updated_index)
+            self.assertIn("- Purpose: [[purpose]]", updated_index)
             self.assertTrue((wiki / "purpose.md").is_file())
-            self.assertIn("Missing recommended index links:", output)
+            self.assertIn("Added index links:", output)
             self.assertIn("[[purpose]]", output)
 
     def test_legacy_read_only_lint_does_not_create_or_rewrite_purpose_artifacts(self):

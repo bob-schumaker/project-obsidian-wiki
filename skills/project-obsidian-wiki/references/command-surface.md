@@ -134,10 +134,13 @@ Updates existing wiki pages from curated, de-secreted source notes before creati
 
 ```bash
 obsidian-wiki ingest --text TEXT --title TITLE --target-page PAGE --key-idea TEXT
+obsidian-wiki ingest --analyze --plan PATH --effective-date YYYY-MM-DD --text TEXT --title TITLE --target-page PAGE --key-idea TEXT
 obsidian-wiki ingest --file PATH --title TITLE --target-page PAGE --key-idea TEXT
 obsidian-wiki ingest --url URL --text CURATED_TEXT --title TITLE --target-page PAGE --key-idea TEXT
 obsidian-wiki ingest --text TEXT --title TITLE --new-page PAGE --new-page-reason TEXT --key-idea TEXT
 ```
+
+`--analyze` writes a canonical external plan and does not mutate the wiki. `--effective-date` controls the date rendered into planned page and log bytes; when omitted it defaults to the current date.
 
 Video sources require transcript, summary, or curated notes before core ingest.
 

@@ -963,6 +963,46 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
             self.assertNotIn("missing_repo_path", output)
 
+    def test_lint_ignores_placeholder_repo_path_examples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
+            ideas.write_text(
+                ideas.read_text(encoding="utf-8")
+                + "\nExamples: `sources/reviewed-ecars-YYYY-MM-DD-to-YYYY-MM-DD.md` and `synthesis/ecar-action-items-NN.md`.\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_helper(repo, "lint")
+            output = result.stdout + result.stderr
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
+            self.assertNotIn("missing_repo_path", output)
+
+    def test_lint_reports_missing_uppercase_repo_path_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            docs = repo / "docs"
+            docs.mkdir()
+            (docs / "COMMON.md").write_text("# Common\n", encoding="utf-8")
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
+            ideas.write_text(
+                ideas.read_text(encoding="utf-8")
+                + "\nReal paths: `docs/COMMON.md` and `docs/CONNECT.md`.\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_helper(repo, "lint")
+            output = result.stdout + result.stderr
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertIn("code: missing_repo_path", output)
+            self.assertIn("docs/CONNECT.md", output)
+            self.assertNotIn("docs/COMMON.md", output)
+
     def test_lint_ignores_outside_repo_path_drift_candidates(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

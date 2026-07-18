@@ -354,6 +354,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "--text",
             "--file",
             "--url",
+            "--effective-date",
             "--title",
             "--target-page",
             "--new-page",

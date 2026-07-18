@@ -71,8 +71,14 @@ INSTALL_MARKER_PACKAGE = "project-obsidian-wiki"
 BUNDLED_SKILLS_ASSET_DIR = pathlib.Path("assets") / "packaged-skills"
 PACKAGE_MANIFEST_RELATIVE_PATH = pathlib.Path("assets") / "package-manifest.json"
 RECOMMENDED_INDEX_LINKS = ("[[overview]]", "[[purpose]]", "[[concepts/ideas]]")
+PURPOSE_INDEX_LINK = "[[purpose]]"
+PURPOSE_INDEX_LINE = f"- Purpose: {PURPOSE_INDEX_LINK}"
 WIKILINK_PATTERN = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 INLINE_CODE_SPAN_PATTERN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
+ISO_DATE_PATTERN = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+PLACEHOLDER_REPO_PATH_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])(?:YYYY|MM|DD|NN)(?![A-Za-z0-9])"
+)
 PRIVATE_KEY_PATTERN = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
 CREDENTIAL_URL_PATTERN = re.compile(
     r"\b[A-Za-z][A-Za-z0-9+.-]*://[^\s:/@]+:[^\s/@]+@[^\s/@]+"
@@ -1119,6 +1125,8 @@ def normalize_repo_path_candidate(reference: str) -> str | None:
         return None
     if any(character in candidate for character in SHELL_INTERPOLATION_CHARS):
         return None
+    if PLACEHOLDER_REPO_PATH_PATTERN.search(candidate):
+        return None
 
     pure_path = pathlib.PurePosixPath(candidate)
     if pure_path.is_absolute() or ".." in pure_path.parts:
@@ -1361,6 +1369,28 @@ def collect_missing_index_links(git_root: pathlib.Path) -> tuple[list[str], str 
     except UnicodeDecodeError:
         return [], f"{WIKI_ROOT}/index.md: expected UTF-8 markdown, could not read"
     return [link for link in RECOMMENDED_INDEX_LINKS if link not in index_text], None
+
+
+def append_missing_purpose_index_link(git_root: pathlib.Path) -> tuple[list[str], str | None]:
+    index_path = git_root / WIKI_ROOT / "index.md"
+    if not index_path.is_file() or index_path.is_symlink():
+        return [], None
+
+    try:
+        index_text = index_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return [], f"{WIKI_ROOT}/index.md: expected readable UTF-8 markdown, could not update"
+
+    if PURPOSE_INDEX_LINK in index_text:
+        return [], None
+
+    separator = "" if index_text.endswith("\n") else "\n"
+    try:
+        with index_path.open("a", encoding="utf-8") as handle:
+            handle.write(f"{separator}{PURPOSE_INDEX_LINE}\n")
+    except OSError:
+        return [], f"{WIKI_ROOT}/index.md: could not append purpose link"
+    return [PURPOSE_INDEX_LINK], None
 
 
 def collect_init_paths(
@@ -1796,10 +1826,15 @@ def sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def deterministic_render_date(content_digest: str) -> str:
-    """Return a stable display date without making a plan depend on wall-clock time."""
-    offset_days = int(content_digest[:8], 16) % (100 * 365)
-    return (datetime.date(2000, 1, 1) + datetime.timedelta(days=offset_days)).isoformat()
+def effective_analysis_date(args) -> tuple[str | None, str | None]:
+    requested_date = args.effective_date or datetime.date.today().isoformat()
+    if not ISO_DATE_PATTERN.fullmatch(requested_date):
+        return None, "--effective-date must use YYYY-MM-DD."
+    try:
+        datetime.date.fromisoformat(requested_date)
+    except ValueError:
+        return None, "--effective-date must be a valid calendar date."
+    return requested_date, None
 
 
 def safe_source_locator(args, source_record: dict[str, str], content_digest: str) -> str:
@@ -1871,13 +1906,39 @@ def receipt_file_data(path: pathlib.Path) -> tuple[dict[str, object] | None, str
     return data, None
 
 
+def existing_source_page_count(wiki_root: pathlib.Path) -> int:
+    source_root = wiki_root / "sources"
+    if not source_root.is_dir() or source_root.is_symlink():
+        return 0
+
+    count = 0
+    pending = [source_root]
+    while pending:
+        current = pending.pop()
+        try:
+            entries = sorted(current.iterdir(), key=lambda path: path.as_posix())
+        except OSError:
+            continue
+        for entry in entries:
+            if entry.is_symlink():
+                continue
+            if entry.is_dir():
+                pending.append(entry)
+            elif entry.is_file() and entry.suffix == ".md":
+                count += 1
+    return count
+
+
 def plan_ingest_analysis(
     args, git_root: pathlib.Path, wiki_root: pathlib.Path, source_record: dict[str, str],
     target_paths: list[tuple[str, pathlib.Path]], new_path: pathlib.Path | None,
     concept_pages: list[str], cap_exceeded: bool,
 ) -> tuple[dict[str, object] | None, str | None]:
     content_digest = sha256_bytes(normalized_content(source_record["text"]))
-    render_date = deterministic_render_date(content_digest)
+    render_date, render_date_error = effective_analysis_date(args)
+    if render_date_error is not None:
+        return None, render_date_error
+    assert render_date is not None
     try:
         locator = safe_source_locator(args, source_record, content_digest)
     except (OSError, ValueError):
@@ -1900,6 +1961,19 @@ def plan_ingest_analysis(
         findings.append({"category": "page_cap_exceeded", "severity": "blocking", "message": "Ingest touches more than the 15 page hard cap."})
     if no_op:
         findings.append({"category": "unchanged_receipt", "severity": "info", "message": "Matching receipt makes this analysis a zero-write no-op."})
+    if not receipts_path.exists():
+        source_page_count = existing_source_page_count(wiki_root)
+        if source_page_count:
+            findings.append(
+                {
+                    "category": "legacy_receipts_absent",
+                    "severity": "info",
+                    "message": (
+                        f"{source_page_count} existing source page(s) predate ingest "
+                        "receipts; exact receipt matching starts with new applied plans."
+                    ),
+                }
+            )
 
     outputs: list[dict[str, str]] = []
     if not no_op and not cap_exceeded:
@@ -1949,7 +2023,7 @@ def plan_ingest_analysis(
             "Analysis rejects duplicate output path(s): "
             + ", ".join(duplicate_output_paths),
         )
-    plan: dict[str, object] = {"admitted_content_sha256": content_digest, "findings": findings, "format_version": PLAN_FORMAT_VERSION, "locator": locator, "outputs": sorted(outputs, key=lambda item: item["path"]), "page_cap": INGEST_PAGE_CAP, "receipt_status": "no-op" if no_op else "new", "title": args.title}
+    plan: dict[str, object] = {"admitted_content_sha256": content_digest, "effective_date": render_date, "findings": findings, "format_version": PLAN_FORMAT_VERSION, "locator": locator, "outputs": sorted(outputs, key=lambda item: item["path"]), "page_cap": INGEST_PAGE_CAP, "receipt_status": "no-op" if no_op else "new", "title": args.title}
     plan["plan_digest"] = sha256_bytes(canonical_json_bytes(plan, omit_digest=True))
     return plan, None
 
@@ -2460,8 +2534,16 @@ def run_init(args) -> int:
         if index_read_error:
             print_text_section("Conflicts:", [index_read_error])
             return 2
-        if missing_index_links:
-            print_text_section("Missing recommended index links:", missing_index_links)
+        purpose_index_links = [
+            link for link in missing_index_links if link == PURPOSE_INDEX_LINK
+        ]
+        remaining_index_links = [
+            link for link in missing_index_links if link != PURPOSE_INDEX_LINK
+        ]
+        if purpose_index_links:
+            print_text_section("Would add index links:", purpose_index_links)
+        if remaining_index_links:
+            print_text_section("Missing recommended index links:", remaining_index_links)
         if not args.quiet:
             print(f"Next: review {WIKI_ROOT}/index.md")
         return 0
@@ -2481,13 +2563,22 @@ def run_init(args) -> int:
         return 2
 
     created, skipped = apply_init_plan(git_root, file_contents)
+    added_index_links, index_update_error = append_missing_purpose_index_link(git_root)
+    if index_update_error is not None:
+        print_text_section("Conflicts:", [index_update_error])
+        return 2
+    remaining_index_links = [
+        link for link in missing_index_links if link not in added_index_links
+    ]
     if not args.quiet:
         print_path_section("Created paths:", created)
         print_path_section("Skipped existing paths:", skipped)
         print_source_status(found_sources, skipped_sources)
         print(apply_agents_patch_plan(git_root, agents_plan))
-    if missing_index_links:
-        print_text_section("Missing recommended index links:", missing_index_links)
+        if added_index_links:
+            print_text_section("Added index links:", added_index_links)
+    if remaining_index_links:
+        print_text_section("Missing recommended index links:", remaining_index_links)
     if not args.quiet:
         print(f"Next: review {WIKI_ROOT}/index.md")
     return 0
@@ -2651,6 +2742,11 @@ def build_parser():
         "--plan",
         default="",
         help="new external plan path required with --analyze",
+    )
+    ingest.add_argument(
+        "--effective-date",
+        default="",
+        help="YYYY-MM-DD date to render inside --analyze output; defaults to today",
     )
     ingest.add_argument(
         "--quiet",
