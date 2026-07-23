@@ -1,6 +1,6 @@
 ---
 type: implementation-work-item
-status: proposed
+status: complete
 created: 2026-07-22
 ---
 
@@ -365,24 +365,24 @@ migration.
 
 ## Tasks
 
-- [ ] P001 Define `plugin-packaging.json` and tests for its concrete schema,
+- [x] P001 Define `plugin-packaging.json` and tests for its concrete schema,
   lifecycle eligibility derived from `skills/*/SKILL.md`, unique membership,
   explicit exclusion, manifest metadata, and discovery-description budget.
   - Evidence: invalid catalogs produce actionable no-write failures.
 
-- [ ] P002 Add failing tests for plugin planning: selected skills, recursive
+- [x] P002 Add failing tests for plugin planning: selected skills, recursive
   support-file copying, output paths, deferred host actions, and the
   non-self-referential fingerprint/version calculation including renderer-code
   mutation.
   - Evidence: plan mode produces no filesystem changes.
 
-- [ ] P003 Implement read-only `plugin-plan` and the catalog/content-digest
+- [x] P003 Implement read-only `plugin-plan` and the catalog/content-digest
   helpers using only the standard library.
   - Depends on: P001, P002.
   - Evidence: valid plans are stable; each catalog or source mutation changes
     the relevant planned digest/version.
 
-- [ ] P004 Add failing build and validation tests for entry-scoped marketplace
+- [x] P004 Add failing build and validation tests for entry-scoped marketplace
   merge/conflicts, receipt recomputation, exact rebuild-state behavior,
   transaction rollback/recovery at every fault boundary, manifest, full
   generated skill trees, containment, and byte-identical repeat builds.
@@ -390,7 +390,7 @@ migration.
   - Evidence: hostile paths, symlinks, missing support files, and malformed
     metadata leave output unchanged.
 
-- [ ] P005 Implement `plugin-build`, safe staged promotion and rollback,
+- [x] P005 Implement `plugin-build`, safe staged promotion and rollback,
   receipt-owned marketplace merging, manifest rendering, complete recursive
   support-file copying, and generation receipts.
   - Depends on: P004.
@@ -398,26 +398,26 @@ migration.
     source/artifact hashes; every documented crash state recovers; no source or
     direct-skill path is modified.
 
-- [ ] P006 Repair canonical runtime helper/reference path instructions and add
+- [x] P006 Repair canonical runtime helper/reference path instructions and add
   generated-tree execution plus source-management command refusal fixtures.
   - Depends on: P005.
   - Evidence: every documented helper command resolves from an installed-style
     plugin tree, not only from this repository checkout.
 
-- [ ] P007 Update `README.md`, package contract, command surface, and relevant
+- [x] P007 Update `README.md`, package contract, command surface, and relevant
   skills to document plugin generation and clearly distinguish it from legacy
   bootstrap/direct-skill installation.
   - Depends on: P005, P006.
   - Evidence: documentation contains only implemented commands and makes no
     unsupported sharing or automatic-update claims.
 
-- [ ] P008 Run focused and full tests, build a reviewed marketplace artifact,
+- [x] P008 Run focused and full tests, build a reviewed marketplace artifact,
   and record its revision/digests plus structural validation evidence.
   - Depends on: P005–P007.
   - Evidence: test output and receipt are retained with the implementation
     change.
 
-- [ ] P009 Conduct a separate, operator-authorized disposable-home Codex CLI
+- [x] P009 Conduct a separate, operator-authorized disposable-home Codex CLI
   installation, cachebuster compatibility, and fresh-thread discovery pilot.
   - Depends on: P008.
   - Evidence: empty isolated `HOME`/`CODEX_HOME` pre-state, minimal-fixture
