@@ -49,6 +49,24 @@ The package command writes an `obsidian-wiki-install` skill directory containing
 
 The packaged installer skill is a bootstrap surface only. Running `$obsidian-wiki-install` installs or updates the runtime skills and does not initialize, lint, query, ingest, or mutate a target repository.
 
+### obsidian-wiki plugin-plan and plugin-build
+
+These source-management commands render the repository-local Codex plugin
+marketplace from `plugin-packaging.json`. They must run from the canonical
+package repository; generated or installed plugin copies refuse them.
+
+```bash
+obsidian-wiki plugin-plan
+obsidian-wiki plugin-plan --json
+obsidian-wiki plugin-build
+obsidian-wiki plugin-build --dry-run
+```
+
+`plugin-plan` is read-only. `plugin-build` creates or updates only the
+receipt-verified `plugins/project-obsidian-wiki/` tree and its one owned entry
+in `.agents/plugins/marketplace.json`; unrelated marketplace entries remain
+semantically unchanged. It never registers or installs a Codex plugin.
+
 ### obsidian-wiki-init
 
 Creates the focused Obsidian wiki scaffold:

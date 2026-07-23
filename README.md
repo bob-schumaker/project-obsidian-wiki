@@ -60,6 +60,31 @@ To also copy the packaged installer skill into Codex's skills directory:
 
 The default copy destination is `${CODEX_HOME:-~/.codex}/skills/obsidian-wiki-install`. Use `--target PATH` to choose another Codex skills directory.
 
+## Local Codex Plugin Marketplace
+
+The repository can also render its five runtime skills as one local Codex
+plugin. The source catalog is `plugin-packaging.json`; generated marketplace
+files under `.agents/` and `plugins/` are ignored build output.
+
+```bash
+python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py plugin-plan
+python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py plugin-build
+```
+
+`plugin-plan` is read-only. `plugin-build` never changes Codex host state; it
+only renders the repository-local marketplace. After reviewing the generated
+artifact, register the repository root and install the plugin with the target
+Codex CLI in a fresh, isolated test home:
+
+```bash
+codex plugin marketplace add <repository-root>
+codex plugin add project-obsidian-wiki@project-obsidian-wiki-local
+```
+
+The legacy bootstrap installer remains supported. Plugin registration,
+installation, cache-update behavior, and any direct-skill cleanup are separate
+operator actions.
+
 Maintainer install from a repo checkout:
 
 ```bash

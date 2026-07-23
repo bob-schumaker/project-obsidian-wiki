@@ -27,6 +27,18 @@ Package-owned files include skill instructions, deterministic helper scripts, wi
 
 Package build output is generated under `dist/obsidian-wiki-install/` by default and is not source of truth.
 
+## Plugin Marketplace Boundary
+
+`plugin-packaging.json` is the canonical catalog for the generated local Codex
+plugin marketplace. `obsidian-wiki plugin-plan` reads it without writing;
+`obsidian-wiki plugin-build` renders the receipt-owned plugin tree under
+`plugins/project-obsidian-wiki/` and one entry-scoped marketplace record under
+`.agents/plugins/marketplace.json`.
+
+The generated plugin contains the five runtime skills, their complete support
+trees, and no `obsidian-wiki-install` bootstrap skill. Plugin build does not
+register, install, update, or remove host-side Codex plugins or direct skills.
+
 ## Repo Boundary
 
 Project Obsidian Wiki mutation happens only through `obsidian-wiki init`, `lint`, `query`, or `ingest` modes run from inside the intended Git repository. The helper resolves the Git root and operates only under `<git-root>/<project-name>-llm-wki`.

@@ -1,5 +1,12 @@
 # Testing
 
+## Plugin packager tests
+
+`test_plugin_packager.py` covers read-only planning, deterministic plugin
+generation, complete runtime-skill copying, receipt creation, rebuilds after a
+canonical source change, foreign marketplace refusal, and generated-helper
+refusal of source-management commands.
+
 ## Commands
 
 Run the full package suite:
