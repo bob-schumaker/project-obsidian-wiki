@@ -1,0 +1,48 @@
+{
+  "default_description_budget": 1000,
+  "exclusions": [
+    {
+      "name": "obsidian-wiki-install",
+      "reason": "Plugin installation replaces the bootstrap installer workflow."
+    }
+  ],
+  "format_version": 1,
+  "marketplace": {
+    "display_name": "Project Obsidian Wiki",
+    "name": "project-obsidian-wiki-local"
+  },
+  "plugins": [
+    {
+      "author": {
+        "name": "bob.schumaker@oracle.com"
+      },
+      "base_version": "0.1.0",
+      "description": "Create and maintain repo-local Obsidian LLM-wikis.",
+      "interface": {
+        "capabilities": [
+          "Write"
+        ],
+        "category": "Productivity",
+        "default_prompt": [
+          "Initialize a repo-local Obsidian wiki for this project."
+        ],
+        "developer_name": "bob.schumaker@oracle.com",
+        "display_name": "Project Obsidian Wiki",
+        "long_description": "Create, query, lint, and ingest a Codex-managed repo-local Obsidian LLM-wiki.",
+        "short_description": "Repo-local Obsidian LLM-wiki workflow"
+      },
+      "members": [
+        "project-obsidian-wiki",
+        "obsidian-wiki-init",
+        "obsidian-wiki-lint",
+        "obsidian-wiki-query",
+        "obsidian-wiki-ingest"
+      ],
+      "name": "project-obsidian-wiki"
+    }
+  ],
+  "renderer_files": [
+    "skills/project-obsidian-wiki/scripts/plugin_packager.py"
+  ],
+  "renderer_version": 1
+}

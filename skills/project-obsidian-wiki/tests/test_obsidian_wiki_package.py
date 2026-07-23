@@ -54,7 +54,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
     def test_obsidian_wiki_init_alias_applies_by_default(self):
         alias = (ROOT / "skills" / "obsidian-wiki-init" / "SKILL.md").read_text()
 
-        self.assertIn("Run `obsidian-wiki init --quiet` by default", alias)
+        self.assertIn("scripts/obsidian_wiki.py init --quiet", alias)
         self.assertIn("initializes or updates the current Git repository immediately", alias)
         self.assertIn("Run `obsidian-wiki init --dry-run --quiet` only when", alias)
         self.assertNotIn("Prefer `init --dry-run` before writing", alias)
@@ -218,6 +218,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertTrue((output_dir / "SKILL.md").is_file())
             self.assertTrue((output_dir / "scripts" / "obsidian_wiki.py").is_file())
+            self.assertTrue((output_dir / "scripts" / "plugin_packager.py").is_file())
             bundled_root = output_dir / "assets" / "packaged-skills"
             for name in (
                 "project-obsidian-wiki",
@@ -498,6 +499,7 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "sys",
             "textwrap",
             "urllib",
+            "plugin_packager",
         }
         script = (PACKAGE / "scripts" / "obsidian_wiki.py").read_text()
         imported = set()

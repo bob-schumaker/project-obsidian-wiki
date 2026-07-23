@@ -10,7 +10,8 @@ Thin alias for the `obsidian-wiki-query` mode in `project-obsidian-wiki`.
 When invoked:
 
 1. Read the `project-obsidian-wiki` skill in the same skill root.
-2. Read `<git-root>/<project-name>-llm-wki/index.md` first in the current repository.
+2. Resolve the sibling main skill directory before invoking its `scripts/obsidian_wiki.py query` command.
+3. Read `<git-root>/<project-name>-llm-wki/index.md` first in the current repository.
 4. Inspect relevant linked wiki pages before answering.
 5. Cite direct claims with repo-local `[[wikilink]]` citations.
 6. Put synthesis under an `Inference` section.

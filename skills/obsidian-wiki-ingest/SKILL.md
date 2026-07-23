@@ -10,14 +10,15 @@ Thin alias for the `obsidian-wiki-ingest` mode in `project-obsidian-wiki`.
 When invoked:
 
 1. Read the `project-obsidian-wiki` skill in the same skill root.
-2. Use `obsidian-vault` and `obsidian-note` for live source reads when needed.
-3. Treat raw sources outside `<git-root>/<project-name>-llm-wki/` as immutable.
-4. Ingest only curated, de-secreted source text, file content, or URL provenance paired with curated text.
-5. Review recurring themes across the ingest batch. Create or update a durable concept when supported, with `source_count:` where countable; otherwise make and record an explicit no-concept-warranted decision.
-6. Update existing pages before creating new pages.
-7. Create a new page only with an explicit reason.
-8. Run ingest with `--quiet` unless the user requested a progress report; errors and decision-relevant results remain visible.
-9. Update `<git-root>/<project-name>-llm-wki/index.md` when page coverage changes and append `<git-root>/<project-name>-llm-wki/log.md`.
+2. Resolve the sibling main skill directory before invoking its `scripts/obsidian_wiki.py ingest` command.
+3. Use `obsidian-vault` and `obsidian-note` for live source reads when needed.
+4. Treat raw sources outside `<git-root>/<project-name>-llm-wki/` as immutable.
+5. Ingest only curated, de-secreted source text, file content, or URL provenance paired with curated text.
+6. Review recurring themes across the ingest batch. Create or update a durable concept when supported, with `source_count:` where countable; otherwise make and record an explicit no-concept-warranted decision.
+7. Update existing pages before creating new pages.
+8. Create a new page only with an explicit reason.
+9. Run ingest with `--quiet` unless the user requested a progress report; errors and decision-relevant results remain visible.
+10. Update `<git-root>/<project-name>-llm-wki/index.md` when page coverage changes and append `<git-root>/<project-name>-llm-wki/log.md`.
 
 Never write generated wiki updates to the active/default Obsidian vault. Project Obsidian Wiki operations are repo-local.
 

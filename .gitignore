@@ -26,6 +26,10 @@ build/
 dist/
 *.egg-info/
 
+# Generated local plugin marketplace output
+.agents/
+plugins/
+
 # Local editor/OS noise
 .DS_Store
 *.swp

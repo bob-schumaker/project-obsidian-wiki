@@ -13,7 +13,6 @@ import sys
 import textwrap
 import urllib.parse
 
-
 VERSION = "0.1.0-foundation"
 PLAN_FORMAT_VERSION = 1
 RECEIPTS_SCHEMA_VERSION = 1
@@ -212,6 +211,24 @@ VIDEO_URL_MARKERS = ("youtube.com", "youtu.be", "vimeo.com")
 def planned_command(name: str, phase: str) -> int:
     print(f"{name} is planned for {phase}")
     return 2
+
+
+def run_plugin_plan_command(args) -> int:
+    script_dir = str(pathlib.Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    from plugin_packager import run_plan
+
+    return run_plan(pathlib.Path.cwd(), args.json)
+
+
+def run_plugin_build_command(args) -> int:
+    script_dir = str(pathlib.Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    from plugin_packager import run_build
+
+    return run_build(pathlib.Path.cwd(), args.dry_run)
 
 
 def resolve_git_root(cwd: pathlib.Path) -> tuple[pathlib.Path | None, str | None]:
@@ -587,6 +604,10 @@ def build_packaged_skill(
     scripts_dir = output_dir / "scripts"
     scripts_dir.mkdir(exist_ok=True)
     shutil.copy2(pathlib.Path(__file__).resolve(), scripts_dir / "obsidian_wiki.py")
+    shutil.copy2(
+        pathlib.Path(__file__).resolve().with_name("plugin_packager.py"),
+        scripts_dir / "plugin_packager.py",
+    )
 
     bundled_root = output_dir / BUNDLED_SKILLS_ASSET_DIR
     bundled_root.mkdir(parents=True, exist_ok=True)
@@ -2677,6 +2698,24 @@ def build_parser():
         help="also create a zip archive next to the package directory",
     )
     package.set_defaults(func=run_package)
+
+    plugin_plan = subcommands.add_parser(
+        "plugin-plan",
+        help="plan a repository-local Codex plugin marketplace without writing",
+    )
+    plugin_plan.add_argument(
+        "--json", action="store_true", help="render the plugin plan as JSON"
+    )
+    plugin_plan.set_defaults(func=run_plugin_plan_command)
+
+    plugin_build = subcommands.add_parser(
+        "plugin-build",
+        help="build the repository-local Codex plugin marketplace",
+    )
+    plugin_build.add_argument(
+        "--dry-run", action="store_true", help="run plugin-plan without writing"
+    )
+    plugin_build.set_defaults(func=run_plugin_build_command)
 
     lint = subcommands.add_parser("lint", help="lint Wiki structure")
     lint.add_argument("--json", action="store_true", help="render lint findings as JSON")

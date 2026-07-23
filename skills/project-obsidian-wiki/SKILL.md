@@ -86,10 +86,12 @@ Do not install or modify global skill directories unless the user explicitly inv
 
 ## Helper
 
-The deterministic helper is:
+Resolve this skill's directory first, then run the deterministic helper from
+that directory. Do not assume the target repository contains a checkout-relative
+`skills/` path. From this main skill directory, the helper is:
 
 ```bash
-python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help
+python3 scripts/obsidian_wiki.py --help
 ```
 
 Run tests after package changes:
@@ -101,7 +103,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidia
 Build the packaged bootstrap installer skill from a repo checkout:
 
 ```bash
-python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py package --force --archive
+python3 scripts/obsidian_wiki.py package --force --archive
+```
+
+Plugin source-management commands run only from the canonical package repository:
+
+```bash
+python3 scripts/obsidian_wiki.py plugin-plan
+python3 scripts/obsidian_wiki.py plugin-build
 ```
 
 ## Related
