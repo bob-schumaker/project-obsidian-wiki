@@ -34,5 +34,11 @@
 # Never include generated graph state, executable code, tests, templates, or assets.
 /graphify-out/
 /.graphify-snapshots/
+/skills/**/assets/
+/skills/**/assets/**
+/skills/**/scripts/
+/skills/**/scripts/**
+/skills/**/tests/
+/skills/**/tests/**
 *.py
 *.sh
