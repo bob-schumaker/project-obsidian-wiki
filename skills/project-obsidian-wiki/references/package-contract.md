@@ -39,6 +39,11 @@ The generated plugin contains the five runtime skills, their complete support
 trees, and no `obsidian-wiki-install` bootstrap skill. Plugin build does not
 register, install, update, or remove host-side Codex plugins or direct skills.
 
+Verified direct-skill cleanup is a separate, operator-authorized archival
+migration. It is never triggered by plugin generation, registration,
+installation, or repository use. Only a complete integrity-proven runtime
+cohort may be moved, and restoration remains a supported receipt-backed action.
+
 ## Repo Boundary
 
 Project Obsidian Wiki mutation happens only through `obsidian-wiki init`, `lint`, `query`, or `ingest` modes run from inside the intended Git repository. The helper resolves the Git root and operates only under `<git-root>/<project-name>-llm-wki`.

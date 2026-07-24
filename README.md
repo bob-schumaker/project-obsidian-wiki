@@ -85,6 +85,20 @@ The legacy bootstrap installer remains supported. Plugin registration,
 installation, cache-update behavior, and any direct-skill cleanup are separate
 operator actions.
 
+### Optional verified direct-skill migration
+
+Plugin installation and repository use never remove direct-installed skills. An
+operator may instead create a read-only cleanup plan for an explicit skills
+target, then archive the complete verified runtime cohort only with `--apply`
+and that exact plan digest. Marker-only, changed, foreign, or symlinked copies
+are preserved; the bootstrap skill is preserved unless explicitly included.
+
+```bash
+python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py plugin-direct-skill-cleanup-plan \
+  --target /absolute/direct-skills --plugin project-obsidian-wiki@project-obsidian-wiki-local \
+  --archive /absolute/direct-skills-archive --codex-bin /absolute/codex --json
+```
+
 Maintainer install from a repo checkout:
 
 ```bash

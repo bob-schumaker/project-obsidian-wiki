@@ -1,6 +1,6 @@
 ---
 type: implementation-work-item
-status: proposed
+status: complete
 created: 2026-07-23
 depends_on:
   - specs/plugin-packager/work-item.md
@@ -325,14 +325,14 @@ creates three plan states:
 
 ## Tasks
 
-- [ ] D001 Define versioned direct-install integrity-manifest and migration
+- [x] D001 Define versioned direct-install integrity-manifest and migration
   receipt/ledger/journal schemas, including canonical JSON/digest inputs,
   control-file exclusions, receipt states, identity fields, and strict unknown
   field handling.
   - Evidence: malformed, placeholder, duplicate, self-referential, or
     path-escaping records fail without changing target or archive paths.
 
-- [ ] D002 Extend direct-skill install/update tests and implementation to write
+- [x] D002 Extend direct-skill install/update tests and implementation to write
   and independently verify staged per-skill manifests plus target-root external
   ledger entries after atomic promotion, ledger rotation, and compatible
   marker-owned uninstall behavior.
@@ -340,7 +340,7 @@ creates three plan states:
   - Evidence: unchanged installs verify; source changes refresh the baseline;
     marker-only legacy installs remain distinguishable.
 
-- [ ] D003 Add read-only plugin/direct-skill inspection helpers and failing
+- [x] D003 Add read-only plugin/direct-skill inspection helpers and failing
   cleanup-plan tests for enabled-plugin evidence, cohort selection,
   marker/ledger/integrity proof, `--include-bootstrap`, same-device archive
   containment, resolved-launcher identity, plugin/direct-tree byte equivalence,
@@ -348,7 +348,7 @@ creates three plan states:
   - Evidence: plan mode writes no filesystem state and reports each candidate
     as eligible, absent, legacy-unproven, foreign, or conflicted.
 
-- [ ] D004 Implement `plugin-direct-skill-cleanup-plan` with exact JSON and
+- [x] D004 Implement `plugin-direct-skill-cleanup-plan` with exact JSON and
   human-readable output, source-management execution guard, strict
   `--codex-bin` inventory contract validation, generated-plugin-tree proof,
   and `plugin-direct-skill-restore-plan` / recovery-plan output.
@@ -358,7 +358,7 @@ creates three plan states:
     unrelated installed plugins are ignored, and a valid but non-equivalent
     plugin/direct skill pair is preserved.
 
-- [ ] D005 Add failure-first tests for archival cleanup, receipt verification,
+- [x] D005 Add failure-first tests for archival cleanup, receipt verification,
   cohort atomicity, per-skill cleanup/restore/recovery moves, cross-device
   refusal, symlink/ancestor-substitution attacks, modified files, occupied
   restore targets, stale plans, inventory changes, and every transaction fault
@@ -367,7 +367,7 @@ creates three plan states:
   - Evidence: each interruption recovers byte-for-byte to the documented
     pre-state or completed archive state, without touching foreign paths.
 
-- [ ] D006 Implement `plugin-direct-skill-cleanup` and
+- [x] D006 Implement `plugin-direct-skill-cleanup` and
   `plugin-direct-skill-restore` plus explicit recovery with `--apply` and
   digest confirmation, same-device archive-first renames, verified receipts,
   typed journals, rollback/recovery, and no force/adoption mode.
@@ -375,7 +375,7 @@ creates three plan states:
   - Evidence: cleanup moves all-and-only the eligible cohort; restore recreates
     all-and-only receipt-recorded paths with original hashes/modes.
 
-- [ ] D007 Document the migration in README, command surface, package contract,
+- [x] D007 Document the migration in README, command surface, package contract,
   install help, and skill guidance. Clearly distinguish plugin installation,
   legacy direct installation, cleanup planning, cleanup execution, archival,
   and restoration.
@@ -383,11 +383,11 @@ creates three plan states:
   - Evidence: documentation never suggests that repository use or plugin
     installation automatically deletes direct skills.
 
-- [ ] D008 Run focused install/cleanup/restore tests and the complete package
+- [x] D008 Run focused install/cleanup/restore tests and the complete package
   suite. Build a reviewed archive fixture and retain its receipt/digest evidence.
   - Depends on: D006–D007.
 
-- [ ] D009 Conduct an operator-authorized disposable-home migration pilot:
+- [x] D009 Conduct an operator-authorized disposable-home migration pilot:
   install the plugin, create fresh integrity-proven direct copies in an explicit
   target, plan, archive, verify absence, restore, verify hashes, and clean up
   only the temporary target/archive/home paths.

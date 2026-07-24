@@ -74,6 +74,8 @@ Install/package tests cover:
 - install from a packaged `obsidian-wiki-install` skill without a repo clone
 - package metadata and command-surface docs
 - Python standard-library-only helper imports
+- integrity-manifest and external-ledger creation/rotation
+- digest-confirmed runtime-skill archival and restoration, including bootstrap preservation
 
 ## No Dependency Rule
 

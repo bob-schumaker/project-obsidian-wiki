@@ -113,6 +113,11 @@ python3 scripts/obsidian_wiki.py plugin-plan
 python3 scripts/obsidian_wiki.py plugin-build
 ```
 
+Do not remove local direct skill copies merely because this plugin is installed
+or in use. When an operator explicitly requests migration, use the
+`plugin-direct-skill-cleanup-plan` command first and require its digest for any
+archive, restore, or recovery action.
+
 ## Related
 
 - `references/command-surface.md`

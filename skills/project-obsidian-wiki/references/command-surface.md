@@ -67,6 +67,15 @@ receipt-verified `plugins/project-obsidian-wiki/` tree and its one owned entry
 in `.agents/plugins/marketplace.json`; unrelated marketplace entries remain
 semantically unchanged. It never registers or installs a Codex plugin.
 
+### Direct-skill cleanup migration
+
+`plugin-direct-skill-cleanup-plan` is the read-only entry point for an explicit
+host migration. It requires an explicit target, archive, configured plugin ID,
+and absolute Codex launcher. Cleanup requires both `--apply` and the plan
+digest through `--confirm`; restore and recovery have their own plans and
+confirmations. These commands never run from plugin installation, normal wiki
+operations, or bootstrap installation. There is no force/adopt mode.
+
 ### obsidian-wiki-init
 
 Creates the focused Obsidian wiki scaffold:
