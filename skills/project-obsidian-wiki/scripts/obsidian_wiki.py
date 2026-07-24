@@ -8,10 +8,13 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 import textwrap
 import urllib.parse
+import uuid
 
 VERSION = "0.1.0-foundation"
 PLAN_FORMAT_VERSION = 1
@@ -66,6 +69,9 @@ RUNTIME_SKILL_NAMES = (
 INSTALLER_SKILL_NAME = "obsidian-wiki-install"
 INSTALL_SKILL_NAMES = (*RUNTIME_SKILL_NAMES, INSTALLER_SKILL_NAME)
 INSTALL_MARKER_FILE = ".project-obsidian-wiki-install.json"
+DIRECT_INSTALL_INTEGRITY_FILE = "direct-install-integrity.json"
+DIRECT_INSTALL_LEDGER_DIR = ".project-obsidian-wiki-install-ledger"
+DIRECT_INSTALL_SCHEMA_VERSION = 1
 INSTALL_MARKER_PACKAGE = "project-obsidian-wiki"
 BUNDLED_SKILLS_ASSET_DIR = pathlib.Path("assets") / "packaged-skills"
 PACKAGE_MANIFEST_RELATIVE_PATH = pathlib.Path("assets") / "package-manifest.json"
@@ -231,6 +237,125 @@ def run_plugin_build_command(args) -> int:
     return run_build(pathlib.Path.cwd(), args.dry_run)
 
 
+def run_direct_skill_cleanup_plan_command(args) -> int:
+    """Render a no-write migration plan from canonical package source only."""
+    script_dir = pathlib.Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    try:
+        from direct_skill_cleanup import CleanupError, plan
+
+        root = pathlib.Path(
+            subprocess.run(
+                ["git", "rev-parse", "--show-toplevel"], cwd=pathlib.Path.cwd(), capture_output=True, text=True, check=False
+            ).stdout.strip()
+        ).resolve()
+        canonical_helper = root / "skills" / "project-obsidian-wiki" / "scripts" / "obsidian_wiki.py"
+        if pathlib.Path(__file__).resolve() != canonical_helper.resolve():
+            raise CleanupError("cleanup commands refuse execution from a generated or installed plugin tree")
+        result = plan(root, args.target, args.archive, args.plugin, args.codex_bin, args.include_bootstrap)
+    except (CleanupError, OSError, ValueError) as error:
+        print(f"Direct-skill cleanup plan conflict: {error}")
+        return 2
+    if args.json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print(f"Direct-skill cleanup plan: {result['status']}")
+        print(f"Plan digest: {result['plan_digest']}")
+        print(f"Target: {result['target']}")
+        print(f"Archive: {result['archive']}")
+        for candidate in result["candidates"]:
+            suffix = f" — {candidate['reason']}" if "reason" in candidate else ""
+            print(f"- {candidate['skill']}: {candidate['status']}{suffix}")
+    return 0 if result["status"] == "ready" else 2
+
+
+def run_direct_skill_cleanup_command(args) -> int:
+    if not args.apply:
+        print("Direct-skill cleanup requires --apply and a matching --confirm digest")
+        return 2
+    script_dir = pathlib.Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    try:
+        from direct_skill_cleanup import CleanupError, cleanup
+        root, error = resolve_git_root(pathlib.Path.cwd())
+        if root is None:
+            raise CleanupError(error or "not in canonical repository")
+        canonical_helper = root / "skills" / "project-obsidian-wiki" / "scripts" / "obsidian_wiki.py"
+        if pathlib.Path(__file__).resolve() != canonical_helper.resolve():
+            raise CleanupError("cleanup commands refuse execution from a generated or installed plugin tree")
+        receipt = cleanup(root, args.target, args.archive, args.plugin, args.codex_bin, args.include_bootstrap, args.confirm)
+    except (CleanupError, OSError, ValueError) as error:
+        print(f"Direct-skill cleanup conflict: {error}")
+        return 2
+    print(f"Archived verified direct skills: {', '.join(receipt['selected_skills'])}")
+    print(f"Archive receipt: {args.archive}/receipt.json")
+    return 0
+
+
+def run_direct_skill_restore_plan_command(args) -> int:
+    script_dir = pathlib.Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    try:
+        from direct_skill_cleanup import CleanupError, restore_plan
+        result = restore_plan(args.archive)
+    except (CleanupError, OSError, ValueError) as error:
+        print(f"Direct-skill restore plan conflict: {error}")
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else f"Direct-skill restore plan: {result['status']}\nPlan digest: {result['plan_digest']}")
+    return 0 if result["status"] == "ready" else 2
+
+
+def run_direct_skill_restore_command(args) -> int:
+    if not args.apply:
+        print("Direct-skill restore requires --apply and a matching --confirm digest")
+        return 2
+    script_dir = pathlib.Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    try:
+        from direct_skill_cleanup import CleanupError, restore
+        receipt = restore(args.archive, args.confirm)
+    except (CleanupError, OSError, ValueError) as error:
+        print(f"Direct-skill restore conflict: {error}")
+        return 2
+    print(f"Restored verified direct skills: {', '.join(receipt['selected_skills'])}")
+    return 0
+
+
+def run_direct_skill_recovery_plan_command(args) -> int:
+    script_dir = pathlib.Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    try:
+        from direct_skill_cleanup import CleanupError, recovery_plan
+        result = recovery_plan(args.archive)
+    except (CleanupError, OSError, ValueError) as error:
+        print(f"Direct-skill recovery plan conflict: {error}")
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else f"Direct-skill recovery plan: {result['status']}\nPlan digest: {result['plan_digest']}")
+    return 0
+
+
+def run_direct_skill_recover_command(args) -> int:
+    if not args.apply:
+        print("Direct-skill recovery requires --apply and a matching --confirm digest")
+        return 2
+    script_dir = pathlib.Path(__file__).resolve().parent
+    if str(script_dir) not in sys.path:
+        sys.path.insert(0, str(script_dir))
+    try:
+        from direct_skill_cleanup import CleanupError, recover
+        receipt = recover(args.archive, args.confirm)
+    except (CleanupError, OSError, ValueError) as error:
+        print(f"Direct-skill recovery conflict: {error}")
+        return 2
+    print(f"Recovered direct skills: {', '.join(receipt['recovered_skills'])}")
+    return 0
+
+
 def resolve_git_root(cwd: pathlib.Path) -> tuple[pathlib.Path | None, str | None]:
     result = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
@@ -387,6 +512,55 @@ def install_marker_path(skill_dir: pathlib.Path) -> pathlib.Path:
     return skill_dir / INSTALL_MARKER_FILE
 
 
+def direct_install_integrity_path(skill_dir: pathlib.Path) -> pathlib.Path:
+    return skill_dir / DIRECT_INSTALL_INTEGRITY_FILE
+
+
+def direct_install_ledger_dir(target_dir: pathlib.Path) -> pathlib.Path:
+    return target_dir / DIRECT_INSTALL_LEDGER_DIR
+
+
+def integrity_canonical_json_bytes(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def sha256_bytes(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def sha256_file(path: pathlib.Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def safe_tree_records(skill_dir: pathlib.Path, *, exclude: set[str] | None = None) -> list[dict[str, object]]:
+    """Return a strict hash/mode inventory for a direct-installed skill tree."""
+    ignored = exclude or set()
+    records: list[dict[str, object]] = []
+    if skill_dir.is_symlink() or not skill_dir.is_dir():
+        raise ValueError(f"skill directory must be a real directory: {skill_dir}")
+    for path in sorted(skill_dir.rglob("*")):
+        relative = path.relative_to(skill_dir)
+        relative_text = relative.as_posix()
+        if relative_text in ignored:
+            continue
+        if path.is_symlink() or not path.is_file():
+            if path.is_dir() and not path.is_symlink():
+                continue
+            raise ValueError(f"skill directory contains an unsafe path: {path}")
+        records.append(
+            {
+                "path": relative_text,
+                "sha256": sha256_file(path),
+                "mode": stat.S_IMODE(path.stat().st_mode),
+            }
+        )
+    return records
+
+
 def is_marker_owned_skill(skill_dir: pathlib.Path, skill_name: str) -> bool:
     if skill_dir.is_symlink() or not skill_dir.is_dir():
         return False
@@ -403,16 +577,96 @@ def is_marker_owned_skill(skill_dir: pathlib.Path, skill_name: str) -> bool:
     )
 
 
-def write_install_marker(skill_dir: pathlib.Path, skill_name: str) -> None:
+def write_install_marker(skill_dir: pathlib.Path, skill_name: str, install_instance_id: str) -> None:
     marker = {
         "package": INSTALL_MARKER_PACKAGE,
         "skill": skill_name,
         "version": VERSION,
+        "install_instance_id": install_instance_id,
     }
     install_marker_path(skill_dir).write_text(
         json.dumps(marker, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
+
+
+def write_direct_install_integrity(skill_dir: pathlib.Path, skill_name: str, install_instance_id: str) -> dict[str, object]:
+    """Write the candidate-local integrity record after its marker is complete."""
+    marker_path = install_marker_path(skill_dir)
+    records = safe_tree_records(skill_dir, exclude={DIRECT_INSTALL_INTEGRITY_FILE})
+    manifest = {
+        "schema_version": DIRECT_INSTALL_SCHEMA_VERSION,
+        "package": INSTALL_MARKER_PACKAGE,
+        "skill": skill_name,
+        "install_instance_id": install_instance_id,
+        "marker_sha256": sha256_file(marker_path),
+        "files": records,
+        "tree_digest": sha256_bytes(integrity_canonical_json_bytes(records)),
+    }
+    direct_install_integrity_path(skill_dir).write_bytes(integrity_canonical_json_bytes(manifest) + b"\n")
+    return manifest
+
+
+def read_direct_install_integrity(skill_dir: pathlib.Path, skill_name: str) -> dict[str, object] | None:
+    """Verify a new-style local manifest without treating it as ownership proof."""
+    path = direct_install_integrity_path(skill_dir)
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    required = {"schema_version", "package", "skill", "install_instance_id", "marker_sha256", "files", "tree_digest"}
+    if not isinstance(manifest, dict) or set(manifest) != required:
+        return None
+    if (
+        manifest["schema_version"] != DIRECT_INSTALL_SCHEMA_VERSION
+        or manifest["package"] != INSTALL_MARKER_PACKAGE
+        or manifest["skill"] != skill_name
+        or not isinstance(manifest["install_instance_id"], str)
+        or not isinstance(manifest["marker_sha256"], str)
+        or not isinstance(manifest["files"], list)
+        or not isinstance(manifest["tree_digest"], str)
+    ):
+        return None
+    try:
+        return (
+            manifest
+            if sha256_file(install_marker_path(skill_dir)) == manifest["marker_sha256"]
+            and safe_tree_records(skill_dir, exclude={DIRECT_INSTALL_INTEGRITY_FILE}) == manifest["files"]
+            and sha256_bytes(integrity_canonical_json_bytes(manifest["files"])) == manifest["tree_digest"]
+            else None
+        )
+    except (OSError, ValueError):
+        return None
+
+
+def write_direct_install_ledger(target_dir: pathlib.Path, skill_dir: pathlib.Path, manifest: dict[str, object]) -> pathlib.Path:
+    """Write installer-owned external evidence after a verified skill promotion."""
+    install_instance_id = manifest["install_instance_id"]
+    if not isinstance(install_instance_id, str):
+        raise ValueError("integrity manifest install instance is invalid")
+    ledger_dir = direct_install_ledger_dir(target_dir)
+    ledger_dir.mkdir(exist_ok=True)
+    if ledger_dir.is_symlink() or not ledger_dir.is_dir():
+        raise ValueError(f"install ledger directory is unsafe: {ledger_dir}")
+    entry = {
+        "schema_version": DIRECT_INSTALL_SCHEMA_VERSION,
+        "package": INSTALL_MARKER_PACKAGE,
+        "skill": manifest["skill"],
+        "install_instance_id": install_instance_id,
+        "target_path": skill_dir.name,
+        "target_identity": {"st_dev": skill_dir.stat().st_dev, "st_ino": skill_dir.stat().st_ino},
+        "marker_sha256": manifest["marker_sha256"],
+        "integrity_sha256": sha256_file(direct_install_integrity_path(skill_dir)),
+        "source_fingerprint": manifest["tree_digest"],
+        "files": manifest["files"],
+    }
+    ledger_path = ledger_dir / f"{install_instance_id}.json"
+    if ledger_path.exists():
+        raise ValueError(f"install ledger entry already exists: {ledger_path}")
+    ledger_path.write_bytes(integrity_canonical_json_bytes(entry) + b"\n")
+    return ledger_path
 
 
 def remove_install_target(target: pathlib.Path) -> None:
@@ -430,6 +684,7 @@ def copy_skill_tree(source: pathlib.Path, target: pathlib.Path) -> None:
             "__pycache__",
             "*.pyc",
             INSTALL_MARKER_FILE,
+            DIRECT_INSTALL_INTEGRITY_FILE,
         ),
     )
 
@@ -532,11 +787,46 @@ def apply_install_plan(
 
     for action, name, source, target in actions:
         if action in {"create", "replace", "update"}:
-            if target.is_symlink() or target.exists():
-                remove_install_target(target)
-            copy_skill_tree(source, target)
-            write_install_marker(target, name)
+            staging = pathlib.Path(tempfile.mkdtemp(prefix=f".{name}.stage-", dir=target_dir)) / name
+            backup = target_dir / f".{name}.prior-{uuid.uuid4().hex}"
+            install_instance_id = uuid.uuid4().hex
+            try:
+                copy_skill_tree(source, staging)
+                write_install_marker(staging, name, install_instance_id)
+                manifest = write_direct_install_integrity(staging, name, install_instance_id)
+                if read_direct_install_integrity(staging, name) is None:
+                    raise ValueError(f"staged integrity manifest did not verify: {name}")
+                if target.is_symlink() or target.exists():
+                    os.replace(target, backup)
+                os.replace(staging, target)
+                ledger_path = write_direct_install_ledger(target_dir, target, manifest)
+                if read_direct_install_integrity(target, name) is None:
+                    raise ValueError(f"promoted integrity manifest did not verify: {name}")
+                if backup.exists():
+                    remove_install_target(backup)
+                # Ledger rotation is deliberately last: only remove a prior entry
+                # that names the replaced target and no longer matches the promoted tree.
+                for prior in direct_install_ledger_dir(target_dir).glob("*.json"):
+                    if prior != ledger_path and prior.is_file():
+                        try:
+                            payload = json.loads(prior.read_text(encoding="utf-8"))
+                        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                            continue
+                        if payload.get("skill") == name and payload.get("target_path") == name:
+                            prior.unlink()
+            except Exception:
+                if not target.exists() and backup.exists():
+                    os.replace(backup, target)
+                raise
+            finally:
+                if staging.parent.exists():
+                    shutil.rmtree(staging.parent, ignore_errors=True)
         elif action == "remove":
+            integrity = read_direct_install_integrity(target, name)
+            if integrity is not None:
+                ledger_path = direct_install_ledger_dir(target_dir) / f"{integrity['install_instance_id']}.json"
+                if ledger_path.is_file():
+                    ledger_path.unlink()
             remove_install_target(target)
 
 
@@ -607,6 +897,10 @@ def build_packaged_skill(
     shutil.copy2(
         pathlib.Path(__file__).resolve().with_name("plugin_packager.py"),
         scripts_dir / "plugin_packager.py",
+    )
+    shutil.copy2(
+        pathlib.Path(__file__).resolve().with_name("direct_skill_cleanup.py"),
+        scripts_dir / "direct_skill_cleanup.py",
     )
 
     bundled_root = output_dir / BUNDLED_SKILLS_ASSET_DIR
@@ -2716,6 +3010,50 @@ def build_parser():
         "--dry-run", action="store_true", help="run plugin-plan without writing"
     )
     plugin_build.set_defaults(func=run_plugin_build_command)
+
+    cleanup_plan = subcommands.add_parser(
+        "plugin-direct-skill-cleanup-plan",
+        help="plan an explicit archival migration of verified direct runtime skills",
+    )
+    cleanup_plan.add_argument("--target", required=True, help="explicit existing direct-skills directory")
+    cleanup_plan.add_argument("--plugin", required=True, help="configured plugin ID")
+    cleanup_plan.add_argument("--archive", required=True, help="new archive directory")
+    cleanup_plan.add_argument("--codex-bin", required=True, help="absolute Codex launcher path")
+    cleanup_plan.add_argument("--include-bootstrap", action="store_true", help="also select obsidian-wiki-install")
+    cleanup_plan.add_argument("--json", action="store_true", help="render the plan as JSON")
+    cleanup_plan.set_defaults(func=run_direct_skill_cleanup_plan_command)
+
+    cleanup = subcommands.add_parser("plugin-direct-skill-cleanup", help="archive a digest-confirmed direct-skill cleanup plan")
+    cleanup.add_argument("--target", required=True)
+    cleanup.add_argument("--plugin", required=True)
+    cleanup.add_argument("--archive", required=True)
+    cleanup.add_argument("--codex-bin", required=True)
+    cleanup.add_argument("--include-bootstrap", action="store_true")
+    cleanup.add_argument("--apply", action="store_true")
+    cleanup.add_argument("--confirm", required=True)
+    cleanup.set_defaults(func=run_direct_skill_cleanup_command)
+
+    restore_plan = subcommands.add_parser("plugin-direct-skill-restore-plan", help="plan restoration from a direct-skill archive")
+    restore_plan.add_argument("--archive", required=True)
+    restore_plan.add_argument("--json", action="store_true")
+    restore_plan.set_defaults(func=run_direct_skill_restore_plan_command)
+
+    restore = subcommands.add_parser("plugin-direct-skill-restore", help="restore a digest-confirmed direct-skill archive")
+    restore.add_argument("--archive", required=True)
+    restore.add_argument("--apply", action="store_true")
+    restore.add_argument("--confirm", required=True)
+    restore.set_defaults(func=run_direct_skill_restore_command)
+
+    recovery_plan = subcommands.add_parser("plugin-direct-skill-recovery-plan", help="inspect a direct-skill recovery journal")
+    recovery_plan.add_argument("--archive", required=True)
+    recovery_plan.add_argument("--json", action="store_true")
+    recovery_plan.set_defaults(func=run_direct_skill_recovery_plan_command)
+
+    recover = subcommands.add_parser("plugin-direct-skill-recover", help="apply a digest-confirmed direct-skill recovery plan")
+    recover.add_argument("--archive", required=True)
+    recover.add_argument("--apply", action="store_true")
+    recover.add_argument("--confirm", required=True)
+    recover.set_defaults(func=run_direct_skill_recover_command)
 
     lint = subcommands.add_parser("lint", help="lint Wiki structure")
     lint.add_argument("--json", action="store_true", help="render lint findings as JSON")

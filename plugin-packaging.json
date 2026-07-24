@@ -42,6 +42,7 @@
     }
   ],
   "renderer_files": [
+    "skills/project-obsidian-wiki/scripts/direct_skill_cleanup.py",
     "skills/project-obsidian-wiki/scripts/plugin_packager.py"
   ],
   "renderer_version": 1

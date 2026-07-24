@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,6 +20,8 @@ RUNTIME_SKILL_NAMES = (
 )
 INSTALL_SKILL_NAMES = (*RUNTIME_SKILL_NAMES, "obsidian-wiki-install")
 MARKER_FILE = ".project-obsidian-wiki-install.json"
+INTEGRITY_FILE = "direct-install-integrity.json"
+LEDGER_DIR = ".project-obsidian-wiki-install-ledger"
 
 
 class ObsidianWikiInstallTests(unittest.TestCase):
@@ -45,6 +48,15 @@ class ObsidianWikiInstallTests(unittest.TestCase):
                 marker = skill_dir / MARKER_FILE
                 self.assertTrue(marker.is_file(), f"{marker} is missing")
                 self.assertIn(f'"skill": "{name}"', marker.read_text())
+                integrity = skill_dir / INTEGRITY_FILE
+                self.assertTrue(integrity.is_file(), f"{integrity} is missing")
+                integrity_data = json.loads(integrity.read_text())
+                instance_id = integrity_data["install_instance_id"]
+                ledger = target / LEDGER_DIR / f"{instance_id}.json"
+                self.assertTrue(ledger.is_file(), f"{ledger} is missing")
+                ledger_data = json.loads(ledger.read_text())
+                self.assertEqual(name, ledger_data["skill"])
+                self.assertEqual(instance_id, ledger_data["install_instance_id"])
 
     def test_fresh_install_creates_expected_skill_directories(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -66,6 +78,27 @@ class ObsidianWikiInstallTests(unittest.TestCase):
             self.assertEqual(0, second.returncode, second.stdout + second.stderr)
             self.assertIn("Updated installed skills:", second.stdout)
             self.assert_installed_skill_dirs(target)
+
+    def test_update_rotates_only_the_replaced_skill_ledger_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self.make_target(Path(tmp))
+            first = self.run_install("--target", str(target))
+            self.assertEqual(0, first.returncode, first.stdout + first.stderr)
+            before = {
+                name: json.loads((target / name / INTEGRITY_FILE).read_text())["install_instance_id"]
+                for name in INSTALL_SKILL_NAMES
+            }
+
+            second = self.run_install("--target", str(target))
+            self.assertEqual(0, second.returncode, second.stdout + second.stderr)
+            after = {
+                name: json.loads((target / name / INTEGRITY_FILE).read_text())["install_instance_id"]
+                for name in INSTALL_SKILL_NAMES
+            }
+            ledger_entries = {path.stem for path in (target / LEDGER_DIR).glob("*.json")}
+
+            self.assertEqual(set(after.values()), ledger_entries)
+            self.assertTrue(set(before.values()).isdisjoint(ledger_entries))
 
     def test_dry_run_reports_plan_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
