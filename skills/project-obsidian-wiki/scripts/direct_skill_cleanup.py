@@ -211,7 +211,10 @@ def verify_plugin_equivalence(inventory: dict[str, Any], candidates: list[dict[s
     """Prove the enabled plugin tree is the exact replacement for each candidate."""
     source = Path(inventory["record"]["source"]["path"])
     receipt = read_object(source / "receipts" / "generation.json", "plugin generation receipt")
-    required = {"plugin", "source_fingerprint", "artifact_digest", "artifacts", "marketplace_entry", "version", "renderer_version", "catalog_digest", "selected_skills", "copied_files", "validation"}
+    required = {
+        "plugin", "source_fingerprint", "artifact_digest", "artifacts", "marketplace_entry", "version",
+        "renderer_version", "catalog_digest", "selected_skills", "copied_files", "copied_assets", "validation",
+    }
     if set(receipt) != required or receipt.get("plugin") != PLUGIN_NAME or receipt.get("version") != inventory["record"]["version"]:
         raise CleanupError("installed plugin receipt is incomplete or version-mismatched")
     artifacts = tree_records(source, excluded={"receipts/generation.json"})

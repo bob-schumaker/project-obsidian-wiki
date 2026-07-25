@@ -141,7 +141,10 @@ def validate_catalog(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     if "url" in author and not valid_nonempty(author["url"], "author.url").startswith("https://"):
         raise PluginPackagerError("author.url must be https")
     interface = plugin["interface"]
-    required_interface = {"display_name", "short_description", "long_description", "developer_name", "category", "capabilities", "default_prompt"}
+    required_interface = {
+        "display_name", "short_description", "long_description", "developer_name", "category", "capabilities",
+        "default_prompt", "composer_icon", "logo", "logo_dark",
+    }
     if not isinstance(interface, dict) or set(interface) != required_interface:
         raise PluginPackagerError("interface fields are incomplete")
     for key in required_interface - {"capabilities", "default_prompt"}:
@@ -151,6 +154,11 @@ def validate_catalog(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     prompts = interface["default_prompt"]
     if not isinstance(prompts, list) or not prompts or len(prompts) > 3 or not all(isinstance(item, str) and 0 < len(item) <= 128 for item in prompts):
         raise PluginPackagerError("interface.default_prompt must contain 1-3 prompts of at most 128 characters")
+    for key in ("composer_icon", "logo", "logo_dark"):
+        asset = relative_safe(valid_nonempty(interface[key], f"interface.{key}"), f"interface.{key}")
+        if asset.parts[0] != "assets":
+            raise PluginPackagerError(f"interface.{key} must point inside assets/")
+        ensure_regular(root / asset, f"interface.{key}")
     for key in ("homepage", "repository"):
         if key in plugin and not valid_nonempty(plugin[key], key).startswith("https://"):
             raise PluginPackagerError(f"{key} must be https")
@@ -230,6 +238,17 @@ def collect_skill_files(root: Path, member: str) -> list[dict[str, Any]]:
     return entries
 
 
+def collect_asset_files(root: Path, interface: dict[str, Any]) -> list[dict[str, Any]]:
+    """Record the manifest-referenced branding assets once, in stable path order."""
+    paths = sorted({relative_safe(interface[key], f"interface.{key}") for key in ("composer_icon", "logo", "logo_dark")})
+    entries: list[dict[str, Any]] = []
+    for relative in paths:
+        source = root / relative
+        ensure_regular(source, "branding asset")
+        entries.append({"path": relative.as_posix(), "sha256": sha256_file(source), "mode": stat.S_IMODE(source.stat().st_mode)})
+    return entries
+
+
 def build_manifest(plugin: dict[str, Any], version: str) -> dict[str, Any]:
     interface = plugin["interface"]
     rendered: dict[str, Any] = {
@@ -239,7 +258,8 @@ def build_manifest(plugin: dict[str, Any], version: str) -> dict[str, Any]:
             "displayName": interface["display_name"], "shortDescription": interface["short_description"],
             "longDescription": interface["long_description"], "developerName": interface["developer_name"],
             "category": interface["category"], "capabilities": interface["capabilities"],
-            "defaultPrompt": interface["default_prompt"],
+            "defaultPrompt": interface["default_prompt"], "composerIcon": f"./{interface['composer_icon']}",
+            "logo": f"./{interface['logo']}", "logoDark": f"./{interface['logo_dark']}",
         },
     }
     for key in ("homepage", "repository", "license", "keywords"):
@@ -251,11 +271,12 @@ def build_manifest(plugin: dict[str, Any], version: str) -> dict[str, Any]:
 def build_plan(root: Path) -> dict[str, Any]:
     catalog, plugin = validate_catalog(root)
     files = [entry for member in plugin["members"] for entry in collect_skill_files(root, member)]
+    assets = collect_asset_files(root, plugin["interface"])
     renderer_hashes = [{"path": path, "sha256": sha256_file(root / path)} for path in catalog["renderer_files"]]
     fingerprint_input = {
         "format_version": catalog["format_version"], "renderer_version": catalog["renderer_version"],
         "renderer_files": renderer_hashes, "marketplace": catalog["marketplace"],
-        "plugin": {key: value for key, value in plugin.items()}, "files": files,
+        "plugin": {key: value for key, value in plugin.items()}, "files": files, "assets": assets,
     }
     fingerprint = sha256_bytes(canonical_json(fingerprint_input))
     version = f"{plugin['base_version']}+codex.{fingerprint[:12]}"
@@ -265,7 +286,7 @@ def build_plan(root: Path) -> dict[str, Any]:
         "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
         "category": plugin["interface"]["category"],
     }
-    return {"root": str(root), "catalog": catalog, "plugin": plugin, "files": files, "fingerprint": fingerprint, "version": version, "manifest": manifest, "marketplace_entry": entry}
+    return {"root": str(root), "catalog": catalog, "plugin": plugin, "files": files, "assets": assets, "fingerprint": fingerprint, "version": version, "manifest": manifest, "marketplace_entry": entry}
 
 
 def plugin_dir(root: Path) -> Path:
@@ -408,6 +429,12 @@ def stage_plugin(root: Path, plan: dict[str, Any], staging_parent: Path) -> Path
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
         os.chmod(destination, entry["mode"])
+    for entry in plan["assets"]:
+        source = root / entry["path"]
+        destination = tree / entry["path"]
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+        os.chmod(destination, entry["mode"])
     write_json(tree / ".codex-plugin" / "plugin.json", plan["manifest"])
     artifacts = artifact_records(tree)
     receipt = {
@@ -417,7 +444,7 @@ def stage_plugin(root: Path, plan: dict[str, Any], staging_parent: Path) -> Path
         "renderer_version": plan["catalog"]["renderer_version"],
         "catalog_digest": sha256_bytes(canonical_json(plan["catalog"])),
         "selected_skills": plan["plugin"]["members"],
-        "copied_files": plan["files"],
+        "copied_files": plan["files"], "copied_assets": plan["assets"],
         "validation": {"catalog": "passed", "source_tree": "passed", "artifact": "passed"},
     }
     write_json(tree / "receipts" / "generation.json", receipt)

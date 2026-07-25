@@ -20,6 +20,7 @@ class DirectSkillCleanupTests(unittest.TestCase):
         root = Path(temporary.name) / "fixture"
         root.mkdir()
         shutil.copytree(ROOT / "skills", root / "skills")
+        shutil.copytree(ROOT / "assets", root / "assets")
         shutil.copy2(ROOT / "plugin-packaging.json", root / "plugin-packaging.json")
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         return root

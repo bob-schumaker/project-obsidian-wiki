@@ -23,12 +23,15 @@
           "Write"
         ],
         "category": "Productivity",
+        "composer_icon": "assets/project-obsidian-wiki-icon.png",
         "default_prompt": [
           "Initialize a repo-local Obsidian wiki for this project."
         ],
         "developer_name": "bob.schumaker@oracle.com",
         "display_name": "Project Obsidian Wiki",
         "long_description": "Create, query, lint, and ingest a Codex-managed repo-local Obsidian LLM-wiki.",
+        "logo": "assets/project-obsidian-wiki-icon.png",
+        "logo_dark": "assets/project-obsidian-wiki-icon.png",
         "short_description": "Repo-local Obsidian LLM-wiki workflow"
       },
       "members": [

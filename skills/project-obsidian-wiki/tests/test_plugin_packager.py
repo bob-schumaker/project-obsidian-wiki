@@ -18,6 +18,7 @@ class PluginPackagerTests(unittest.TestCase):
         root = Path(temp.name) / "plugin-fixture"
         root.mkdir()
         shutil.copytree(ROOT / "skills", root / "skills")
+        shutil.copytree(ROOT / "assets", root / "assets")
         shutil.copy2(ROOT / "plugin-packaging.json", root / "plugin-packaging.json")
         result = subprocess.run(["git", "init", "-q"], cwd=root, capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
@@ -64,6 +65,10 @@ class PluginPackagerTests(unittest.TestCase):
         manifest = json.loads((plugin / ".codex-plugin" / "plugin.json").read_text())
         self.assertEqual("project-obsidian-wiki", manifest["name"])
         self.assertTrue(manifest["version"].startswith("0.1.0+codex."))
+        self.assertEqual("./assets/project-obsidian-wiki-icon.png", manifest["interface"]["composerIcon"])
+        self.assertEqual("./assets/project-obsidian-wiki-icon.png", manifest["interface"]["logo"])
+        self.assertEqual("./assets/project-obsidian-wiki-icon.png", manifest["interface"]["logoDark"])
+        self.assertTrue((plugin / "assets" / "project-obsidian-wiki-icon.png").is_file())
         for source in (root / "skills").iterdir():
             if source.name == "obsidian-wiki-install":
                 self.assertFalse((plugin / "skills" / source.name).exists())
