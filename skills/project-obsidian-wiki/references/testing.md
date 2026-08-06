@@ -34,7 +34,8 @@ Init tests cover:
 - idempotent reruns
 - refusal outside a Git repository
 - dry-run reporting without writes
-- marker-bounded `AGENTS.md` creation, append, update, and conflict handling
+- repo-local scaffold creation without instruction-file writes
+- guidance-manager handoff documented in the package skill and command surface
 
 Lint tests cover:
 

@@ -10,37 +10,12 @@ import unittest
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "skills" / "project-obsidian-wiki"
 HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
-ROOT_AGENTS_START_MARKER = "<!-- PROJECT-OBSIDIAN-WIKI:START -->"
-ROOT_AGENTS_END_MARKER = "<!-- PROJECT-OBSIDIAN-WIKI:END -->"
-ROOT_AGENTS_MANAGED_SECTION = """<!-- PROJECT-OBSIDIAN-WIKI:START -->
-## Project Obsidian Wiki
-
-Before answering from or changing the generated wiki, read `Wiki/index.md` first, then only task-relevant linked pages.
-
-Raw sources outside `Wiki/` are immutable. Read them when ingesting, but do not modify them as part of wiki maintenance.
-
-Codex owns generated files under `Wiki/`: source summaries, entity pages, concept pages, synthesis pages, `overview.md`, `index.md`, and `log.md`.
-
-Every wiki mutation must update `Wiki/index.md` when page coverage changes and append a concise entry to `Wiki/log.md`.
-
-Use Obsidian wikilinks heavily. Every generated page should include `type:`, `tags:`, and `date_updated:` frontmatter.
-
-Keep source summaries factual. Put interpretation, contradictions, and cross-source reasoning in concept or synthesis pages.
-
-For live Obsidian source discovery and reads, use the global Obsidian skills (`obsidian-vault` and `obsidian-note`), but write generated wiki updates only to this repository's `Wiki/` directory.
-<!-- PROJECT-OBSIDIAN-WIKI:END -->
-"""
 
 
 class ObsidianWikiInitTests(unittest.TestCase):
     def wiki_root(self, repo: Path) -> Path:
         slug = re.sub(r"[^a-z0-9]+", "-", repo.name.lower()).strip("-")
         return repo / f"{slug or 'project'}-llm-wki"
-
-    def managed_section(self, repo: Path) -> str:
-        return ROOT_AGENTS_MANAGED_SECTION.replace(
-            "Wiki/", f"{self.wiki_root(repo).name}/"
-        )
 
     def run_git(self, repo: Path, *args: str):
         return subprocess.run(
@@ -80,14 +55,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             check=False,
         )
 
-    def marker_external_bytes(self, content: bytes) -> bytes:
-        start_marker = ROOT_AGENTS_START_MARKER.encode("utf-8")
-        end_marker = ROOT_AGENTS_END_MARKER.encode("utf-8")
-        start = content.index(start_marker)
-        end = content.index(end_marker, start) + len(end_marker)
-        return content[:start] + content[end:]
-
-    def test_init_creates_root_agents_when_missing(self):
+    def test_init_does_not_create_or_modify_root_agents(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
@@ -96,11 +64,8 @@ class ObsidianWikiInitTests(unittest.TestCase):
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
-            self.assertEqual(
-                self.managed_section(repo),
-                (repo / "AGENTS.md").read_text(encoding="utf-8"),
-            )
-            self.assertIn("Root AGENTS.md: created", output)
+            self.assertFalse((repo / "AGENTS.md").exists())
+            self.assertNotIn("Root AGENTS.md", output)
 
     def test_quiet_dry_run_suppresses_routine_preview_output(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -112,164 +77,20 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertEqual("", result.stdout)
 
-    def test_init_appends_obsidian_wiki_section_without_overwriting_existing_agents(self):
+    def test_init_preserves_existing_root_agents_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
-            original = textwrap.dedent(
-                """\
-                # Agent Instructions
-
-                ## Repo-Specific Workflow
-
-                Keep this local deployment rule.
-                """
-            )
-            (repo / "AGENTS.md").write_text(original, encoding="utf-8")
-
-            result = self.run_helper(repo, "init")
-            output = result.stdout + result.stderr
-            updated = (repo / "AGENTS.md").read_text(encoding="utf-8")
-
-            self.assertEqual(0, result.returncode, output)
-            self.assertTrue(updated.startswith(original), updated)
-            self.assertIn(self.managed_section(repo), updated)
-            self.assertIn("Root AGENTS.md: updated", output)
-
-    def test_init_appends_to_crlf_agents_without_rewriting_existing_bytes(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            self.init_repo(repo)
-            original = (
-                b"# Agent Instructions\r\n"
-                b"\r\n"
-                b"## NotebookLM Second Brain\r\n"
-                b"Keep this retrieval rule byte-for-byte.\r\n"
-            )
+            original = b"# Agent Instructions\n\nKeep this file unchanged.\n"
             agents = repo / "AGENTS.md"
             agents.write_bytes(original)
 
             result = self.run_helper(repo, "init")
-            output = result.stdout + result.stderr
-            updated = agents.read_bytes()
 
-            self.assertEqual(0, result.returncode, output)
-            self.assertTrue(updated.startswith(original), updated)
-            self.assertIn(self.managed_section(repo).encode("utf-8"), updated)
-            self.assertIn("Root AGENTS.md: updated", output)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(original, agents.read_bytes())
 
-    def test_init_updates_only_marker_bounded_obsidian_wiki_section(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            self.init_repo(repo)
-            original = textwrap.dedent(
-                """\
-                # Agent Instructions
-
-                Prefix rule stays untouched.
-
-                <!-- PROJECT-OBSIDIAN-WIKI:START -->
-                Old wiki instructions that should be replaced.
-                <!-- PROJECT-OBSIDIAN-WIKI:END -->
-
-                Suffix rule stays untouched.
-                """
-            ).encode("utf-8")
-            agents = repo / "AGENTS.md"
-            agents.write_bytes(original)
-
-            result = self.run_helper(repo, "init")
-            output = result.stdout + result.stderr
-            updated = agents.read_bytes()
-
-            self.assertEqual(0, result.returncode, output)
-            self.assertEqual(
-                self.marker_external_bytes(original),
-                self.marker_external_bytes(updated),
-            )
-            updated_text = updated.decode("utf-8")
-            self.assertIn(self.managed_section(repo).rstrip("\n"), updated_text)
-            self.assertNotIn("Old wiki instructions", updated_text)
-            self.assertIn("Root AGENTS.md: updated", output)
-
-    def test_init_updates_crlf_marker_section_without_mutating_external_bytes(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            self.init_repo(repo)
-            original = (
-                b"# Agent Instructions\r\n"
-                b"\r\n"
-                b"Prefix rule stays untouched.\r\n"
-                b"\r\n"
-                + ROOT_AGENTS_START_MARKER.encode("utf-8")
-                + b"\r\n"
-                b"Old wiki instructions that should be replaced.\r\n"
-                + ROOT_AGENTS_END_MARKER.encode("utf-8")
-                + b"\r\n"
-                b"\r\n"
-                b"Suffix rule stays untouched.\r\n"
-            )
-            agents = repo / "AGENTS.md"
-            agents.write_bytes(original)
-
-            result = self.run_helper(repo, "init")
-            output = result.stdout + result.stderr
-            updated = agents.read_bytes()
-
-            self.assertEqual(0, result.returncode, output)
-            self.assertEqual(
-                self.marker_external_bytes(original),
-                self.marker_external_bytes(updated),
-            )
-            self.assertIn(self.managed_section(repo).rstrip("\n").encode("utf-8"), updated)
-            self.assertNotIn(b"Old wiki instructions", updated)
-            self.assertIn("Root AGENTS.md: updated", output)
-
-    def test_init_preserves_notebooklm_gsd_and_workflow_sections_byte_for_byte(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            self.init_repo(repo)
-            original = textwrap.dedent(
-                """\
-                # Agent Instructions
-
-                ## NotebookLM Second Brain
-
-                Keep this NotebookLM retrieval guidance byte-for-byte.
-
-                <!-- PROJECT-OBSIDIAN-WIKI:START -->
-                Old managed wiki section.
-                <!-- PROJECT-OBSIDIAN-WIKI:END -->
-
-                ## GSD Workflow Enforcement
-
-                Keep this GSD workflow rule byte-for-byte.
-
-                ## Repo-Specific Workflow
-
-                Keep this repo-specific workflow byte-for-byte.
-                """
-            ).encode("utf-8")
-            agents = repo / "AGENTS.md"
-            agents.write_bytes(original)
-
-            result = self.run_helper(repo, "init")
-            output = result.stdout + result.stderr
-            updated = agents.read_bytes()
-
-            self.assertEqual(0, result.returncode, output)
-            self.assertEqual(
-                self.marker_external_bytes(original),
-                self.marker_external_bytes(updated),
-            )
-            for section in (
-                b"## NotebookLM Second Brain",
-                b"## GSD Workflow Enforcement",
-                b"## Repo-Specific Workflow",
-            ):
-                self.assertIn(section, updated)
-
-    def test_dry_run_reports_managed_agents_section_without_writing(self):
+    def test_dry_run_reports_scaffold_without_instruction_file_writes(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
@@ -280,26 +101,24 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertFalse((self.wiki_root(repo)).exists())
             self.assertFalse((repo / "AGENTS.md").exists())
-            self.assertIn("Root AGENTS.md: would create", output)
-            self.assertIn("Managed AGENTS.md section:", output)
-            self.assertIn(self.managed_section(repo), output)
+            self.assertNotIn("Root AGENTS.md", output)
 
-    def test_init_no_patch_agents_skips_root_agents_changes(self):
+    def test_init_does_not_validate_or_rewrite_existing_instruction_markers(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
             original = b"# Agent Instructions\n\nDo not change this file.\n"
             (repo / "AGENTS.md").write_bytes(original)
 
-            result = self.run_helper(repo, "init", "--no-patch-agents")
+            result = self.run_helper(repo, "init")
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)
             self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
             self.assertTrue((self.wiki_root(repo) / "index.md").is_file())
-            self.assertIn("Root AGENTS.md: skipped by --no-patch-agents", output)
+            self.assertNotIn("Root AGENTS.md", output)
 
-    def test_init_rejects_invalid_utf8_root_agents_without_writing(self):
+    def test_init_ignores_invalid_utf8_root_agents(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
@@ -309,25 +128,21 @@ class ObsidianWikiInitTests(unittest.TestCase):
             result = self.run_helper(repo, "init")
             output = result.stdout + result.stderr
 
-            self.assertEqual(2, result.returncode, output)
-            self.assertIn(
-                "AGENTS.md: expected readable UTF-8, could not patch Project Obsidian Wiki section",
-                output,
-            )
+            self.assertEqual(0, result.returncode, output)
             self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
-            self.assertFalse((self.wiki_root(repo)).exists())
+            self.assertTrue((self.wiki_root(repo)).exists())
 
-    def test_init_rejects_unmatched_obsidian_wiki_marker_without_writing(self):
+    def test_init_ignores_unmatched_instruction_markers(self):
         cases = (
             (
                 "start",
-                f"# Agents\n\n{ROOT_AGENTS_START_MARKER}\nMissing end\n",
-                "AGENTS.md: unmatched Project Obsidian Wiki start marker",
+                "# Agents\n\n<!-- PROJECT-OBSIDIAN-WIKI:START -->\nMissing end\n",
+                "",
             ),
             (
                 "end",
-                f"# Agents\n\nMissing start\n{ROOT_AGENTS_END_MARKER}\n",
-                "AGENTS.md: unmatched Project Obsidian Wiki end marker",
+                "# Agents\n\nMissing start\n<!-- PROJECT-OBSIDIAN-WIKI:END -->\n",
+                "",
             ),
         )
         for _name, content, expected in cases:
@@ -341,12 +156,11 @@ class ObsidianWikiInitTests(unittest.TestCase):
                     result = self.run_helper(repo, "init")
                     output = result.stdout + result.stderr
 
-                    self.assertEqual(2, result.returncode, output)
-                    self.assertIn(expected, output)
+                    self.assertEqual(0, result.returncode, output)
                     self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
-                    self.assertFalse((self.wiki_root(repo)).exists())
+                    self.assertTrue((self.wiki_root(repo)).exists())
 
-    def test_init_rejects_duplicate_obsidian_wiki_markers_without_writing(self):
+    def test_init_ignores_duplicate_instruction_markers(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             self.init_repo(repo)
@@ -354,13 +168,13 @@ class ObsidianWikiInitTests(unittest.TestCase):
                 f"""\
                 # Agents
 
-                {ROOT_AGENTS_START_MARKER}
+                <!-- PROJECT-OBSIDIAN-WIKI:START -->
                 First section.
-                {ROOT_AGENTS_END_MARKER}
+                <!-- PROJECT-OBSIDIAN-WIKI:END -->
 
-                {ROOT_AGENTS_START_MARKER}
+                <!-- PROJECT-OBSIDIAN-WIKI:START -->
                 Second section.
-                {ROOT_AGENTS_END_MARKER}
+                <!-- PROJECT-OBSIDIAN-WIKI:END -->
                 """
             ).encode("utf-8")
             (repo / "AGENTS.md").write_bytes(original)
@@ -368,10 +182,9 @@ class ObsidianWikiInitTests(unittest.TestCase):
             result = self.run_helper(repo, "init")
             output = result.stdout + result.stderr
 
-            self.assertEqual(2, result.returncode, output)
-            self.assertIn("AGENTS.md: multiple Project Obsidian Wiki marker pairs", output)
+            self.assertEqual(0, result.returncode, output)
             self.assertEqual(original, (repo / "AGENTS.md").read_bytes())
-            self.assertFalse((self.wiki_root(repo)).exists())
+            self.assertTrue((self.wiki_root(repo)).exists())
 
     def test_init_creates_wiki_at_git_root_from_subdirectory(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -640,7 +453,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             original_index = "# Legacy Index\n\nKeep this content unchanged.\n"
             (wiki / "index.md").write_text(original_index, encoding="utf-8")
 
-            result = self.run_helper(repo, "init", "--no-patch-agents")
+            result = self.run_helper(repo, "init")
             output = result.stdout + result.stderr
 
             self.assertEqual(0, result.returncode, output)

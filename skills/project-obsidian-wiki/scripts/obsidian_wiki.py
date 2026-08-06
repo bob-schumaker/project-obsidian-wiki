@@ -30,9 +30,6 @@ def derive_wiki_root(project_name: str) -> pathlib.Path:
 # reads or writes a wiki. The initial value keeps module-level path tables valid for
 # non-operational commands such as `package` and `--help`.
 WIKI_ROOT = derive_wiki_root(pathlib.Path.cwd().name)
-ROOT_AGENTS_RELATIVE_PATH = pathlib.Path("AGENTS.md")
-ROOT_AGENTS_START_MARKER = "<!-- PROJECT-OBSIDIAN-WIKI:START -->"
-ROOT_AGENTS_END_MARKER = "<!-- PROJECT-OBSIDIAN-WIKI:END -->"
 REQUIRED_DIRECTORIES = tuple(
     pathlib.Path(path)
     for path in (
@@ -1516,164 +1513,6 @@ def find_init_conflicts(git_root: pathlib.Path) -> list[str]:
     return conflicts
 
 
-def root_agents_managed_section() -> str:
-    return "\n".join(
-        [
-            ROOT_AGENTS_START_MARKER,
-            "## Project Obsidian Wiki",
-            "",
-            f"Before answering from or changing the generated wiki, read `{WIKI_ROOT}/index.md` first, then only task-relevant linked pages.",
-            "",
-            f"Raw sources outside `{WIKI_ROOT}/` are immutable. Read them when ingesting, but do not modify them as part of wiki maintenance.",
-            "",
-            f"Codex owns generated files under `{WIKI_ROOT}/`: source summaries, entity pages, concept pages, synthesis pages, `overview.md`, `index.md`, and `log.md`.",
-            "",
-            f"Every wiki mutation must update `{WIKI_ROOT}/index.md` when page coverage changes and append a concise entry to `{WIKI_ROOT}/log.md`.",
-            "",
-            "Use Obsidian wikilinks heavily. Every generated page should include `type:`, `tags:`, and `date_updated:` frontmatter.",
-            "",
-            "Keep source summaries factual. Put interpretation, contradictions, and cross-source reasoning in concept or synthesis pages.",
-            "",
-            f"For live Obsidian source discovery and reads, use the global Obsidian skills (`obsidian-vault` and `obsidian-note`), but write generated wiki updates only to this repository's `{WIKI_ROOT}/` directory.",
-            ROOT_AGENTS_END_MARKER,
-            "",
-        ]
-    )
-
-
-def agents_append_separator(existing_bytes: bytes) -> bytes:
-    if existing_bytes.endswith(b"\r\n"):
-        return b"\r\n"
-    if existing_bytes.endswith(b"\n"):
-        return b"\n"
-    return b"\n\n"
-
-
-def build_agents_patch_plan(
-    git_root: pathlib.Path, patch_agents: bool
-) -> dict[str, object]:
-    plan: dict[str, object] = {
-        "enabled": patch_agents,
-        "relative_path": ROOT_AGENTS_RELATIVE_PATH,
-        "action": "skipped",
-        "content": "",
-        "content_bytes": b"",
-        "conflicts": [],
-    }
-    if not patch_agents:
-        return plan
-
-    managed_section = root_agents_managed_section()
-    managed_section_bytes = managed_section.encode("utf-8")
-    plan["content"] = managed_section
-    plan["content_bytes"] = managed_section_bytes
-    agents_path = git_root / ROOT_AGENTS_RELATIVE_PATH
-
-    if agents_path.is_symlink():
-        plan["action"] = "conflict"
-        plan["conflicts"] = ["AGENTS.md: expected real file, found symlink"]
-        return plan
-    if agents_path.exists() and not agents_path.is_file():
-        plan["action"] = "conflict"
-        plan["conflicts"] = ["AGENTS.md: expected file, found directory"]
-        return plan
-    if not path_is_under(agents_path, git_root):
-        plan["action"] = "conflict"
-        plan["conflicts"] = ["AGENTS.md: resolves outside Git root"]
-        return plan
-    if not agents_path.exists():
-        plan["action"] = "create"
-        return plan
-
-    try:
-        existing_bytes = agents_path.read_bytes()
-        existing_text = existing_bytes.decode("utf-8")
-    except (OSError, UnicodeDecodeError):
-        plan["action"] = "conflict"
-        plan["conflicts"] = [
-            "AGENTS.md: expected readable UTF-8, could not patch Project Obsidian Wiki section"
-        ]
-        return plan
-
-    start_marker_bytes = ROOT_AGENTS_START_MARKER.encode("utf-8")
-    end_marker_bytes = ROOT_AGENTS_END_MARKER.encode("utf-8")
-    start_count = existing_bytes.count(start_marker_bytes)
-    end_count = existing_bytes.count(end_marker_bytes)
-    if start_count == 0 and end_count == 0:
-        separator = agents_append_separator(existing_bytes)
-        planned_bytes = existing_bytes + separator + managed_section_bytes
-        plan["action"] = "append"
-        plan["content"] = planned_bytes.decode("utf-8")
-        plan["content_bytes"] = planned_bytes
-        return plan
-    if start_count > end_count:
-        plan["action"] = "conflict"
-        plan["conflicts"] = ["AGENTS.md: unmatched Project Obsidian Wiki start marker"]
-        return plan
-    if end_count > start_count:
-        plan["action"] = "conflict"
-        plan["conflicts"] = ["AGENTS.md: unmatched Project Obsidian Wiki end marker"]
-        return plan
-    if start_count > 1:
-        plan["action"] = "conflict"
-        plan["conflicts"] = ["AGENTS.md: multiple Project Obsidian Wiki marker pairs"]
-        return plan
-
-    start_index = existing_bytes.index(start_marker_bytes)
-    end_index = existing_bytes.index(end_marker_bytes)
-    if end_index < start_index:
-        plan["action"] = "conflict"
-        plan["conflicts"] = ["AGENTS.md: unmatched Project Obsidian Wiki end marker"]
-        return plan
-
-    end_index += len(end_marker_bytes)
-    planned_bytes = (
-        existing_bytes[:start_index]
-        + managed_section.rstrip("\n").encode("utf-8")
-        + existing_bytes[end_index:]
-    )
-    plan["content"] = planned_bytes.decode("utf-8")
-    plan["content_bytes"] = planned_bytes
-    plan["action"] = "unchanged" if planned_bytes == existing_bytes else "update"
-    return plan
-
-
-def print_agents_patch_plan(plan: dict[str, object]) -> None:
-    action = plan["action"]
-    if action == "skipped":
-        print("Root AGENTS.md: skipped by --no-patch-agents")
-        return
-    if action == "create":
-        print("Root AGENTS.md: would create")
-    elif action == "append":
-        print("Root AGENTS.md: would append managed section")
-    elif action == "update":
-        print("Root AGENTS.md: would update managed section")
-    elif action == "unchanged":
-        print("Root AGENTS.md: already up to date")
-    elif action == "conflict":
-        print("Root AGENTS.md: conflict")
-
-    print("Managed AGENTS.md section:")
-    print(root_agents_managed_section(), end="")
-
-
-def apply_agents_patch_plan(git_root: pathlib.Path, plan: dict[str, object]) -> str:
-    action = plan["action"]
-    if action == "skipped":
-        return "Root AGENTS.md: skipped by --no-patch-agents"
-    if action == "unchanged":
-        return "Root AGENTS.md: already up to date"
-    if action not in {"create", "append", "update"}:
-        return "Root AGENTS.md: already up to date"
-
-    agents_path = git_root / ROOT_AGENTS_RELATIVE_PATH
-    agents_path.write_bytes(bytes(plan["content_bytes"]))
-    if action == "create":
-        return "Root AGENTS.md: created"
-    return "Root AGENTS.md: updated"
-
-
 def collect_missing_index_links(git_root: pathlib.Path) -> tuple[list[str], str | None]:
     index_path = git_root / WIKI_ROOT / "index.md"
     if not index_path.is_file():
@@ -2828,19 +2667,13 @@ def run_init(args) -> int:
         git_root, template_contents
     )
     would_create, would_skip = collect_init_paths(git_root)
-    agents_plan = build_agents_patch_plan(
-        git_root, patch_agents=not args.no_patch_agents
-    )
-    agents_conflicts = list(agents_plan["conflicts"])
     if args.dry_run:
         if not args.quiet:
             print_path_section("Would create paths:", would_create)
             print_path_section("Would skip existing paths:", would_skip)
             print_source_status(found_sources, skipped_sources)
-            print_agents_patch_plan(agents_plan)
-        all_conflicts = [*conflicts, *agents_conflicts]
-        if all_conflicts:
-            print_text_section("Conflicts:", all_conflicts)
+        if conflicts:
+            print_text_section("Conflicts:", conflicts)
             return 2
         if missing_templates:
             print_text_section("Template assets missing:", missing_templates)
@@ -2863,9 +2696,8 @@ def run_init(args) -> int:
             print(f"Next: review {WIKI_ROOT}/index.md")
         return 0
 
-    all_conflicts = [*conflicts, *agents_conflicts]
-    if all_conflicts:
-        print_text_section("Conflicts:", all_conflicts)
+    if conflicts:
+        print_text_section("Conflicts:", conflicts)
         return 2
 
     if missing_templates:
@@ -2889,7 +2721,6 @@ def run_init(args) -> int:
         print_path_section("Created paths:", created)
         print_path_section("Skipped existing paths:", skipped)
         print_source_status(found_sources, skipped_sources)
-        print(apply_agents_patch_plan(git_root, agents_plan))
         if added_index_links:
             print_text_section("Added index links:", added_index_links)
     if remaining_index_links:
@@ -2933,11 +2764,6 @@ def build_parser():
         "--quiet",
         action="store_true",
         help="suppress routine success and preview output",
-    )
-    init.add_argument(
-        "--no-patch-agents",
-        action="store_true",
-        help="skip root AGENTS.md Project Obsidian Wiki section patching",
     )
     init.set_defaults(func=run_init)
 

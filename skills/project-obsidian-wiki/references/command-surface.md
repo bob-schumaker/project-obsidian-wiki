@@ -98,12 +98,14 @@ Commands:
 ```bash
 obsidian-wiki init
 obsidian-wiki init --dry-run
-obsidian-wiki init --no-patch-agents
 ```
 
-By default, init patches root `AGENTS.md` with a marker-bounded Project Obsidian Wiki section. Invalid UTF-8, unmatched markers, multiple marker pairs, symlinks, or path escapes are conflicts.
-
-`--no-patch-agents` skips root AGENTS.md patching.
+Init does not edit `AGENTS.md` or `AGENTS.local.md`. After reviewing the
+scaffold, use the `agents-local-guidance` skill with
+`assets/templates/AGENTS.local.project-obsidian-wiki.md` to add the package's
+marker-bounded guidance block. The manager preserves unrelated instruction
+content, updates only the selected block, and ensures `AGENTS.md` reads
+`AGENTS.local.md`.
 
 ### obsidian-wiki-lint
 

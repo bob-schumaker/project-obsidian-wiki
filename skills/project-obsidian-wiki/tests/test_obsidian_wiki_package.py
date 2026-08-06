@@ -149,12 +149,12 @@ class ObsidianWikiPackageTests(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         self.assertIn("--json", result.stdout)
 
-    def test_init_help_documents_agents_patch_flags(self):
+    def test_init_help_documents_scaffold_only_contract(self):
         result = self.run_helper("init", "--help")
 
         self.assertEqual(0, result.returncode)
         self.assertIn("--dry-run", result.stdout)
-        self.assertIn("--no-patch-agents", result.stdout)
+        self.assertNotIn("--no-patch-agents", result.stdout)
         self.assertNotIn("--vault-path", result.stdout)
 
     def test_operational_commands_reject_vault_path_override(self):
@@ -401,17 +401,16 @@ class ObsidianWikiPackageTests(unittest.TestCase):
         for expected in (
             "obsidian-wiki init",
             "obsidian-wiki init --dry-run",
-            "obsidian-wiki init --no-patch-agents",
+            "assets/templates/AGENTS.local.project-obsidian-wiki.md",
             "obsidian-wiki install --dry-run",
             "obsidian-wiki install --target",
             "obsidian-wiki install --uninstall",
             "obsidian-wiki package --archive",
             "assets/packaged-skills/",
             "$obsidian-wiki-install",
-            "By default, init patches root `AGENTS.md` with a marker-bounded Project Obsidian Wiki section.",
-            "Invalid UTF-8, unmatched markers, multiple marker pairs, symlinks, or path escapes are conflicts.",
+            "Init does not edit `AGENTS.md` or `AGENTS.local.md`.",
+            "use the `agents-local-guidance` skill",
             "does not accept a vault-path override",
-            "`--no-patch-agents` skips root AGENTS.md patching.",
         ):
             self.assertIn(expected, command_surface)
         self.assertNotIn(
@@ -458,7 +457,8 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "Init tests cover:",
             "focused `<git-root>/<project-name>-llm-wki/` scaffold creation",
             "refusal outside a Git repository",
-            "marker-bounded `AGENTS.md` creation",
+            "repo-local scaffold creation without instruction-file writes",
+            "guidance-manager handoff documented",
         ):
             self.assertIn(expected, testing_reference)
 
@@ -495,9 +495,12 @@ class ObsidianWikiPackageTests(unittest.TestCase):
             "pathlib",
             "re",
             "shutil",
+            "stat",
             "subprocess",
             "sys",
+            "tempfile",
             "textwrap",
+            "uuid",
             "urllib",
             "plugin_packager",
         }
@@ -521,6 +524,15 @@ class ObsidianWikiPackageTests(unittest.TestCase):
         self.assertIn("obsidian-wiki/README.md", template_readme)
         self.assertIn("obsidian-wiki/concepts/ideas.md", template_readme)
         self.assertIn("Templates must not contain secrets", template_readme)
+
+    def test_agents_local_guidance_template_is_marker_bounded(self):
+        template = (
+            PACKAGE / "assets" / "templates" / "AGENTS.local.project-obsidian-wiki.md"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("BEGIN MANAGED PROJECT OBSIDIAN WIKI GUIDANCE", template)
+        self.assertIn("END MANAGED PROJECT OBSIDIAN WIKI GUIDANCE", template)
+        self.assertIn("agents-local-guidance", (PACKAGE / "SKILL.md").read_text())
 
 
 if __name__ == "__main__":

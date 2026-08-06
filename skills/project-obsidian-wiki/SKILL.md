@@ -39,11 +39,19 @@ Keep source summaries factual. Put interpretation, contradictions, and cross-sou
 
 ## Modes
 
-`obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton and patches root `AGENTS.md` by default when safe.
+`obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.
 
-Use `obsidian-wiki init --dry-run` to preview `<git-root>/<project-name>-llm-wki/` and `AGENTS.md` effects without writing.
+Use `obsidian-wiki init --dry-run` to preview the repo-local scaffold without writing.
 
-Use `obsidian-wiki init --no-patch-agents` to skip root `AGENTS.md` patching intentionally.
+Use the bundled `assets/templates/AGENTS.local.project-obsidian-wiki.md` as the guidance block input to `agents-local-guidance`. Preview its manager operation, inspect the plan, and then apply it.
+
+```bash
+block=<project-obsidian-wiki-skill-dir>/assets/templates/AGENTS.local.project-obsidian-wiki.md
+python3 <agents-local-guidance-skill-dir>/scripts/manage_agents_local_guidance.py \
+  --repo <git-root> --block "$block"
+python3 <agents-local-guidance-skill-dir>/scripts/manage_agents_local_guidance.py \
+  --repo <git-root> --block "$block" --apply
+```
 
 For LLM tool calls, pass `--quiet` to `init`, `lint`, and `ingest` unless the user needs a human-readable progress report. Quiet mode suppresses repeated inputs and routine success messages, while preserving errors, conflicts, lint findings, and query evidence. Query accepts `--quiet`, but its index-first packet remains visible because it is decision-relevant.
 

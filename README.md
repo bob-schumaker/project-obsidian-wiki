@@ -142,16 +142,18 @@ $obsidian-wiki-ingest: Add this curated source note to <project-name>-llm-wki/co
 └── synthesis/
 ```
 
-Init also patches root `AGENTS.md` with a managed Project Obsidian Wiki section when safe:
+Init does not edit repository instruction files. After reviewing the scaffold,
+use the `agents-local-guidance` skill with
+`skills/project-obsidian-wiki/assets/templates/AGENTS.local.project-obsidian-wiki.md`
+to add the package's managed guidance block:
 
 ```text
-<!-- PROJECT-OBSIDIAN-WIKI:START -->
-## Project Obsidian Wiki
+<!-- BEGIN MANAGED PROJECT OBSIDIAN WIKI GUIDANCE -->
 ...
-<!-- PROJECT-OBSIDIAN-WIKI:END -->
+<!-- END MANAGED PROJECT OBSIDIAN WIKI GUIDANCE -->
 ```
 
-Re-running init is idempotent: existing `<git-root>/<project-name>-llm-wki/` pages are preserved, missing skeleton files are added, and the managed `AGENTS.md` section is updated in place.
+Re-running init is idempotent: existing `<git-root>/<project-name>-llm-wki/` pages are preserved and missing skeleton files are added. The guidance manager separately updates only its selected `AGENTS.local.md` block and preserves unrelated instruction content.
 
 The helper always resolves the current Git root and reads or writes only `<git-root>/<project-name>-llm-wki`. It does not use Obsidian's active/default vault, and operational commands do not accept a vault-path override.
 
@@ -199,7 +201,7 @@ Key flags:
 
 - `install`: `--target`, `--dry-run`, `--force`, `--uninstall`
 - `package`: `--output`, `--dry-run`, `--force`, `--archive`
-- `init`: `--dry-run`, `--no-patch-agents`
+- `init`: `--dry-run`
 - `lint`: `--json`
 - `query`: `--consulted PAGE`, `--key-insight TEXT`, `--not-covered`, `--json`
 - `ingest`: `--text` / `--file` / `--url`, `--title`, `--target-page`, `--new-page`, `--new-page-reason`, `--key-idea`, and the required `--concept-review updated|none-warranted`; use `--quiet` for LLM tool calls to suppress routine acknowledgements.
