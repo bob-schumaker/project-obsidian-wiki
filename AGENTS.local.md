@@ -2,44 +2,25 @@
 
 <!-- BEGIN MANAGED KNOWLEDGE-GRAPH ROUTING -->
 <!-- rumdl-disable MD041 -->
-## Knowledge-Graph Routing
+- Source/calls: CodeGraph when `.codegraph/` exists; otherwise normal source tools.
+- Docs, decisions, plans: Graphify; require curated zero-code `.graphifyignore`.
+- Process discovery or blast radius: GitNexus when `.gitnexus/` exists and status succeeds.
+- Commits, PRs, blame, ownership: Git/SCM.
+- Graph setup/repair: `knowledge-graph-bootstrap`.
+- AGENTS blocks: `agents-local-guidance`.
 
-Use the narrowest concern owner; do not invoke every graph mechanically.
-
-| Need | First Choice | Boundary |
-|---|---|---|
-| Locate or read current source; trace exact calls | CodeGraph | Requires `.codegraph/`; otherwise use normal source tools |
-| Connect documentation, decisions, plans, and rationale | Graphify | Requires a curated `.graphifyignore` and knowledge-only graph |
-| Discover execution processes or assess change impact | GitNexus | Requires `.gitnexus/`; not a Git-history database |
-| Commits, PRs, blame, authorship, or ownership history | Git and SCM tooling | Do not route to the graph trio |
-
-For mixed questions, sequence Graphify for documented intent, CodeGraph for the
-exact implementation, GitNexus for change risk, and Git/SCM for provenance.
-Graph results are context evidence; tests, linters, and runtime behavior remain
-correctness authority.
-
-Load the corresponding installed skill before graph work:
-
-- `codegraph-source-navigation`
-- `graphify-knowledge-extraction`
-- `gitnexus-change-impact`
-- `knowledge-graph-bootstrap` for setup, repair, or instruction maintenance
-
-Do not initialize or refresh indexes during ordinary questions. Graphify corpus
-changes require reviewed, project-specific `.graphifyignore` curation. Refresh
-Graphify through the staged curation, validation, diagnostics, and snapshot
-promotion procedure in `graphify-knowledge-extraction`; preserve the accepted
-snapshot whenever any candidate gate fails.
-
-## GitNexus Guardrails
-
-When `.gitnexus/` is available and a task requires code-impact evidence:
-
-- Read `gitnexus-change-impact` before using GitNexus.
-- Before modifying a function, class, or method, run upstream impact analysis
-  and report high or critical risk before editing.
-- Before committing code changes, run `detect_changes()` to confirm the
-  affected symbols and execution flows match the intended scope.
-- Do not initialize or refresh the index during ordinary work; report a stale
-  or unavailable index instead.
+Do not create or refresh indexes during ordinary requests. For Graphify changes,
+require staged curation, validation, diagnostics, smoke query, and snapshot
+promotion; keep the accepted snapshot unless every gate passes.
 <!-- END MANAGED KNOWLEDGE-GRAPH ROUTING -->
+
+<!-- BEGIN MANAGED PROJECT OBSIDIAN WIKI GUIDANCE -->
+<!-- rumdl-disable MD041 -->
+Before answering from or changing the repo-local generated wiki, read its `index.md` first and then only task-relevant linked pages.
+Keep raw sources outside the repo-local generated wiki immutable.
+Codex owns generated wiki pages under the repo-local generated wiki.
+Update its `index.md` and `log.md` for every wiki mutation.
+Keep source summaries factual and put interpretation in concepts or synthesis pages.
+Use `type:`, `tags:`, and `date_updated:` frontmatter on generated pages.
+Use the global Obsidian skills only for live source discovery and read-only source-vault checks.
+<!-- END MANAGED PROJECT OBSIDIAN WIKI GUIDANCE -->

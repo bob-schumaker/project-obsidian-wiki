@@ -12,7 +12,8 @@ The generated layer contains `sources/`, `entities/`, `concepts/`, `synthesis/`,
 
 - Raw captures stay outside the generated layer and remain immutable.
 - Generated wiki changes update `index.md` when coverage changes and append `log.md`.
-- Root `AGENTS.md` changes are limited to the package's marker-bounded section.
+- Repository guidance blocks are managed through `agents-local-guidance`; the
+  Project Obsidian Wiki helper does not edit `AGENTS.md` or `AGENTS.local.md`.
 - The installer manages only marker-owned skill directories and is distinct from project wiki operations.
 
 ## Evidence and safety

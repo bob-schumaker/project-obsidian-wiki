@@ -18,7 +18,7 @@ The package adapts the Obsidian LLM-wiki pattern: raw sources outside the projec
 - Preserve the focused `<project-name>-llm-wki/` structure: `sources/`, `entities/`, `concepts/`, `synthesis/`, `overview.md`, `index.md`, and `log.md`.
 - Enforce repo-local operations. Do not add back `--vault-path` or active/default Obsidian vault targeting for `init`, `lint`, `query`, or `ingest`.
 - Do not reintroduce an owned `<project-name>-llm-wki/raw/` scaffold. Raw sources stay immutable outside the vault.
-- Use marker-bounded `AGENTS.md` patches only.
+- Use `agents-local-guidance` for marker-managed `AGENTS.md` and `AGENTS.local.md` updates.
 - Keep the helper Python standard-library only.
 - Keep install separate from target-repo mutation.
 - Use the global Obsidian skills in skill instructions only for live source-vault reads, searches, and read-only health checks.
