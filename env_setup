@@ -29,9 +29,7 @@ function add_python_path()
 
 function add_execution_path()
 {
-    if [ -d "${1}" ]; then
-        [[ ${PATH} =~ ${1} ]] || PATH=${PATH}:${1}
-    fi
+    pathappend "${1}"
 }
 
 # Add some standard locations, if they exist.

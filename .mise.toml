@@ -59,15 +59,31 @@ __dot_mise_hook_remove_venv_bin() {
     fi
 }
 
+
+__dot_mise_hook_set_project_path() {
+    local PROJECT_DIR=${1:-${PWD}}
+    local ENV_DIR=${2:-${VIRTUAL_ENV:-}}
+    local PERSONAL_ROOT=${PERSONAL_VOLUME:-}
+    if [ -n "${ENV_DIR}" ] && [ -d "${ENV_DIR}" ]; then
+        if [ -n "${PERSONAL_ROOT}" ]; then
+            printf '%s
+' "${PROJECT_DIR/${PERSONAL_ROOT}/\$\{PERSONAL_VOLUME\}}" > "${ENV_DIR}/.project"
+        else
+            printf '%s
+' "${PROJECT_DIR}" > "${ENV_DIR}/.project"
+        fi
+    fi
+}
+
 export VIRTUAL_ENV="${MISE_PROJECT_ROOT}/.venv"
 if [ ! -d "${VIRTUAL_ENV}" ]; then
     python -m venv "${VIRTUAL_ENV}" >/dev/null 2>&1 || true
 fi
 if [ -d "${VIRTUAL_ENV}" ]; then
-    __dot_mise_add_venv_bin "${VIRTUAL_ENV}"
+    __dot_mise_hook_add_venv_bin "${VIRTUAL_ENV}"
     python -m pip install -U pip setuptools wheel >/dev/null 2>&1 || true
     bash -c 'set -e; for requirements_file in requirements.txt dev-requirements.txt; do if [ -f "${requirements_file}" ]; then python -m pip install -r "${requirements_file}" >/dev/null 2>&1 || true; fi; done' >/dev/null 2>&1 || true
-    set_project_path "${MISE_PROJECT_ROOT}" "${VIRTUAL_ENV}"
+    __dot_mise_hook_set_project_path "${MISE_PROJECT_ROOT}" "${VIRTUAL_ENV}"
 fi
 
 if [ -f "${MISE_PROJECT_ROOT}/env_setup" ]; then
@@ -79,6 +95,53 @@ fi
 [hooks.leave]
 shell = "bash"
 script = '''
+__dot_mise_hook_add_venv_bin() {
+    local ENV_DIR=${1:-${VIRTUAL_ENV:-}}
+    if [ -n "${ENV_DIR}" ] && [ -d "${ENV_DIR}" ]; then
+        if [ "$(type -t PATH_add)" = "function" ]; then
+            PATH_add "${ENV_DIR}/bin"
+        elif [ "$(type -t pathprepend)" = "function" ]; then
+            pathprepend "${ENV_DIR}/bin"
+        elif [[ ":${PATH}:" != *":${ENV_DIR}/bin:"* ]]; then
+            PATH="${ENV_DIR}/bin${PATH:+:${PATH}}"
+            export PATH
+        fi
+    fi
+}
+
+
+__dot_mise_hook_remove_venv_bin() {
+    local ENV_DIR=${1:-${VIRTUAL_ENV:-}}
+    if [ -n "${ENV_DIR}" ] && [ -d "${ENV_DIR}" ]; then
+        if [ "$(type -t pathremove)" = "function" ]; then
+            pathremove "${ENV_DIR}/bin"
+        elif [ -n "${PATH:-}" ]; then
+            local NEW_PATH
+            NEW_PATH=$(printf '%s
+' "${PATH}" | awk -v RS=: -v ORS=: -v target="${ENV_DIR}/bin" '$0 != target && $0 != "" { print $0 }')
+            NEW_PATH=${NEW_PATH%:}
+            PATH="${NEW_PATH}"
+            export PATH
+        fi
+    fi
+}
+
+
+__dot_mise_hook_set_project_path() {
+    local PROJECT_DIR=${1:-${PWD}}
+    local ENV_DIR=${2:-${VIRTUAL_ENV:-}}
+    local PERSONAL_ROOT=${PERSONAL_VOLUME:-}
+    if [ -n "${ENV_DIR}" ] && [ -d "${ENV_DIR}" ]; then
+        if [ -n "${PERSONAL_ROOT}" ]; then
+            printf '%s
+' "${PROJECT_DIR/${PERSONAL_ROOT}/\$\{PERSONAL_VOLUME\}}" > "${ENV_DIR}/.project"
+        else
+            printf '%s
+' "${PROJECT_DIR}" > "${ENV_DIR}/.project"
+        fi
+    fi
+}
+
 PROJECT_HISTFILE="${MISE_PROJECT_ROOT}/.bash_custom_history"
 if [ -n "${HISTFILE}" ] && [ "${HISTFILE}" = "${PROJECT_HISTFILE}" ] && [ -f "${PROJECT_HISTFILE}" ]; then
     history -a "${HISTFILE}" 2>/dev/null || history -a 2>/dev/null || true
@@ -95,7 +158,7 @@ if [ "$(type -t set-both-title)" = "function" ]; then
     set-both-title
 fi
 
-__dot_mise_remove_venv_bin "${VIRTUAL_ENV}"
+__dot_mise_hook_remove_venv_bin "${VIRTUAL_ENV}"
 unset VIRTUAL_ENV
 if [ "$(type -t deactivate)" = "function" ]; then
     deactivate >/dev/null 2>&1 || true
