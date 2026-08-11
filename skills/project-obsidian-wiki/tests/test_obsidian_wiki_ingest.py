@@ -372,6 +372,34 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertIn("digest", result.stdout + result.stderr)
             self.assertEqual(before, after)
 
+    def test_analyze_and_apply_refuse_while_recovery_is_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            plan_path = base / "plan.json"
+            analyze = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(plan_path),
+                "--text", "Recovery gate fixture.", "--title", "Recovery Gate",
+                "--target-page", "concepts/ideas", "--key-idea", "Recovery blocks mutation.",
+            )
+            self.assertEqual(0, analyze.returncode, analyze.stdout + analyze.stderr)
+            transaction = self.wiki_root(repo) / "synthesis" / ".ingest-transaction"
+            transaction.mkdir()
+            (transaction / "journal.json").write_text(json.dumps({"version": 1, "outputs": []}), encoding="utf-8")
+            apply = self.run_helper(repo, "ingest", "--apply", "--plan", str(plan_path))
+            self.assertEqual(2, apply.returncode, apply.stdout + apply.stderr)
+            self.assertIn("Recovery is required", apply.stdout + apply.stderr)
+            blocked_plan = base / "blocked-plan.json"
+            blocked_analyze = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(blocked_plan),
+                "--text", "Recovery gate fixture.", "--title", "Recovery Gate",
+                "--target-page", "concepts/ideas", "--key-idea", "Recovery blocks mutation.",
+            )
+            self.assertEqual(2, blocked_analyze.returncode, blocked_analyze.stdout + blocked_analyze.stderr)
+            self.assertFalse(blocked_plan.exists())
+
     def test_analyze_refuses_wiki_or_existing_plan_paths_without_mutation(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
