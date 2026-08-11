@@ -2,6 +2,7 @@ from pathlib import Path
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -39,7 +40,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         return result
 
-    def run_helper(self, cwd: Path, *args: str):
+    def run_helper(self, cwd: Path, *args: str, env: dict[str, str] | None = None):
         command_args = list(args)
         if command_args and command_args[0] == "ingest" and "--concept-review" not in command_args:
             concept_review = (
@@ -58,6 +59,7 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            env={**os.environ, **(env or {})},
         )
 
     def symlink_or_skip(
@@ -300,6 +302,75 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertEqual(2, result.returncode, result.stdout + result.stderr)
             self.assertEqual(before, ideas.read_bytes())
             self.assertTrue(transaction.exists())
+
+    def test_apply_failure_injection_recovers_every_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            original = {
+                path.relative_to(wiki).as_posix(): path.read_bytes()
+                for path in wiki.rglob("*")
+                if path.is_file()
+            }
+            plan_path = base / "plan.json"
+            analyze = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(plan_path),
+                "--text", "Failure fixture.", "--title", "Failure Plan",
+                "--target-page", "concepts/ideas", "--key-idea", "Recover all boundaries.",
+            )
+            self.assertEqual(0, analyze.returncode, analyze.stdout + analyze.stderr)
+            output_count = len(json.loads(plan_path.read_text(encoding="utf-8"))["outputs"])
+            for point in ("after-journal", *(f"after-replace-{index}" for index in range(1, output_count + 1)), "before-cleanup"):
+                with self.subTest(point=point):
+                    result = self.run_helper(
+                        repo, "ingest", "--apply", "--plan", str(plan_path),
+                        env={"OBSIDIAN_WIKI_TEST_FAILURE": point},
+                    )
+                    self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                    self.assertTrue((wiki / "synthesis" / ".ingest-transaction").is_dir())
+                    recovery = self.run_helper(repo, "ingest", "--recover", "--rollback")
+                    self.assertEqual(0, recovery.returncode, recovery.stdout + recovery.stderr)
+                    after = {
+                        path.relative_to(wiki).as_posix(): path.read_bytes()
+                        for path in wiki.rglob("*")
+                        if path.is_file()
+                    }
+                    self.assertEqual(original, after)
+
+    def test_apply_rejects_tampered_plan_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            plan_path = base / "plan.json"
+            analyze = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(plan_path),
+                "--text", "Tamper fixture.", "--title", "Tamper Plan",
+                "--target-page", "concepts/ideas", "--key-idea", "Reject tampered plans.",
+            )
+            self.assertEqual(0, analyze.returncode, analyze.stdout + analyze.stderr)
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            plan["outputs"][0]["path"] = "../outside.md"
+            plan_path.write_text(json.dumps(plan), encoding="utf-8")
+            before = {
+                path.relative_to(wiki).as_posix(): path.read_bytes()
+                for path in wiki.rglob("*")
+                if path.is_file()
+            }
+            result = self.run_helper(repo, "ingest", "--apply", "--plan", str(plan_path))
+            after = {
+                path.relative_to(wiki).as_posix(): path.read_bytes()
+                for path in wiki.rglob("*")
+                if path.is_file()
+            }
+            self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+            self.assertIn("digest", result.stdout + result.stderr)
+            self.assertEqual(before, after)
 
     def test_analyze_refuses_wiki_or_existing_plan_paths_without_mutation(self):
         with tempfile.TemporaryDirectory() as tmp:

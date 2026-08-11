@@ -2336,6 +2336,9 @@ def load_applyable_plan(plan_argument: str, git_root: pathlib.Path, wiki_root: p
     plan_path = pathlib.Path(plan_argument)
     if not plan_path.is_file() or plan_path.is_symlink() or path_is_under(plan_path, wiki_root):
         return [], "Plan file must be a regular file outside the wiki."
+    for ancestor in (plan_path.absolute(), *plan_path.absolute().parents):
+        if ancestor.is_symlink():
+            return [], "Plan file ancestry must not contain a symlink."
     try:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
@@ -2382,6 +2385,11 @@ def atomic_write_bytes(path: pathlib.Path, value: bytes) -> None:
     os.replace(temporary, path)
 
 
+def maybe_inject_ingest_failure(point: str) -> None:
+    if os.environ.get("OBSIDIAN_WIKI_TEST_FAILURE") == point:
+        raise OSError(f"test-only failure injection at {point}")
+
+
 def run_ingest_apply(args) -> int:
     git_root, message = resolve_repo_wiki_root(pathlib.Path.cwd())
     if git_root is None:
@@ -2408,8 +2416,11 @@ def run_ingest_apply(args) -> int:
     try:
         transaction.mkdir()
         atomic_write_bytes(transaction / "journal.json", canonical_json_bytes(journal) + b"\n")
-        for target, content, _before in outputs:
+        maybe_inject_ingest_failure("after-journal")
+        for index, (target, content, _before) in enumerate(outputs, 1):
             atomic_write_bytes(target, content)
+            maybe_inject_ingest_failure(f"after-replace-{index}")
+        maybe_inject_ingest_failure("before-cleanup")
         shutil.rmtree(transaction)
     except OSError as apply_error:
         print(f"Apply failed; recovery is required: {apply_error}")
