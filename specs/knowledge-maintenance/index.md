@@ -23,8 +23,18 @@ item and separates shared constraints from independently reviewable features.
    inspectable exact-output plan generation.
 5. [Approved Apply](features/04-approved-apply.md) — stale-plan rejection,
    path-safe staging, and rollback recovery.
-6. [MVP Lint and Pilot](features/05-mvp-lint-and-pilot.md) — recovery-aware
-   lint and evidence needed to evaluate the MVP.
+6. [MVP Lint and Pilot](features/05-mvp-lint-and-pilot.md) — implementation-
+   ready recovery-aware lint and pilot evidence protocol for the MVP.
+7. [Wiki Quality Workflows](features/06-wiki-quality-workflows.md) —
+   implementation-ready contract integrating the child work packages below.
+8. [Quality Metadata and Interpretive Pages](features/06a-quality-metadata-and-interpretive-pages.md)
+   — proposed additive metadata and quality conventions.
+9. [Read-Only Health Signals](features/06b-read-only-health-signals.md) —
+   proposed deterministic lint enhancements.
+10. [Optional Workflow Assets](features/06c-optional-workflow-assets.md) —
+    proposed optional dashboard and agent-guidance assets.
+11. [Pilot and Rollout](features/06d-pilot-and-rollout.md) — proposed
+    approval, compatibility, and promotion gates for the Feature 06 children.
 
 ## Status and Gates
 
@@ -32,5 +42,10 @@ item and separates shared constraints from independently reviewable features.
 - Spec status: approved for technical planning on 2026-07-17.
 - Plan and task status: approved for implementation on 2026-07-17.
 - Implementation status: in progress.
+- Feature 05 has an implementation-ready pilot evidence protocol; evidence is
+  pending implementation and the required scenario runs.
 - Deferred work remains explicitly out of the MVP until pilot evidence supports
   a separate feature specification.
+- Feature 06 is implementation-ready, but its child work packages retain their
+  individual completion gates and the Feature 05 pilot remains required before
+  default-guidance promotion.
