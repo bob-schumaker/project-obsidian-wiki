@@ -1,4 +1,5 @@
 from pathlib import Path
+import base64
 import hashlib
 import json
 import re
@@ -202,6 +203,53 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertEqual("no-op", plan["receipt_status"])
             self.assertEqual([], plan["outputs"])
             after = {path.relative_to(wiki).as_posix(): path.read_bytes() for path in wiki.rglob("*") if path.is_file()}
+            self.assertEqual(before, after)
+
+    def test_apply_writes_exact_reviewed_plan_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            plan_path = base / "plan.json"
+            analyze = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(plan_path),
+                "--effective-date", "2026-07-17", "--text", "Curated plan source.",
+                "--title", "Apply Plan", "--target-page", "concepts/ideas",
+                "--key-idea", "Apply writes reviewed bytes.",
+            )
+            self.assertEqual(0, analyze.returncode, analyze.stdout + analyze.stderr)
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+            result = self.run_helper(repo, "ingest", "--apply", "--plan", str(plan_path))
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            wiki = self.wiki_root(repo)
+            for output in plan["outputs"]:
+                self.assertEqual(
+                    base64.b64decode(output["content_base64"]),
+                    (wiki / output["path"]).read_bytes(),
+                )
+            self.assertFalse((wiki / "synthesis" / ".ingest-transaction").exists())
+
+    def test_apply_rejects_target_drift_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            plan_path = base / "plan.json"
+            analyze = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(plan_path),
+                "--text", "Curated plan source.", "--title", "Drift Plan",
+                "--target-page", "concepts/ideas", "--key-idea", "Detect drift.",
+            )
+            self.assertEqual(0, analyze.returncode, analyze.stdout + analyze.stderr)
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
+            ideas.write_text(ideas.read_text(encoding="utf-8") + "\nDrift.\n", encoding="utf-8")
+            before = {path.relative_to(self.wiki_root(repo)).as_posix(): path.read_bytes() for path in self.wiki_root(repo).rglob("*") if path.is_file()}
+            result = self.run_helper(repo, "ingest", "--apply", "--plan", str(plan_path))
+            after = {path.relative_to(self.wiki_root(repo)).as_posix(): path.read_bytes() for path in self.wiki_root(repo).rglob("*") if path.is_file()}
+            self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+            self.assertIn("pre-state drifted", result.stdout + result.stderr)
             self.assertEqual(before, after)
 
     def test_analyze_refuses_wiki_or_existing_plan_paths_without_mutation(self):

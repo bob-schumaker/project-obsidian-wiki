@@ -2312,6 +2312,143 @@ def preserve_curated_raw_source(
     return repo_relative_path(raw_path, git_root), None
 
 
+def ingest_transaction_path(wiki_root: pathlib.Path) -> pathlib.Path:
+    return wiki_root / "synthesis" / ".ingest-transaction"
+
+
+def load_applyable_plan(plan_argument: str, git_root: pathlib.Path, wiki_root: pathlib.Path) -> tuple[list[tuple[pathlib.Path, bytes, bytes | None]], str | None]:
+    plan_path = pathlib.Path(plan_argument)
+    if not plan_path.is_file() or plan_path.is_symlink() or path_is_under(plan_path, wiki_root):
+        return [], "Plan file must be a regular file outside the wiki."
+    try:
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return [], "Plan file is invalid."
+    if not isinstance(plan, dict) or plan.get("format_version") != PLAN_FORMAT_VERSION:
+        return [], "Plan format version is unsupported."
+    digest = plan.get("plan_digest")
+    if not isinstance(digest, str) or digest != sha256_bytes(canonical_json_bytes(plan, omit_digest=True)):
+        return [], "Plan digest does not match its canonical contents."
+    outputs = plan.get("outputs")
+    if not isinstance(outputs, list) or len(outputs) > INGEST_PAGE_CAP + 3:
+        return [], "Plan outputs are invalid or exceed the ingest page cap."
+    staged: list[tuple[pathlib.Path, bytes, bytes | None]] = []
+    seen: set[str] = set()
+    for output in outputs:
+        if not isinstance(output, dict) or not all(isinstance(output.get(key), str) for key in ("path", "content_base64", "content_digest", "expected_pre_state")):
+            return [], "Plan output is invalid."
+        relative = pathlib.PurePosixPath(output["path"])
+        if relative.is_absolute() or ".." in relative.parts or relative.as_posix() in seen:
+            return [], "Plan contains an unsafe or duplicate output path."
+        seen.add(relative.as_posix())
+        target, error = wiki_write_file(git_root, pathlib.Path(relative))
+        if error is not None or target is None:
+            return [], error or "Plan output target is unsafe."
+        try:
+            content = base64.b64decode(output["content_base64"], validate=True)
+        except (ValueError, TypeError):
+            return [], "Plan output content is not valid Base64."
+        if sha256_bytes(content) != output["content_digest"]:
+            return [], "Plan output digest does not match its content."
+        before = target.read_bytes() if target.exists() else None
+        expected = output["expected_pre_state"]
+        if (before is None and expected != "absent") or (before is not None and sha256_bytes(before) != expected):
+            return [], f"Plan target pre-state drifted: {relative.as_posix()}"
+        staged.append((target, content, before))
+    return staged, None
+
+
+def atomic_write_bytes(path: pathlib.Path, value: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        handle.write(value)
+        temporary = pathlib.Path(handle.name)
+    os.replace(temporary, path)
+
+
+def run_ingest_apply(args) -> int:
+    git_root, message = resolve_repo_wiki_root(pathlib.Path.cwd())
+    if git_root is None:
+        print("No git repository found for current directory.")
+        if message:
+            print(message)
+        return 2
+    wiki_root = git_root / WIKI_ROOT
+    transaction = ingest_transaction_path(wiki_root)
+    if transaction.exists() or transaction.is_symlink():
+        print("Recovery is required before ingest apply can run.")
+        return 2
+    _transaction_parent, transaction_parent_error = wiki_write_directory(
+        git_root, pathlib.Path("synthesis")
+    )
+    if transaction_parent_error is not None:
+        print(transaction_parent_error)
+        return 2
+    outputs, error = load_applyable_plan(args.plan, git_root, wiki_root)
+    if error is not None:
+        print(error)
+        return 2
+    journal = {"version": 1, "outputs": [{"path": target.relative_to(wiki_root).as_posix(), "before": None if before is None else base64.b64encode(before).decode("ascii")} for target, _after, before in outputs]}
+    try:
+        transaction.mkdir()
+        atomic_write_bytes(transaction / "journal.json", canonical_json_bytes(journal) + b"\n")
+        for target, content, _before in outputs:
+            atomic_write_bytes(target, content)
+        shutil.rmtree(transaction)
+    except OSError as apply_error:
+        print(f"Apply failed; recovery is required: {apply_error}")
+        return 2
+    print(f"Applied reviewed ingest plan: {args.plan}")
+    return 0
+
+
+def run_ingest_recover(args) -> int:
+    git_root, _message = resolve_repo_wiki_root(pathlib.Path.cwd())
+    if git_root is None:
+        print("No git repository found for current directory.")
+        return 2
+    wiki_root = git_root / WIKI_ROOT
+    transaction = ingest_transaction_path(wiki_root)
+    journal_path = transaction / "journal.json"
+    if not journal_path.is_file() or journal_path.is_symlink():
+        print("No ingest recovery is required.")
+        return 0
+    try:
+        journal = json.loads(journal_path.read_text(encoding="utf-8"))
+        outputs = journal["outputs"]
+        if not isinstance(outputs, list):
+            raise ValueError
+        restores: list[tuple[pathlib.Path, bytes | None]] = []
+        for item in outputs:
+            if not isinstance(item, dict) or not isinstance(item.get("path"), str):
+                raise ValueError
+            relative = pathlib.PurePosixPath(item["path"])
+            target, error = wiki_write_file(git_root, pathlib.Path(relative))
+            if error is not None or target is None or relative.is_absolute() or ".." in relative.parts:
+                raise ValueError
+            before = item.get("before")
+            if before is not None and not isinstance(before, str):
+                raise ValueError
+            restores.append(
+                (
+                    target,
+                    None if before is None else base64.b64decode(before, validate=True),
+                )
+            )
+        for target, before in restores:
+            if before is None:
+                if target.exists():
+                    target.unlink()
+            else:
+                atomic_write_bytes(target, before)
+        shutil.rmtree(transaction)
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError):
+        print("Ingest recovery journal is invalid; no files were changed.")
+        return 2
+    print("Ingest rollback recovery completed.")
+    return 0
+
+
 def run_ingest(args) -> int:
     cwd = pathlib.Path.cwd()
     git_root, message = resolve_repo_wiki_root(cwd)
@@ -2942,6 +3079,21 @@ def build_parser():
         help="write a canonical external ingest plan without mutating the wiki",
     )
     ingest.add_argument(
+        "--apply",
+        action="store_true",
+        help="apply an approved external ingest plan without regenerating content",
+    )
+    ingest.add_argument(
+        "--recover",
+        action="store_true",
+        help="recover an interrupted ingest transaction; requires --rollback",
+    )
+    ingest.add_argument(
+        "--rollback",
+        action="store_true",
+        help="required with --recover; restore transaction pre-states",
+    )
+    ingest.add_argument(
         "--plan",
         default="",
         help="new external plan path required with --analyze",
@@ -2956,7 +3108,7 @@ def build_parser():
         action="store_true",
         help="suppress routine ingest acknowledgement output",
     )
-    ingest.add_argument("--title", required=True, help="short source title")
+    ingest.add_argument("--title", default="", help="short source title")
     ingest.add_argument(
         "--target-page",
         action="append",
@@ -2975,7 +3127,7 @@ def build_parser():
         help="explicit reason the new page is warranted",
     )
     ingest.add_argument(
-        "--key-idea", required=True, help="concise durable idea to add and log"
+        "--key-idea", default="", help="concise durable idea to add and log"
     )
     ingest.add_argument(
         "--concept-review",
@@ -3004,10 +3156,25 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "ingest":
+        modes = sum(bool(value) for value in (args.analyze, args.apply, args.recover))
+        if modes > 1:
+            parser.error("choose exactly one of --analyze, --apply, or --recover")
         if args.analyze and not args.plan:
             parser.error("ingest --analyze requires --plan FILE")
-        if args.plan and not args.analyze:
-            parser.error("--plan is only supported with ingest --analyze")
+        if args.apply and not args.plan:
+            parser.error("ingest --apply requires --plan FILE")
+        if args.recover and not args.rollback:
+            parser.error("ingest --recover requires --rollback")
+        if args.rollback and not args.recover:
+            parser.error("--rollback is only supported with ingest --recover")
+        if args.plan and not (args.analyze or args.apply):
+            parser.error("--plan is only supported with ingest --analyze or --apply")
+        if args.apply:
+            return run_ingest_apply(args)
+        if args.recover:
+            return run_ingest_recover(args)
+        if not args.title or not args.key_idea:
+            parser.error("ingest requires --title and --key-idea")
     return args.func(args)
 
 
