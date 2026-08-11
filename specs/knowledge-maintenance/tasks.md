@@ -8,21 +8,21 @@ created: 2026-07-17
 
 Implementation was authorized by the user on 2026-07-17.
 
-- [ ] T001 Add failing init and compatibility tests for an inert, index-linked
+- [x] T001 Add failing init and compatibility tests for an inert, index-linked
   `purpose.md` and legacy no-rewrite behavior.
   - Spec: FC-001, FC-003, FC-004.
   - Files: `tests/test_obsidian_wiki_init.py`, templates, helper init paths.
   - Depends on: none.
   - Evidence: focused init tests pass.
 
-- [ ] T002 Implement `purpose.md` template/init support and stable legacy
+- [x] T002 Implement `purpose.md` template/init support and stable legacy
   remediation without changing read-only commands.
   - Spec: FC-001–004.
   - Files: helper, `assets/templates/obsidian-wiki/`, init tests.
   - Depends on: T001.
   - Evidence: new and legacy fixture assertions pass.
 
-- [ ] T003 Add failing ingest tests for canonical external plan creation,
+- [x] T003 Add failing ingest tests for canonical external plan creation,
   source admission, safe locator/receipt identity, no-op plans, secret
   rejection, plan digest recomputation, external-plan path safety, and
   byte-for-byte no wiki mutation during analysis.
@@ -31,14 +31,14 @@ Implementation was authorized by the user on 2026-07-17.
   - Depends on: T002.
 - Evidence: tests describe exact plan JSON and unchanged wiki snapshots.
 
-- [ ] T004 Implement mode-aware ingest parsing plus canonical plan, receipt,
+- [x] T004 Implement mode-aware ingest parsing plus canonical plan, receipt,
   and deterministic render helpers.
   - Spec: SR-001–006, IA-001–005.
   - Files: `scripts/obsidian_wiki.py`, ingest tests.
   - Depends on: T003.
   - Evidence: analyze tests pass; existing normal ingest tests remain green.
 
-- [ ] T005 Add failing tests for apply preflight: plan digest/version, encoded
+- [x] T005 Add failing tests for apply preflight: plan digest/version, encoded
   bytes, absent/present target drift, duplicate targets, cap, and absolute,
   traversal, or symlink path attacks.
   - Spec: AA-001–003.
@@ -46,28 +46,28 @@ Implementation was authorized by the user on 2026-07-17.
   - Depends on: T004.
   - Evidence: every invalid plan leaves the wiki unchanged.
 
-- [ ] T006 Implement `--apply --plan FILE` preflight and exact-byte staging
+- [x] T006 Implement `--apply --plan FILE` preflight and exact-byte staging
   without source rereading or content regeneration.
   - Spec: AA-001–003, AA-005.
   - Files: helper, ingest tests.
   - Depends on: T005.
   - Evidence: approved plan succeeds; target drift and hostile plans refuse.
 
-- [ ] T007 Add fault-injection and repeat-recovery tests for each replacement
+- [x] T007 Add fault-injection and repeat-recovery tests for each replacement
   boundary, plus lint assertions for an incomplete transaction journal.
   - Spec: AA-004, LP-001–003.
   - Files: ingest and lint tests.
   - Depends on: T006.
   - Evidence: recovery tests prove exact rollback and post-recovery cleanup.
 
-- [ ] T008 Implement journaled staging and `ingest --recover --rollback`, then
+- [x] T008 Implement journaled staging and `ingest --recover --rollback`, then
   add lint’s stable blocking finding and analyze/apply refusal behavior.
   - Spec: AA-004, LP-001–003.
   - Files: helper, ingest tests, lint tests.
   - Depends on: T007.
   - Evidence: full suite passes with recovery fixtures.
 
-- [ ] T009 Update command-surface documentation, alias-skill guidance, package
+- [x] T009 Update command-surface documentation, alias-skill guidance, package
   tests, and final validation evidence for the additive command modes.
   - Spec: FC-003, IA-001, AA-001, LP-003.
   - Files: `references/command-surface.md`, relevant `SKILL.md` files,

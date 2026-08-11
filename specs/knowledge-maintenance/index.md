@@ -41,9 +41,10 @@ item and separates shared constraints from independently reviewable features.
 - Mode: guided.
 - Spec status: approved for technical planning on 2026-07-17.
 - Plan and task status: approved for implementation on 2026-07-17.
-- Implementation status: in progress.
-- Feature 05 has an implementation-ready pilot evidence protocol; evidence is
-  pending implementation and the required scenario runs.
+- Implementation status: Feature 05 complete; Feature 06 remains separately
+  gated.
+- Feature 05 pilot evidence is recorded and passed; Feature 06 remains a
+  separately approved follow-on.
 - Deferred work remains explicitly out of the MVP until pilot evidence supports
   a separate feature specification.
 - Feature 06 is implementation-ready, but its child work packages retain their

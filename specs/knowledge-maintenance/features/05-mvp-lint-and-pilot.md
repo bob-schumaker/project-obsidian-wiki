@@ -1,6 +1,6 @@
 ---
 type: feature-spec
-status: ready-for-implementation
+status: complete
 priority: should
 created: 2026-08-11
 ---
