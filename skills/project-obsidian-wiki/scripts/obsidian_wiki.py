@@ -1658,6 +1658,21 @@ def lint_exit_code(findings: list[dict[str, str]]) -> int:
     return 1 if any(finding["severity"] == "error" for finding in findings) else 0
 
 
+def check_incomplete_ingest_transaction(git_root: pathlib.Path) -> list[dict[str, str]]:
+    transaction = git_root / WIKI_ROOT / "synthesis" / ".ingest-transaction"
+    if not transaction.exists() and not transaction.is_symlink():
+        return []
+    return [
+        make_finding(
+            "error",
+            "incomplete_ingest_transaction",
+            repo_relative_path(transaction, git_root),
+            "An interrupted ingest transaction requires rollback recovery.",
+            "Run obsidian-wiki ingest --recover --rollback before analyze or apply.",
+        )
+    ]
+
+
 def run_lint(args) -> int:
     cwd = pathlib.Path.cwd()
     git_root, message = resolve_repo_wiki_root(cwd)
@@ -1703,6 +1718,7 @@ def run_lint(args) -> int:
         *check_stale_pages(git_root, markdown_files),
         *check_concept_induction(git_root),
         *check_repo_path_drift(git_root, markdown_files),
+        *check_incomplete_ingest_transaction(git_root),
     ]
     render_findings(findings, args.json, args.quiet)
     return lint_exit_code(findings)

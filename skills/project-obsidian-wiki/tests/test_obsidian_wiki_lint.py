@@ -82,6 +82,18 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
+    def test_lint_blocks_incomplete_ingest_transaction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            transaction = self.wiki_root(repo) / "synthesis" / ".ingest-transaction"
+            transaction.mkdir()
+            (transaction / "journal.json").write_text("{}", encoding="utf-8")
+            result = self.run_helper(repo, "lint")
+            output = result.stdout + result.stderr
+            self.assertEqual(1, result.returncode, output)
+            self.assertIn("incomplete_ingest_transaction", output)
+
     def test_quiet_lint_suppresses_clean_success_message(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
