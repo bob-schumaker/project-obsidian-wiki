@@ -372,6 +372,48 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertIn("digest", result.stdout + result.stderr)
             self.assertEqual(before, after)
 
+    def test_apply_rejects_rehashed_duplicate_and_bad_content_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            repo = base / "repo"
+            repo.mkdir()
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            source_plan = base / "source-plan.json"
+            analyze = self.run_helper(
+                repo, "ingest", "--analyze", "--plan", str(source_plan),
+                "--text", "Hostile output fixture.", "--title", "Hostile Output",
+                "--target-page", "concepts/ideas", "--key-idea", "Reject hostile outputs.",
+            )
+            self.assertEqual(0, analyze.returncode, analyze.stdout + analyze.stderr)
+            source = json.loads(source_plan.read_text(encoding="utf-8"))
+            for name, mutate in (
+                ("duplicate", lambda plan: plan["outputs"].append(dict(plan["outputs"][0]))),
+                ("content", lambda plan: plan["outputs"][0].update({"content_base64": "AA=="})),
+            ):
+                with self.subTest(name=name):
+                    plan = json.loads(json.dumps(source))
+                    mutate(plan)
+                    plan.pop("plan_digest")
+                    plan["plan_digest"] = hashlib.sha256(
+                        json.dumps(plan, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+                    ).hexdigest()
+                    plan_path = base / f"{name}.json"
+                    plan_path.write_text(json.dumps(plan), encoding="utf-8")
+                    before = {
+                        path.relative_to(wiki).as_posix(): path.read_bytes()
+                        for path in wiki.rglob("*")
+                        if path.is_file()
+                    }
+                    result = self.run_helper(repo, "ingest", "--apply", "--plan", str(plan_path))
+                    after = {
+                        path.relative_to(wiki).as_posix(): path.read_bytes()
+                        for path in wiki.rglob("*")
+                        if path.is_file()
+                    }
+                    self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                    self.assertEqual(before, after)
+
     def test_analyze_and_apply_refuse_while_recovery_is_required(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
