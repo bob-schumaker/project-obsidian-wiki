@@ -252,6 +252,55 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertIn("pre-state drifted", result.stdout + result.stderr)
             self.assertEqual(before, after)
 
+    def test_recover_rolls_back_journaled_pre_state_idempotently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            ideas = wiki / "concepts" / "ideas.md"
+            original = ideas.read_bytes()
+            ideas.write_bytes(b"# Interrupted write\n")
+            transaction = wiki / "synthesis" / ".ingest-transaction"
+            transaction.mkdir()
+            (transaction / "journal.json").write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "outputs": [
+                            {
+                                "path": "concepts/ideas.md",
+                                "before": base64.b64encode(original).decode("ascii"),
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "ingest", "--recover", "--rollback")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(original, ideas.read_bytes())
+            self.assertFalse(transaction.exists())
+            repeat = self.run_helper(repo, "ingest", "--recover", "--rollback")
+            self.assertEqual(0, repeat.returncode, repeat.stdout + repeat.stderr)
+
+    def test_recover_rejects_malformed_journal_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            ideas = wiki / "concepts" / "ideas.md"
+            before = ideas.read_bytes()
+            transaction = wiki / "synthesis" / ".ingest-transaction"
+            transaction.mkdir()
+            (transaction / "journal.json").write_text(
+                json.dumps({"version": 1, "outputs": [{"path": "concepts/ideas.md", "before": "not-base64"}]}),
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "ingest", "--recover", "--rollback")
+            self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(before, ideas.read_bytes())
+            self.assertTrue(transaction.exists())
+
     def test_analyze_refuses_wiki_or_existing_plan_paths_without_mutation(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
