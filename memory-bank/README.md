@@ -20,3 +20,5 @@ This directory holds durable context for maintaining the Project Obsidian Wiki p
   restart state in the appropriate task-control artifact; record only their
   current relevance here.
 - `AGENTS.local.md` owns local knowledge-graph routing and index-use guardrails.
+- `AGENTS.local.md` also routes project-local memory requests to
+  `memory-bank-maintenance`; Obsidian-vault memory is separate and explicit.

@@ -4,17 +4,19 @@
 
 The current durable planning artifact is the council-resolved
 knowledge-maintenance specification set at
-`specs/knowledge-maintenance/index.md`, with a drafted `plan.md` and `tasks.md`.
+`specs/knowledge-maintenance/index.md`. Feature 07 is now an
+implementation-ready specification for bounded typed provenance and
+supersession relations; it is not implemented.
 
 ## Current Status
 
 - Done: captured package context, committed local Graphify/GitNexus guidance,
-  and committed the council-resolved knowledge-maintenance specifications.
-- In progress: implementation of the council-resolved knowledge-maintenance
-  plan is authorized and underway.
+  completed Features 01–06 and their pilot evidence, and prepared Feature 07
+  for a separately authorized implementation.
+- In progress: no runtime implementation work.
 
 ## Next Steps
 
-- Complete the approved tasks in `specs/knowledge-maintenance/tasks.md` with an
-  independent review before each honest commit.
+- Start Feature 07 only after an explicit implementation request; use its
+  test-and-pilot matrix before promoting default guidance.
 - Refresh this file and `progress.md` when a meaningful package change is completed.

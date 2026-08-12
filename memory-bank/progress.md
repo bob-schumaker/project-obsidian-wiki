@@ -12,17 +12,20 @@
   rollback-only recovery; implementation has not started.
 - Technical `plan.md` and `tasks.md` are drafted; the user selected plan-only
   apply validation, so source changes after analysis do not invalidate a plan.
+- Feature 07 is implementation-ready as a minimal, advisory typed-relations
+  contract. It preserves generic wikilink behavior and needs an explicit
+  implementation request plus full-suite and pilot evidence before promotion.
 
 ## In Flight
 
-- No implementation work is currently in flight; a council-resolved draft
-  specification set records future knowledge-maintenance improvements.
+- No runtime implementation work is currently in flight.
 
 ## Remaining
 
 - Maintain the memory bank as package behavior or conventions change.
-- Implement only explicitly approved slices from the knowledge-maintenance
-  specifications; RAG, publishing, and UI work remain out of scope.
+- Implement Feature 07 only after explicit authorization; run its parser,
+  compatibility, topology, safety, and pilot checks before default guidance.
+- RAG, publishing, and UI work remain out of scope.
 
 ## Risks or Follow-ups
 

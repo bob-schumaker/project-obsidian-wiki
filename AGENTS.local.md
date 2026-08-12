@@ -24,3 +24,12 @@ Keep source summaries factual and put interpretation in concepts or synthesis pa
 Use `type:`, `tags:`, and `date_updated:` frontmatter on generated pages.
 Use the global Obsidian skills only for live source discovery and read-only source-vault checks.
 <!-- END MANAGED PROJECT OBSIDIAN WIKI GUIDANCE -->
+
+<!-- BEGIN MANAGED MEMORY-BANK ROUTING -->
+<!-- rumdl-disable MD041 -->
+For "initialize memory bank", "update memory bank", or "update memory-bank", use
+`memory-bank-maintenance`.
+Use `memory-bank/` as project-local memory.
+Use `obsidian-memory` only for explicit Obsidian-vault memory.
+Do not treat Obsidian memory as current project memory unless explicitly asked.
+<!-- END MANAGED MEMORY-BANK ROUTING -->
