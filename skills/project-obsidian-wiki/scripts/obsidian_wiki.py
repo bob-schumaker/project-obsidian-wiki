@@ -2264,6 +2264,41 @@ def existing_source_page_count(wiki_root: pathlib.Path) -> int:
     return count
 
 
+def render_new_interpretive_page(
+    page_type: str, title: str, key_idea: str, provenance: str, render_date: str
+) -> str:
+    """Render the v1 quality-contract scaffold for a new concept or synthesis page."""
+    return "\n".join(
+        [
+            "---",
+            f"type: {page_type}",
+            "tags:",
+            f"  - wiki/{page_type}",
+            f"date_updated: {render_date}",
+            "source_count: 1",
+            "quality_contract: v1",
+            "confidence: low",
+            "human_reviewed: false",
+            "---",
+            "",
+            f"# {title}",
+            "",
+            key_idea,
+            "",
+            f"_Updated from {provenance} {render_date}._",
+            "",
+            "## Counter-arguments",
+            "",
+            "No counter-evidence has been recorded yet.",
+            "",
+            "## Data gaps",
+            "",
+            "No known data gaps have been recorded yet.",
+            "",
+        ]
+    )
+
+
 def plan_ingest_analysis(
     args, git_root: pathlib.Path, wiki_root: pathlib.Path, source_record: dict[str, str],
     target_paths: list[tuple[str, pathlib.Path]], new_path: pathlib.Path | None,
@@ -2324,7 +2359,13 @@ def plan_ingest_analysis(
                 after = before + "\n".join(["", f"## Update {render_date}", trim_summary_text(args.key_idea, LOG_INSIGHT_MAX_CHARS), "", f"_Updated from {args.title} {render_date}._", ""]).encode("utf-8")
             else:
                 page_type = "synthesis" if new_path.parent.name == "synthesis" else "concept"
-                after = "\n".join(["---", f"type: {page_type}", "tags:", f"  - wiki/{page_type}", f"date_updated: {render_date}", "source_count: 1", "---", "", f"# {args.new_page_title or args.title}", "", args.key_idea, "", f"_Updated from {args.title} {render_date}._", ""]).encode("utf-8")
+                after = render_new_interpretive_page(
+                    page_type,
+                    args.new_page_title or args.title,
+                    args.key_idea,
+                    args.title,
+                    render_date,
+                ).encode("utf-8")
             outputs.append(planned_output(new_path.relative_to(wiki_root).as_posix(), before, after))
             touched_pages.append(format_wikilink_page(args.new_page))
             if before is None:
@@ -2806,23 +2847,12 @@ def run_ingest(args) -> int:
         else:
             page_type = "synthesis" if new_path.parent.name == "synthesis" else "concept"
             new_path.write_text(
-                "\n".join(
-                    [
-                        "---",
-                        f"type: {page_type}",
-                        "tags:",
-                        f"  - wiki/{page_type}",
-                        f"date_updated: {datetime.date.today().isoformat()}",
-                        "source_count: 1",
-                        "---",
-                        "",
-                        f"# {new_title}",
-                        "",
-                        args.key_idea,
-                        "",
-                        f"_Updated from {args.title} {datetime.date.today().isoformat()}._",
-                        "",
-                    ]
+                render_new_interpretive_page(
+                    page_type,
+                    new_title,
+                    args.key_idea,
+                    args.title,
+                    datetime.date.today().isoformat(),
                 ),
                 encoding="utf-8",
             )

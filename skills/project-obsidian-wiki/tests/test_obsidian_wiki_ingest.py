@@ -1185,6 +1185,37 @@ class ObsidianWikiIngestTests(unittest.TestCase):
             self.assertEqual(0, new_result.returncode, new_result.stdout)
             self.assertIn("[[concepts/new-topic]] - New Topic", after_new)
 
+    def test_new_interpretive_pages_include_the_v1_quality_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+
+            for page in ("concepts/quality-topic", "synthesis/quality-summary"):
+                result = self.run_helper(
+                    repo,
+                    "ingest",
+                    "--text",
+                    "Curated source note.",
+                    "--title",
+                    "Quality Source",
+                    "--new-page",
+                    page,
+                    "--new-page-reason",
+                    "no existing page covers this durable interpretation",
+                    "--key-idea",
+                    "New interpretive pages need quality scaffolding.",
+                    *( ["--summary-page"] if page.startswith("synthesis/") else [] ),
+                )
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                page_text = (self.wiki_root(repo) / f"{page}.md").read_text(
+                    encoding="utf-8"
+                )
+                self.assertIn("quality_contract: v1", page_text)
+                self.assertIn("confidence: low", page_text)
+                self.assertIn("human_reviewed: false", page_text)
+                self.assertEqual(1, page_text.count("## Counter-arguments"))
+                self.assertEqual(1, page_text.count("## Data gaps"))
+
     def test_ingest_appends_log_with_pages_touched_and_key_idea(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
