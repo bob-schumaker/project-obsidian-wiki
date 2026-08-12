@@ -1323,6 +1323,92 @@ def parse_updated_frontmatter(markdown_text: str) -> datetime.date | None:
     return None
 
 
+def frontmatter_scalar_values(markdown_text: str) -> tuple[dict[str, list[str]], bool]:
+    """Read only simple scalar frontmatter lines without a YAML dependency."""
+    lines = markdown_text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, False
+    values: dict[str, list[str]] = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return values, True
+        match = re.fullmatch(r"([A-Za-z][A-Za-z0-9_-]*):[ \t]*(\S*)[ \t]*", line)
+        if match is not None:
+            values.setdefault(match.group(1), []).append(match.group(2))
+    return {}, False
+
+
+def is_interpretive_page(markdown_file: pathlib.Path, git_root: pathlib.Path) -> bool:
+    relative = markdown_file.relative_to(git_root / WIKI_ROOT)
+    return relative.parts[:1] in {("concepts",), ("synthesis",)}
+
+
+def heading_count(markdown_text: str, heading: str) -> int:
+    return sum(
+        1
+        for line in markdown_text.splitlines()
+        if line.strip() == f"## {heading}"
+    )
+
+
+def check_quality_contract(
+    git_root: pathlib.Path, markdown_files: list[pathlib.Path]
+) -> list[dict[str, str]]:
+    findings: list[dict[str, str]] = []
+    allowed_confidence = {"high", "medium", "low", "uncertain"}
+    for markdown_file in markdown_files:
+        markdown_text, read_error = read_wiki_text(markdown_file, git_root)
+        if read_error is not None:
+            continue
+        assert markdown_text is not None
+        values, closed = frontmatter_scalar_values(markdown_text)
+        if values.get("quality_contract") != ["v1"]:
+            continue
+        relative_path = repo_relative_path(markdown_file, git_root)
+        confidence = values.get("confidence")
+        human_reviewed = values.get("human_reviewed")
+        if (
+            not closed
+            or confidence is None
+            or len(confidence) != 1
+            or confidence[0] not in allowed_confidence
+            or human_reviewed is None
+            or human_reviewed not in (["true"], ["false"])
+        ):
+            findings.append(
+                make_finding(
+                    "warning",
+                    "invalid_quality_metadata",
+                    relative_path,
+                    "quality_contract: v1 requires one valid confidence and human_reviewed scalar.",
+                    "Correct the v1 quality frontmatter manually.",
+                )
+            )
+        if not is_interpretive_page(markdown_file, git_root):
+            continue
+        if heading_count(markdown_text, "Counter-arguments") != 1:
+            findings.append(
+                make_finding(
+                    "warning",
+                    "missing_counter_arguments",
+                    relative_path,
+                    "A v1 interpretive page must contain exactly one Counter-arguments section.",
+                    "Add one ## Counter-arguments section with evidence or an explicit absence statement.",
+                )
+            )
+        if heading_count(markdown_text, "Data gaps") != 1:
+            findings.append(
+                make_finding(
+                    "warning",
+                    "missing_data_gaps",
+                    relative_path,
+                    "A v1 interpretive page must contain exactly one Data gaps section.",
+                    "Add one ## Data gaps section with known limitations or an explicit absence statement.",
+                )
+            )
+    return findings
+
+
 def check_stale_pages(
     git_root: pathlib.Path, markdown_files: list[pathlib.Path]
 ) -> list[dict[str, str]]:
@@ -1716,6 +1802,7 @@ def run_lint(args) -> int:
         *check_raw_file_sizes(git_root, readable_wiki_files),
         *check_secret_like_content(git_root, readable_wiki_files),
         *check_stale_pages(git_root, markdown_files),
+        *check_quality_contract(git_root, markdown_files),
         *check_concept_induction(git_root),
         *check_repo_path_drift(git_root, markdown_files),
         *check_incomplete_ingest_transaction(git_root),

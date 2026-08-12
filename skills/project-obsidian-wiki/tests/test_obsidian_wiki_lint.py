@@ -82,6 +82,93 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
+    def test_lint_accepts_complete_v1_quality_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            concept = self.wiki_root(repo) / "concepts" / "quality.md"
+            concept.write_text(
+                "\n".join(
+                    [
+                        "---",
+                        "type: concept",
+                        "quality_contract: v1",
+                        "confidence: medium",
+                        "human_reviewed: false",
+                        "---",
+                        "",
+                        "# Quality",
+                        "",
+                        "## Counter-arguments",
+                        "",
+                        "No counter-evidence is currently recorded.",
+                        "",
+                        "## Data gaps",
+                        "",
+                        "No known gaps are currently recorded.",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            codes = {finding["code"] for finding in payload["findings"]}
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertNotIn("invalid_quality_metadata", codes)
+            self.assertNotIn("missing_counter_arguments", codes)
+            self.assertNotIn("missing_data_gaps", codes)
+
+    def test_lint_warns_for_invalid_v1_metadata_and_missing_quality_sections(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            synthesis = self.wiki_root(repo) / "synthesis" / "quality.md"
+            synthesis.write_text(
+                "---\ntype: synthesis\nquality_contract: v1\nconfidence: unsupported\n---\n\n# Quality\n\n## Counter-arguments\n",
+                encoding="utf-8",
+            )
+            index = self.wiki_root(repo) / "index.md"
+            index.write_text(
+                index.read_text(encoding="utf-8") + "\n- [[synthesis/quality]]\n",
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            codes = {
+                finding["code"]
+                for finding in payload["findings"]
+                if finding["path"].endswith("/synthesis/quality.md")
+            }
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(
+                {
+                    "invalid_quality_metadata",
+                    "missing_data_gaps",
+                },
+                codes,
+            )
+
+    def test_lint_ignores_legacy_and_non_interpretive_v1_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            source = self.wiki_root(repo) / "sources" / "quality.md"
+            source.write_text(
+                "---\ntype: source\nquality_contract: v1\nconfidence: high\nhuman_reviewed: true\n---\n\n# Source\n",
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            source_codes = {
+                finding["code"]
+                for finding in payload["findings"]
+                if finding["path"].endswith("/sources/quality.md")
+            }
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertNotIn("missing_counter_arguments", source_codes)
+            self.assertNotIn("missing_data_gaps", source_codes)
+
     def test_lint_blocks_incomplete_ingest_transaction(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
