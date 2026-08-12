@@ -16,6 +16,9 @@ created: 2026-07-17
 - 2026-07-17 — Plan digests exclude their own `plan_digest` field; external
   plan leaves are new files under existing non-symlinked directories; locators
   are explicitly normalized/redacted — independent pre-commit review finding.
+- 2026-08-11 — Typed Markdown relations and manual provenance/supersession are
+  recorded as a proposed post-Feature-06 roadmap item. No confidence scoring,
+  decay, retrieval stack, automation, or external runtime is approved.
 
 ## Rejected Options
 
@@ -26,8 +29,9 @@ created: 2026-07-17
 
 ## Gate History
 
-- Discovery: completed from current helper, tests, package references, and a
-  current CodeGraph index.
-- Spec: approved for technical planning on 2026-07-17.
-- Plan and tasks: approved for implementation on 2026-07-17.
-- Validation: foundation-slice tests are in progress; full validation is pending.
+- Discovery, plan, and tasks: completed for the Features 01–05 ingest release.
+- Feature 05 pilot: passed on 2026-08-11.
+- Feature 06 and children 06a–06d: completed with passed pilot evidence on
+  2026-08-11.
+- Feature 07: proposed roadmap follow-on; it requires its own feature
+  specification, evidence gates, and explicit implementation approval.

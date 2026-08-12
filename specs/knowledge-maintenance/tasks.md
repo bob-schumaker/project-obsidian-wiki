@@ -1,6 +1,6 @@
 ---
 type: implementation-tasks
-status: approved
+status: complete
 created: 2026-07-17
 ---
 

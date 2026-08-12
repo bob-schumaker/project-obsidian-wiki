@@ -21,10 +21,9 @@ repo-local wiki. The release makes uncertainty, human review, interpretive
 gaps, disconnected pages, and exact-name collisions visible without granting
 the helper semantic authority or expanding its filesystem/network authority.
 
-This specification is ready for implementation. It is intentionally one
-bounded release composed of the four child work packages; the decisions in this
-document are authoritative where a child document still lists a decision as
-open.
+This completed specification records one bounded release composed of the four
+child work packages. Its decisions remain authoritative where a child document
+still lists a decision as open.
 
 ## Scope
 
@@ -161,7 +160,7 @@ wrong. Findings are sorted using the existing stable finding sort order.
   but contains no executable command, browsing instruction, scheduler, or raw
   source write path.
 
-## Implementation Plan
+## Implementation Record
 
 1. In `obsidian_wiki.py`, add bounded frontmatter helpers that read the first
    YAML-delimited block and recognize only the v1 scalar keys above. Preserve
@@ -182,7 +181,7 @@ wrong. Findings are sorted using the existing stable finding sort order.
    described below. Record results before marking the child specifications
    complete.
 
-## Expected File Changes
+## Implemented File Changes
 
 - `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`
 - `skills/project-obsidian-wiki/tests/test_obsidian_wiki_lint.py`

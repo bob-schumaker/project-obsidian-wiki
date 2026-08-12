@@ -1,6 +1,6 @@
 ---
 type: feature-overview
-status: approved
+status: complete
 version: 0.1.0
 created: 2026-07-16
 ---
@@ -53,10 +53,9 @@ plan-before-apply ingest workflow to the repo-local generated wiki.
 
 ## Deferred Follow-Ups
 
-Claim-level evidence IDs, confidence vocabulary, relationship predicates,
-context-size reporting, broader graph-health lint, domain profiles, calibration
-persistence, and evidence-navigation evaluation require pilot evidence and
-separate approved feature specs.
+Claim-level evidence IDs, relationship predicates, context-size reporting,
+domain profiles, calibration persistence, and evidence-navigation evaluation
+require pilot evidence and separate approved feature specs.
 
 Also deferred: helper-generated semantic summaries, key claims, durable-concept
 candidates, contradiction/review candidates, purpose-aware decision logic,

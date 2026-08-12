@@ -1,6 +1,6 @@
 ---
 type: feature-spec
-status: approved
+status: complete
 priority: must
 ---
 
