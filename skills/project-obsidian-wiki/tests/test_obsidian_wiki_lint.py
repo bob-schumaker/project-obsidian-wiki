@@ -169,6 +169,58 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertNotIn("missing_counter_arguments", source_codes)
             self.assertNotIn("missing_data_gaps", source_codes)
 
+    def test_lint_reports_orphan_pages_but_counts_index_inbound_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            orphan = self.wiki_root(repo) / "concepts" / "orphan.md"
+            linked = self.wiki_root(repo) / "concepts" / "linked.md"
+            orphan.write_text("# Orphan\n", encoding="utf-8")
+            linked.write_text("# Linked\n", encoding="utf-8")
+            index = self.wiki_root(repo) / "index.md"
+            index.write_text(
+                index.read_text(encoding="utf-8") + "\n- [[concepts/linked]]\n",
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            orphan_paths = {
+                finding["path"]
+                for finding in payload["findings"]
+                if finding["code"] == "orphan_wiki_page"
+            }
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn(
+                f"{self.wiki_root(repo).name}/concepts/orphan.md", orphan_paths
+            )
+            self.assertNotIn(
+                f"{self.wiki_root(repo).name}/concepts/linked.md", orphan_paths
+            )
+
+    def test_lint_reports_exact_normalized_duplicate_page_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            entities = self.wiki_root(repo) / "entities"
+            concepts = self.wiki_root(repo) / "concepts"
+            (entities / "Case Study.md").write_text("# Entity\n", encoding="utf-8")
+            (concepts / "case   study.md").write_text("# Concept\n", encoding="utf-8")
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            duplicate_paths = {
+                finding["path"]
+                for finding in payload["findings"]
+                if finding["code"] == "possible_duplicate_page_name"
+            }
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(
+                {
+                    f"{self.wiki_root(repo).name}/entities/Case Study.md",
+                    f"{self.wiki_root(repo).name}/concepts/case   study.md",
+                },
+                duplicate_paths,
+            )
+
     def test_lint_blocks_incomplete_ingest_transaction(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

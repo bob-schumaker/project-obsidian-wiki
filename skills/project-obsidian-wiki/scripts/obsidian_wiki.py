@@ -1409,6 +1409,82 @@ def check_quality_contract(
     return findings
 
 
+def is_health_eligible_page(markdown_file: pathlib.Path, git_root: pathlib.Path) -> bool:
+    relative = markdown_file.relative_to(git_root / WIKI_ROOT)
+    return relative.as_posix() == "purpose.md" or relative.parts[:1] in {
+        ("sources",),
+        ("entities",),
+        ("concepts",),
+        ("synthesis",),
+    }
+
+
+def check_orphan_wiki_pages(
+    git_root: pathlib.Path, markdown_files: list[pathlib.Path]
+) -> list[dict[str, str]]:
+    wiki_root = git_root / WIKI_ROOT
+    eligible = [path for path in markdown_files if is_health_eligible_page(path, git_root)]
+    eligible_by_relative = {
+        path.relative_to(wiki_root).as_posix(): path for path in eligible
+    }
+    inbound: set[str] = set()
+    for markdown_file in markdown_files:
+        relative_source = markdown_file.relative_to(wiki_root).as_posix()
+        if not is_health_eligible_page(markdown_file, git_root) and relative_source != "index.md":
+            continue
+        markdown_text, read_error = read_wiki_text(markdown_file, git_root)
+        if read_error is not None:
+            continue
+        assert markdown_text is not None
+        for raw_target in extract_wikilinks(markdown_text):
+            normalized_target = normalize_wikilink_target(raw_target)
+            if wikilink_target_error(raw_target, normalized_target) is None:
+                inbound.add(normalized_target)
+    findings: list[dict[str, str]] = []
+    for relative, page in sorted(eligible_by_relative.items()):
+        if relative in inbound:
+            continue
+        findings.append(
+            make_finding(
+                "warning",
+                "orphan_wiki_page",
+                repo_relative_path(page, git_root),
+                "Eligible generated wiki page has no inbound resolved wikilink.",
+                "Add a meaningful inbound wikilink or document an exemption in a later specification.",
+            )
+        )
+    return findings
+
+
+def normalized_page_basename(markdown_file: pathlib.Path) -> str:
+    basename = markdown_file.stem.casefold()
+    return re.sub(r"\s+", " ", basename).strip()
+
+
+def check_possible_duplicate_page_names(
+    git_root: pathlib.Path, markdown_files: list[pathlib.Path]
+) -> list[dict[str, str]]:
+    groups: dict[str, list[pathlib.Path]] = {}
+    for markdown_file in markdown_files:
+        if is_health_eligible_page(markdown_file, git_root):
+            groups.setdefault(normalized_page_basename(markdown_file), []).append(markdown_file)
+    findings: list[dict[str, str]] = []
+    for pages in groups.values():
+        if len(pages) < 2:
+            continue
+        for page in sorted(pages, key=lambda path: repo_relative_path(path, git_root)):
+            findings.append(
+                make_finding(
+                    "warning",
+                    "possible_duplicate_page_name",
+                    repo_relative_path(page, git_root),
+                    "Eligible wiki pages share the same normalized filename.",
+                    "Review the pages; keep both, rename one, or merge only through a separately authorized change.",
+                )
+            )
+    return findings
+
+
 def check_stale_pages(
     git_root: pathlib.Path, markdown_files: list[pathlib.Path]
 ) -> list[dict[str, str]]:
@@ -1803,6 +1879,8 @@ def run_lint(args) -> int:
         *check_secret_like_content(git_root, readable_wiki_files),
         *check_stale_pages(git_root, markdown_files),
         *check_quality_contract(git_root, markdown_files),
+        *check_orphan_wiki_pages(git_root, markdown_files),
+        *check_possible_duplicate_page_names(git_root, markdown_files),
         *check_concept_induction(git_root),
         *check_repo_path_drift(git_root, markdown_files),
         *check_incomplete_ingest_transaction(git_root),
