@@ -50,6 +50,25 @@ set `human_reviewed: true`. Include exactly one `## Counter-arguments` and one
 
 The helper does not parse or resolve those callouts.
 
+Interpretive `concepts/` and `synthesis/` pages may optionally declare
+provenance or manual supersession in one exact `## Relations` section. Use
+only plain target-note wikilinks and the two supported predicates:
+
+```markdown
+## Relations
+
+- derived_from::[[sources/evidence-note]]
+- supersedes::[[concepts/older-interpretation]]
+```
+
+Every relation points from the current page to its target. `derived_from` may
+target a source, concept, or synthesis page; `supersedes` points from the newer
+interpretive page to an older concept or synthesis page. State the scope of a
+supersession in normal page prose and preserve the older page. These relations
+are optional, advisory lint input only: they do not change confidence, review
+state, query results, page validity, or helper write behavior. Do not use
+aliases, headings, blocks, embeds, or additional predicates in relations.
+
 ## Modes
 
 `obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.

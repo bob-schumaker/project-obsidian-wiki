@@ -418,6 +418,159 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, output)
             self.assertIn(f"No issues found in {self.wiki_root(repo).name}/", output)
 
+    def test_lint_accepts_canonical_typed_relations_and_counts_orphan_inbound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            source = wiki / "sources" / "evidence.md"
+            older = wiki / "concepts" / "older.md"
+            newer = wiki / "concepts" / "newer.md"
+            source.write_text("# Evidence\n", encoding="utf-8")
+            older.write_text("# Older\n", encoding="utf-8")
+            newer.write_text(
+                "# Newer\n\n## Relations\n\n- derived_from::[[sources/evidence]]\n- supersedes::[[concepts/older]]\n",
+                encoding="utf-8",
+            )
+            index = wiki / "index.md"
+            index.write_text(
+                index.read_text(encoding="utf-8") + "\n- [[concepts/newer]]\n",
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            codes = {finding["code"] for finding in payload["findings"]}
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertFalse(codes & {
+                "malformed_typed_relation",
+                "unsupported_relation_target",
+                "missing_relation_target",
+                "orphan_wiki_page",
+            })
+
+    def test_lint_typed_relation_parser_boundaries_and_source_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            concept = wiki / "concepts" / "relations.md"
+            source = wiki / "sources" / "source.md"
+            source.write_text(
+                "# Source\n\n## Relations\n\n- not_a_predicate::[[missing]]\n",
+                encoding="utf-8",
+            )
+            concept.write_text(
+                "\n".join(
+                    [
+                        "# Relations",
+                        "",
+                        "## Relations",
+                        "",
+                        "    - derived_from::[[missing-indented]]",
+                        "* derived_from::[[missing-asterisk]]",
+                        "Prose is ignored.",
+                        "### Nested heading",
+                        "> - derived_from::[[missing-quote]]",
+                        "```markdown",
+                        "- derived_from::[[missing-fence]]",
+                        "```",
+                        "- unsupported::[[missing-predicate]]",
+                        "",
+                        "## Elsewhere",
+                        "- derived_from::[[missing-after]]",
+                        "",
+                        "## Relations",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            typed = [
+                finding for finding in payload["findings"]
+                if finding["code"] == "malformed_typed_relation"
+            ]
+
+            self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(4, len(typed), payload)
+            self.assertTrue(all("Line " in finding["message"] for finding in typed))
+            self.assertNotIn("source.md", {finding["path"] for finding in typed})
+
+    def test_lint_typed_relation_target_failures_preserve_broken_wikilinks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            concept = wiki / "concepts" / "relations.md"
+            entity = wiki / "entities" / "person.md"
+            evidence = wiki / "sources" / "evidence.md"
+            entity.write_text("# Person\n", encoding="utf-8")
+            evidence.write_text("# Evidence\n", encoding="utf-8")
+            concept.write_text(
+                "\n".join(
+                    [
+                        "# Relations",
+                        "",
+                        "## Relations",
+                        "- derived_from::[[missing]]",
+                        "- derived_from::[[sources/evidence|Alias]]",
+                        "- derived_from::[[sources/evidence#Heading]]",
+                        "- derived_from::[[sources/evidence^block]]",
+                        "- supersedes::[[entities/person]]",
+                        "- derived_from::![[sources/evidence]]",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            codes = [finding["code"] for finding in payload["findings"]]
+
+            self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+            self.assertIn("broken_wikilink", codes)
+            self.assertIn("missing_relation_target", codes)
+            self.assertEqual(5, codes.count("unsupported_relation_target"), payload)
+
+    def test_lint_typed_relation_supersedes_topology_is_advisory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki = self.wiki_root(repo)
+            for name, target in {
+                "a": "b",
+                "b": "c",
+                "c": "a",
+                "d": "older",
+                "older": "older",
+            }.items():
+                (wiki / "concepts" / f"{name}.md").write_text(
+                    f"# {name}\n\n## Relations\n- supersedes::[[concepts/{target}]]\n",
+                    encoding="utf-8",
+                )
+            (wiki / "concepts" / "e.md").write_text(
+                "# e\n\n## Relations\n- supersedes::[[concepts/older]]\n- supersedes::[[concepts/older]]\n",
+                encoding="utf-8",
+            )
+            result = self.run_helper(repo, "lint", "--json")
+            payload = json.loads(result.stdout)
+            codes = {finding["code"] for finding in payload["findings"]}
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue({
+                "supersedes_self_link",
+                "supersedes_cycle",
+                "multiple_superseders",
+            } <= codes, payload)
+            self.assertEqual(
+                2,
+                sum(
+                    finding["code"] == "multiple_superseders"
+                    for finding in payload["findings"]
+                ),
+                payload,
+            )
+
     def test_lint_rejects_parent_directory_wikilink_escape(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

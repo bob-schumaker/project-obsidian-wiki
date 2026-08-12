@@ -19,6 +19,10 @@ created: 2026-07-17
 - 2026-08-11 — Typed Markdown relations and manual provenance/supersession are
   prepared as Feature 07's bounded implementation specification. No confidence
   scoring, decay, retrieval stack, automation, or external runtime is approved.
+- 2026-08-12 — Feature 07 implemented the bounded `derived_from` and
+  `supersedes` relation language as advisory lint only. Generic wikilink
+  behavior, authority boundaries, and Feature 06 quality signals remain
+  unchanged.
 
 ## Rejected Options
 
@@ -33,5 +37,5 @@ created: 2026-07-17
 - Feature 05 pilot: passed on 2026-08-11.
 - Feature 06 and children 06a–06d: completed with passed pilot evidence on
   2026-08-11.
-- Feature 07: implementation-ready; runtime work and default-guidance
-  promotion require separate explicit requests and its evidence gates.
+- Feature 07: completed with passed full-suite and disposable-pilot evidence
+  on 2026-08-12; relations remain optional and advisory.

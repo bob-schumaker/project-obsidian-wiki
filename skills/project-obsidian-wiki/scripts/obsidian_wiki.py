@@ -2,6 +2,7 @@
 import argparse
 import base64
 import datetime
+import dataclasses
 import hashlib
 import json
 import os
@@ -57,6 +58,10 @@ RECOMMENDED_INDEX_LINKS = ("[[overview]]", "[[purpose]]", "[[concepts/ideas]]")
 PURPOSE_INDEX_LINK = "[[purpose]]"
 PURPOSE_INDEX_LINE = f"- Purpose: {PURPOSE_INDEX_LINK}"
 WIKILINK_PATTERN = re.compile(r"\[\[([^\[\]\n]+)\]\]")
+TYPED_RELATION_LINE_PATTERN = re.compile(
+    r"^- (derived_from|supersedes)::(!?)\[\[([^\[\]\n]+)\]\]$"
+)
+FENCED_BLOCK_PATTERN = re.compile(r"^\s*(`{3,}|~{3,})")
 INLINE_CODE_SPAN_PATTERN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 ISO_DATE_PATTERN = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 PLACEHOLDER_REPO_PATH_PATTERN = re.compile(
@@ -107,6 +112,11 @@ INDEX_COVERAGE_EXCLUDED_PAGES = {
     pathlib.Path("AGENTS.md"),
     pathlib.Path("index.md"),
     pathlib.Path("log.md"),
+}
+TYPED_RELATION_DECLARER_DIRECTORIES = frozenset({"concepts", "synthesis"})
+TYPED_RELATION_TARGET_DIRECTORIES = {
+    "derived_from": frozenset({"sources", "concepts", "synthesis"}),
+    "supersedes": frozenset({"concepts", "synthesis"}),
 }
 GENERATED_FILES = {
     pathlib.Path("Wiki/overview.md"),
@@ -465,6 +475,234 @@ def wikilink_target_error(raw_target: str, normalized_target: str) -> str | None
     if target.is_absolute() or ".." in target.parts:
         return "target must stay inside Wiki"
     return None
+
+
+@dataclasses.dataclass(frozen=True)
+class TypedRelation:
+    source_path: pathlib.Path
+    line: int
+    predicate: str
+    raw_target: str
+    is_embed: bool
+
+
+def is_typed_relation_declarer(
+    markdown_file: pathlib.Path, git_root: pathlib.Path
+) -> bool:
+    relative = markdown_file.relative_to(git_root / WIKI_ROOT)
+    return bool(relative.parts) and relative.parts[0] in TYPED_RELATION_DECLARER_DIRECTORIES
+
+
+def parse_typed_relations(
+    markdown_text: str, source_path: pathlib.Path
+) -> tuple[list[TypedRelation], list[int]]:
+    """Parse the bounded Feature 07 relation section without interpreting Markdown."""
+    relations: list[TypedRelation] = []
+    malformed_lines: list[int] = []
+    in_section = False
+    saw_section = False
+    fence_marker: str | None = None
+
+    for line_number, line in enumerate(markdown_text.splitlines(), start=1):
+        fence_match = FENCED_BLOCK_PATTERN.match(line)
+        if fence_marker is not None:
+            if fence_match is not None and fence_match.group(1)[0] == fence_marker:
+                fence_marker = None
+            continue
+        if fence_match is not None:
+            fence_marker = fence_match.group(1)[0]
+            continue
+        if line == "## Relations":
+            if saw_section:
+                malformed_lines.append(line_number)
+                in_section = False
+            else:
+                saw_section = True
+                in_section = True
+            continue
+        if not in_section:
+            continue
+        if line.startswith("## "):
+            in_section = False
+            continue
+        if not line.strip() or line.startswith("###") or line.startswith(">"):
+            continue
+        if not line.startswith("- "):
+            if line.lstrip().startswith(("- ", "* ", "+ ")):
+                malformed_lines.append(line_number)
+            continue
+        match = TYPED_RELATION_LINE_PATTERN.fullmatch(line)
+        if match is None:
+            malformed_lines.append(line_number)
+            continue
+        relations.append(
+            TypedRelation(
+                source_path=source_path,
+                line=line_number,
+                predicate=match.group(1),
+                raw_target=match.group(3).strip(),
+                is_embed=bool(match.group(2)),
+            )
+        )
+    return relations, malformed_lines
+
+
+def relation_finding(
+    code: str,
+    relation: TypedRelation,
+    git_root: pathlib.Path,
+    message: str,
+    remediation: str,
+) -> dict[str, str]:
+    return make_finding(
+        "warning",
+        code,
+        repo_relative_path(relation.source_path, git_root),
+        f"Line {relation.line}: {message}",
+        remediation,
+    )
+
+
+def check_typed_relations(
+    git_root: pathlib.Path, markdown_files: list[pathlib.Path]
+) -> list[dict[str, str]]:
+    """Emit advisory Feature 07 diagnostics over resolved relation declarations."""
+    wiki_root = git_root / WIKI_ROOT
+    findings: list[dict[str, str]] = []
+    valid_supersedes: set[tuple[str, str]] = set()
+
+    for markdown_file in markdown_files:
+        if not is_typed_relation_declarer(markdown_file, git_root):
+            continue
+        markdown_text, read_error = read_wiki_text(markdown_file, git_root)
+        if read_error is not None:
+            continue
+        assert markdown_text is not None
+        relations, malformed_lines = parse_typed_relations(markdown_text, markdown_file)
+        relative_path = repo_relative_path(markdown_file, git_root)
+        for line in malformed_lines:
+            findings.append(
+                make_finding(
+                    "warning",
+                    "malformed_typed_relation",
+                    relative_path,
+                    f"Line {line}: relation declarations use '- predicate::[[target]]' in the sole ## Relations section.",
+                    "Use one canonical list line in the sole ## Relations section.",
+                )
+            )
+        for relation in relations:
+            if relation.is_embed or any(marker in relation.raw_target for marker in ("|", "#", "^")):
+                findings.append(
+                    relation_finding(
+                        "unsupported_relation_target",
+                        relation,
+                        git_root,
+                        "relation targets must be plain target-note wikilinks without aliases, headings, blocks, or embeds.",
+                        "Use a contained target-note link in the permitted endpoint class.",
+                    )
+                )
+                continue
+            normalized_target = normalize_wikilink_target(relation.raw_target)
+            target_error = wikilink_target_error(relation.raw_target, normalized_target)
+            target_path = wiki_root / pathlib.Path(normalized_target)
+            if target_error is not None or not path_is_under(target_path, wiki_root):
+                findings.append(
+                    relation_finding(
+                        "unsupported_relation_target",
+                        relation,
+                        git_root,
+                        "relation target must stay inside Wiki.",
+                        "Use a contained target-note link in the permitted endpoint class.",
+                    )
+                )
+                continue
+            if not target_path.is_file() or target_path.is_symlink():
+                findings.append(
+                    relation_finding(
+                        "missing_relation_target",
+                        relation,
+                        git_root,
+                        f"relation target [[{relation.raw_target}]] does not resolve to a generated Markdown page.",
+                        "Create the intended page or correct the target note.",
+                    )
+                )
+                continue
+            target_relative = target_path.relative_to(wiki_root)
+            if (
+                target_path.suffix != ".md"
+                or not target_relative.parts
+                or target_relative.parts[0]
+                not in TYPED_RELATION_TARGET_DIRECTORIES[relation.predicate]
+            ):
+                findings.append(
+                    relation_finding(
+                        "unsupported_relation_target",
+                        relation,
+                        git_root,
+                        "relation target is outside the permitted endpoint class.",
+                        "Use a contained target-note link in the permitted endpoint class.",
+                    )
+                )
+                continue
+            source_relative = relation.source_path.relative_to(wiki_root).as_posix()
+            target_name = target_relative.as_posix()
+            if relation.predicate == "supersedes":
+                if source_relative == target_name:
+                    findings.append(
+                        relation_finding(
+                            "supersedes_self_link",
+                            relation,
+                            git_root,
+                            "a supersedes relation cannot target its declaring page.",
+                            "Link to the earlier distinct page or remove the relation.",
+                        )
+                    )
+                    continue
+                valid_supersedes.add((source_relative, target_name))
+
+    inbound: dict[str, set[str]] = {}
+    adjacency: dict[str, set[str]] = {}
+    for source, target in valid_supersedes:
+        inbound.setdefault(target, set()).add(source)
+        adjacency.setdefault(source, set()).add(target)
+    for target, sources in inbound.items():
+        if len(sources) > 1:
+            for source in sorted(sources):
+                findings.append(
+                    make_finding(
+                        "warning",
+                        "multiple_superseders",
+                        repo_relative_path(wiki_root / source, git_root),
+                        f"A valid supersedes relation targets {WIKI_ROOT / target}, which has multiple distinct superseders.",
+                        "Review the manual replacement scopes; lint does not adjudicate them.",
+                    )
+                )
+
+    def reaches(start: str, target: str) -> bool:
+        pending = list(adjacency.get(start, ()))
+        visited: set[str] = set()
+        while pending:
+            current = pending.pop()
+            if current == target:
+                return True
+            if current in visited:
+                continue
+            visited.add(current)
+            pending.extend(adjacency.get(current, ()))
+        return False
+
+    for source, target in sorted(valid_supersedes):
+        if reaches(target, source):
+            findings.append(
+                make_finding(
+                    "warning",
+                    "supersedes_cycle",
+                    repo_relative_path(wiki_root / source, git_root),
+                    f"A valid supersedes relation from {WIKI_ROOT / source} to {WIKI_ROOT / target} participates in a directed cycle.",
+                    "Remove or revise the circular assertion manually.",
+                )
+            )
+    return findings
 
 
 def check_broken_wikilinks(
@@ -1264,6 +1502,7 @@ def run_lint(args) -> int:
         *inventory_findings,
         *read_error_findings,
         *check_broken_wikilinks(git_root, markdown_files),
+        *check_typed_relations(git_root, markdown_files),
         *index_coverage_findings,
         *check_purpose_compatibility(git_root),
         *check_raw_file_sizes(git_root, readable_wiki_files),

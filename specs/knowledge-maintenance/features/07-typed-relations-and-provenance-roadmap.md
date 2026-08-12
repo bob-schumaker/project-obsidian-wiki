@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: approved
+status: completed
 priority: could
 created: 2026-08-11
 depends_on:
@@ -186,9 +186,9 @@ pages. Record two qualitative checks: a provenance trace and a supersession
 decision, each with a citation path. Confirm core Obsidian reading/editing and
 backlinks plus the supported Markdown renderer/exporter; record any Dataview
 interpretation only when it is already available, without installing or using
-it. This approved specification is implementation-ready; runtime work begins
-only on a separate explicit implementation request. Default guidance remains
-gated on the full suite and passed pilot evidence.
+it. Implementation and pilot evidence passed on 2026-08-12 in
+`../evidence/feature-07-pilot.md`. Default guidance remains gated on the full
+suite and passed pilot evidence.
 
 ## Sources Consulted
 

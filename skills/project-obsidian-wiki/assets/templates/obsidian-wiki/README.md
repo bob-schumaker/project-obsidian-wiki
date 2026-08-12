@@ -46,6 +46,25 @@ or explicitly record that none are known yet.
 - [[index]]
 - [[overview]]
 
+## Optional Typed Relations
+
+Concept and synthesis pages may contain one `## Relations` section for optional
+provenance and manual supersession. Each relation is a plain list line from the
+current page to a target note:
+
+```markdown
+## Relations
+
+- derived_from::[[concepts/ideas]]
+- supersedes::[[concepts/ideas]]
+```
+
+`derived_from` may target `sources/`, `concepts/`, or `synthesis/`.
+`supersedes` links a newer concept or synthesis page to an older concept or
+synthesis page; state the replacement scope in page prose and retain the older
+page. Relations are optional lint annotations only. Use no aliases, heading or
+block fragments, embeds, or other predicates.
+
 ## Optional Assets
 
 The packaged `dashboard.base` and `research-policy.md` templates are optional.
