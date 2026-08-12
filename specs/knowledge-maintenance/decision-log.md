@@ -17,8 +17,8 @@ created: 2026-07-17
   plan leaves are new files under existing non-symlinked directories; locators
   are explicitly normalized/redacted — independent pre-commit review finding.
 - 2026-08-11 — Typed Markdown relations and manual provenance/supersession are
-  recorded as a proposed post-Feature-06 roadmap item. No confidence scoring,
-  decay, retrieval stack, automation, or external runtime is approved.
+  prepared as Feature 07's bounded implementation specification. No confidence
+  scoring, decay, retrieval stack, automation, or external runtime is approved.
 
 ## Rejected Options
 
@@ -33,5 +33,5 @@ created: 2026-07-17
 - Feature 05 pilot: passed on 2026-08-11.
 - Feature 06 and children 06a–06d: completed with passed pilot evidence on
   2026-08-11.
-- Feature 07: proposed roadmap follow-on; it requires its own feature
-  specification, evidence gates, and explicit implementation approval.
+- Feature 07: implementation-ready; runtime work and default-guidance
+  promotion require separate explicit requests and its evidence gates.

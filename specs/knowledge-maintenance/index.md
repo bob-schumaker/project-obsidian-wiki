@@ -37,7 +37,7 @@ item and separates shared constraints from independently reviewable features.
 11. [Pilot and Rollout](features/06d-pilot-and-rollout.md) — proposed
     approval, compatibility, and promotion record for the Feature 06 children.
 12. [Typed Relations and Provenance Roadmap](features/07-typed-relations-and-provenance-roadmap.md)
-    — proposed, evidence-gated follow-on for Markdown-native provenance and
+    — implementation-ready specification for Markdown-native provenance and
     supersession conventions.
 
 ## Status and Gates
@@ -49,5 +49,6 @@ item and separates shared constraints from independently reviewable features.
   is passed.
 - Deferred work remains explicitly out of the completed releases until it has a
   separate approved feature specification.
-- Feature 07 is research-backed roadmap material only; it has no implementation
-  approval and does not expand the helper's authority.
+- Feature 07 is implementation-ready; runtime work still requires an explicit
+  implementation request. Its default-guidance promotion remains gated on
+  full-suite and pilot evidence.
