@@ -85,6 +85,26 @@ The legacy bootstrap installer remains supported. Plugin registration,
 installation, cache-update behavior, and any direct-skill cleanup are separate
 operator actions.
 
+### Router plugin package
+
+The router package is a separate generated artifact. It projects the canonical
+runtime skills without their `tests/` subtree, then renders one router whose
+visible description advertises the optional dashboard and research-policy
+assets.
+
+```bash
+python3 scripts/build_router_plugin_source.py
+uv run --script <plugin-distribution-launcher> router-packager plan \
+  --repo-root . --invocation router-plugin-invocation.json --format json
+uv run --script <plugin-distribution-launcher> router-packager apply \
+  --repo-root . --invocation router-plugin-invocation.json --format json
+```
+
+The projection and rendered router package are ignored under
+`.router-plugin-source/` and `.router-plugin/`. The catalog and invocation
+files are the reviewed source of truth; publication and installation remain
+separate operator actions.
+
 ### Optional verified direct-skill migration
 
 Plugin installation and repository use never remove direct-installed skills. An

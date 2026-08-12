@@ -1,0 +1,11 @@
+cohorts:
+  - id: project-obsidian-wiki
+    display_name: Project Obsidian Wiki Router
+    role: repo-local-obsidian-wiki
+    members:
+      - project-obsidian-wiki
+      - obsidian-wiki-init
+      - obsidian-wiki-lint
+      - obsidian-wiki-query
+      - obsidian-wiki-ingest
+      - obsidian-wiki-install

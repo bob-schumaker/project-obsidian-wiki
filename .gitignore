@@ -29,6 +29,9 @@ dist/
 # Generated local plugin marketplace output
 .agents/
 plugins/
+.router-plugin/
+.router-plugin-source/
+.codex-plugin/router-plugin-packager/
 
 # Local editor/OS noise
 .DS_Store

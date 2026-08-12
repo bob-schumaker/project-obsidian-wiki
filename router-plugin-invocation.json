@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "input_mode": "catalog",
+  "plugin_kind": "skills_only",
+  "repository_root": ".",
+  "source_root": ".router-plugin-source/skills",
+  "cohort_catalog_path": "router-plugin-cohorts.yaml",
+  "router_catalog_path": "router-plugin-routers.yaml",
+  "cohort_id": "project-obsidian-wiki",
+  "output_root": ".router-plugin/project-obsidian-wiki",
+  "display_name_override": "Project Obsidian Wiki Router",
+  "plugin_slug_override": "project-obsidian-wiki-router",
+  "surface_id_override": "project-obsidian-wiki-router",
+  "publication": {
+    "category": "Productivity"
+  },
+  "version_override": "0.1.0"
+}
