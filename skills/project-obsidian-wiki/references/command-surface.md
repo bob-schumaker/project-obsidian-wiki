@@ -118,6 +118,8 @@ Read-only checks for:
 - oversized raw-like files if a user-created `<git-root>/<project-name>-llm-wki/raw/` exists
 - stale `updated:` frontmatter
 - conservative missing repo path references
+- v1 quality metadata and required interpretive-page sections
+- deterministic orphan-page and normalized duplicate-filename candidates
 
 Commands:
 
@@ -127,6 +129,8 @@ obsidian-wiki lint --json
 ```
 
 Broken wikilinks are `error` findings and exit `1`. Warning-only runs exit `0`.
+Quality, orphan, and duplicate findings are warnings: they are advisory and do
+not change helper mutation behavior or legacy pages.
 
 JSON output:
 

@@ -397,6 +397,18 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertTrue((self.wiki_root(repo) / "overview.md").exists())
             self.assertTrue((self.wiki_root(repo) / "purpose.md").exists())
 
+    def test_init_excludes_optional_quality_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+
+            result = self.run_helper(repo, "init")
+            wiki = self.wiki_root(repo)
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertFalse((wiki / "meta" / "dashboard.base").exists())
+            self.assertFalse((wiki / "meta" / "research-policy.md").exists())
+
     def test_rerun_preserves_existing_files_and_reports_missing_index_links(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

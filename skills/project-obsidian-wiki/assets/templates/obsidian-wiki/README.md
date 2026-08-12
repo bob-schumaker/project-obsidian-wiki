@@ -20,6 +20,21 @@ Raw sources outside `Wiki/` are authoritative when they disagree with generated 
 - Concept pages for patterns, techniques, claims, and reusable ideas.
 - Synthesis pages that answer substantial questions and file the answer back into the wiki.
 
+## Quality Contract for New Interpretive Pages
+
+New or materially revised concept and synthesis pages use this frontmatter:
+
+```yaml
+quality_contract: v1
+confidence: high | medium | low | uncertain
+human_reviewed: false
+```
+
+The helper never promotes `human_reviewed`; a human may set it to `true` after
+review. These v1 pages contain exactly one `## Counter-arguments` section and
+one `## Data gaps` section. State supported contrary evidence and known limits,
+or explicitly record that none are known yet.
+
 ## What Does Not Belong Here
 
 - Raw source rewrites. Keep source captures outside `Wiki/` immutable.
@@ -30,3 +45,10 @@ Raw sources outside `Wiki/` are authoritative when they disagree with generated 
 
 - [[index]]
 - [[overview]]
+
+## Optional Assets
+
+The packaged `dashboard.base` and `research-policy.md` templates are optional.
+They are not copied by `obsidian-wiki init`. Copy either from the package's
+meta template directory into this wiki manually only when its guidance is
+useful; the helper never reads or executes them.

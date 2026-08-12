@@ -37,6 +37,20 @@ Every generated wiki page should include `type:`, `tags:`, and `date_updated:` f
 
 Keep source summaries factual. Put interpretation, contradictions, and cross-source reasoning in concept or synthesis pages.
 
+New or materially revised concept and synthesis pages use the v1 quality
+contract: `quality_contract: v1`, one `confidence` value from `high`,
+`medium`, `low`, or `uncertain`, and `human_reviewed: false`. Only a human may
+set `human_reviewed: true`. Include exactly one `## Counter-arguments` and one
+`## Data gaps` section. Record explicit disagreements as agent-authored prose:
+
+```markdown
+> [!contradiction] Short description
+> Evidence: [[page-a]] conflicts with [[page-b]] on the stated claim.
+> Status: unresolved
+```
+
+The helper does not parse or resolve those callouts.
+
 ## Modes
 
 `obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.
@@ -81,6 +95,13 @@ Ingest protocol:
 7. Pass `--concept-review updated` only when a `concepts/` page was updated or created. Otherwise pass `--concept-review none-warranted` after explicitly deciding that no durable concept is yet supported; the helper records that decision in the wiki log.
 8. Create a new page only with an explicit reason. Record contradictions explicitly; do not silently overwrite prior claims.
 9. Update `<git-root>/<project-name>-llm-wki/index.md`, update `<git-root>/<project-name>-llm-wki/overview.md` if the big picture changed, and append `<git-root>/<project-name>-llm-wki/log.md`.
+
+When the user explicitly asks to preserve a conversation outcome, file only a
+concise durable conclusion: choose a factual source summary, a reusable
+concept, or a cross-source synthesis; never copy the transcript. Link the
+existing related pages, update index coverage when a page is added, and use the
+existing safe workflow to append the concise log entry. Do not file a
+conversation by default.
 
 Raw preservation inside `<git-root>/<project-name>-llm-wki/` is intentionally unsupported. Keep raw captures in their original vault location and ingest generated summaries or notes.
 
