@@ -2,71 +2,51 @@
 
 ## Source Of Truth
 
-This repository is the working source of truth for the reusable Project Obsidian Wiki Codex skill package.
+This repository is the hand-edited source of truth for the reusable Project
+Obsidian Wiki Codex router plugin. The canonical source consists of the five
+runtime skills and the tracked router catalogs, invocation, and test-free
+projection builder.
 
-The installer copies marker-owned skill directories into a Codex skills directory. It does not initialize a repository, patch `AGENTS.md`, or mutate project wiki content.
+The runtime cohort is:
 
-The packaged bootstrap path builds a single `obsidian-wiki-install` skill that carries bundled runtime skills. Running install from that packaged skill does not require a project repo clone.
+- `project-obsidian-wiki`
+- `obsidian-wiki-init`
+- `obsidian-wiki-lint`
+- `obsidian-wiki-query`
+- `obsidian-wiki-ingest`
 
-## Package Boundary
+There is no bootstrap installer, direct-skill installer, or repository-local
+marketplace exporter.
 
-The package owns `skills/project-obsidian-wiki/` and all descendants.
+## Router Package Boundary
 
-Alias skills are package-owned:
+`scripts/build_router_plugin_source.py` projects the canonical runtime cohort
+without any `tests/` subtree. `router-plugin-cohorts.yaml`,
+`router-plugin-routers.yaml`, and `router-plugin-invocation.json` define the
+reviewed router-packager inputs.
 
-- `skills/obsidian-wiki-init/`
-- `skills/obsidian-wiki-lint/`
-- `skills/obsidian-wiki-query/`
-- `skills/obsidian-wiki-ingest/`
-
-The bootstrap installer skill is package-owned:
-
-- `skills/obsidian-wiki-install/`
-
-Package-owned files include skill instructions, deterministic helper scripts, wiki templates, reference documents, and tests.
-
-Package build output is generated under `dist/obsidian-wiki-install/` by default and is not source of truth.
-
-## Plugin Marketplace Boundary
-
-`plugin-packaging.json` is the canonical catalog for the generated local Codex
-plugin marketplace. `obsidian-wiki plugin-plan` reads it without writing;
-`obsidian-wiki plugin-build` renders the receipt-owned plugin tree under
-`plugins/project-obsidian-wiki/` and one entry-scoped marketplace record under
-`.agents/plugins/marketplace.json`.
-
-The generated plugin contains the five runtime skills, their complete support
-trees, and no `obsidian-wiki-install` bootstrap skill. Plugin build does not
-register, install, update, or remove host-side Codex plugins or direct skills.
-
-Verified direct-skill cleanup is a separate, operator-authorized archival
-migration. It is never triggered by plugin generation, registration,
-installation, or repository use. Only a complete integrity-proven runtime
-cohort may be moved, and restoration remains a supported receipt-backed action.
+The projection and rendered router package are generated, non-source output
+under `.router-plugin-source/` and `.router-plugin/`. They are never
+hand-edited. The packaged plugin manager owns registration, installation,
+updates, removal, and caches; normal wiki operations never perform those host
+actions.
 
 ## Repo Boundary
 
-Project Obsidian Wiki mutation happens only through `obsidian-wiki init`, `lint`, `query`, or `ingest` modes run from inside the intended Git repository. The helper resolves the Git root and operates only under `<git-root>/<project-name>-llm-wki`.
+Project Obsidian Wiki mutation happens only through `obsidian-wiki init`,
+`lint`, `query`, or `ingest` modes run from inside the intended Git repository.
+The helper resolves the Git root and operates only under
+`<git-root>/<project-name>-llm-wki`.
 
-Operational commands must not target Obsidian's active/default vault or accept a vault-path override.
-
-The generated wiki structure is:
-
-- `<git-root>/<project-name>-llm-wki/sources/`
-- `<git-root>/<project-name>-llm-wki/entities/`
-- `<git-root>/<project-name>-llm-wki/concepts/`
-- `<git-root>/<project-name>-llm-wki/synthesis/`
-- `<git-root>/<project-name>-llm-wki/overview.md`
-- `<git-root>/<project-name>-llm-wki/index.md`
-- `<git-root>/<project-name>-llm-wki/log.md`
-
-Raw captures stay outside `<git-root>/<project-name>-llm-wki/` and remain immutable.
+Operational commands must not target Obsidian's active/default vault or accept
+a vault-path override. Raw captures stay outside the generated wiki and remain
+immutable.
 
 ## Non-Goals
 
 - Do not create or manage a `<git-root>/<project-name>-llm-wki/raw/` scaffold.
 - Do not install Obsidian plugins.
 - Do not write generated wiki pages to global or default Obsidian vaults.
-- Do not configure global Codex state except through explicit install.
-- Do not require a repo checkout for packaged bootstrap installs.
-- Do not store active task state, full transcripts, full logs, secrets, private data, or execution checkpoints in `<git-root>/<project-name>-llm-wki/`.
+- Do not modify global Codex state or host plugin state from the helper.
+- Do not store active task state, full transcripts, full logs, secrets, private
+  data, or execution checkpoints in `<git-root>/<project-name>-llm-wki/`.

@@ -14,7 +14,6 @@ RUNTIME_SKILLS = (
     "obsidian-wiki-lint",
     "obsidian-wiki-query",
     "obsidian-wiki-ingest",
-    "obsidian-wiki-install",
 )
 MAIN_SUPPORT_DIRECTORIES = ("assets", "references", "scripts")
 

@@ -8,4 +8,3 @@ routers:
       - obsidian-wiki-lint
       - obsidian-wiki-query
       - obsidian-wiki-ingest
-      - obsidian-wiki-install

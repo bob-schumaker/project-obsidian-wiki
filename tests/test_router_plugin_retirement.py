@@ -1,0 +1,65 @@
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+HELPER = ROOT / "skills" / "project-obsidian-wiki" / "scripts" / "obsidian_wiki.py"
+BUILDER = ROOT / "scripts" / "build_router_plugin_source.py"
+RETAINED_COMMANDS = ("init", "lint", "query", "ingest")
+REMOVED_COMMANDS = (
+    "install",
+    "package",
+    "plugin-plan",
+    "plugin-build",
+    "plugin-direct-skill-cleanup-plan",
+    "plugin-direct-skill-cleanup",
+    "plugin-direct-skill-restore-plan",
+    "plugin-direct-skill-restore",
+    "plugin-direct-skill-recovery-plan",
+    "plugin-direct-skill-recover",
+)
+
+
+class RouterPluginRetirementTests(unittest.TestCase):
+    def test_helper_exposes_only_repo_local_operations(self):
+        result = subprocess.run(
+            [sys.executable, str(HELPER), "--help"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        for command in RETAINED_COMMANDS:
+            self.assertIn(command, result.stdout)
+        for command in REMOVED_COMMANDS:
+            self.assertNotIn(command, result.stdout)
+
+    def test_router_projection_excludes_installer_and_tests(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            output = Path(tmp) / "router-source"
+            result = subprocess.run(
+                [sys.executable, str(BUILDER), "--output", str(output)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertFalse((output / "skills" / "obsidian-wiki-install").exists())
+            self.assertFalse(any(path.name == "tests" for path in output.rglob("tests")))
+            self.assertIn(
+                "optional dashboard and research-policy assets",
+                (output / "skills" / "project-obsidian-wiki" / "SKILL.md").read_text(
+                    encoding="utf-8"
+                ),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

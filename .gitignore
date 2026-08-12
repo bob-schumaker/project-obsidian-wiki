@@ -19,16 +19,13 @@ __pycache__/
 coverage.xml
 htmlcov/
 
-# Local environments and package build output
+# Local environments and build output
 .venv/
 venv/
 build/
-dist/
 *.egg-info/
 
-# Generated local plugin marketplace output
-.agents/
-plugins/
+# Generated router plugin output
 .router-plugin/
 .router-plugin-source/
 .codex-plugin/router-plugin-packager/

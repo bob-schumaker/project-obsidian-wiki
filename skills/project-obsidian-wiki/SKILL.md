@@ -13,7 +13,6 @@ Recognized trigger phrases:
 - `obsidian-wiki-lint`
 - `obsidian-wiki-query`
 - `obsidian-wiki-ingest`
-- `obsidian-wiki-install`
 
 ## Protocol
 
@@ -117,7 +116,9 @@ Do not store secrets, credentials, private customer data, auth tokens, full logs
 
 The ingest blast-radius hard cap is 15 touched pages.
 
-Do not install or modify global skill directories unless the user explicitly invokes install.
+Do not install or modify global skill directories or host plugin state. Plugin
+lifecycle actions belong to the packaged plugin manager and require an explicit
+operator request.
 
 ## Helper
 
@@ -129,29 +130,16 @@ that directory. Do not assume the target repository contains a checkout-relative
 python3 scripts/obsidian_wiki.py --help
 ```
 
-Run tests after package changes:
+Run tests after helper changes:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
 ```
 
-Build the packaged bootstrap installer skill from a repo checkout:
-
-```bash
-python3 scripts/obsidian_wiki.py package --force --archive
-```
-
-Plugin source-management commands run only from the canonical package repository:
-
-```bash
-python3 scripts/obsidian_wiki.py plugin-plan
-python3 scripts/obsidian_wiki.py plugin-build
-```
-
-Do not remove local direct skill copies merely because this plugin is installed
-or in use. When an operator explicitly requests migration, use the
-`plugin-direct-skill-cleanup-plan` command first and require its digest for any
-archive, restore, or recovery action.
+To rebuild the distributable router package from the canonical source, use the
+tracked `router-plugin-*.yaml` catalogs and `router-plugin-invocation.json`
+through the documented router-packager flow. That build does not install,
+update, remove, or otherwise mutate host plugin state.
 
 ## Related
 

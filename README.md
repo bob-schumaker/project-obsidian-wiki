@@ -10,85 +10,14 @@ This repo is the reusable Codex package source. It includes:
 
 - `project-obsidian-wiki` main skill.
 - Thin alias skills: `obsidian-wiki-init`, `obsidian-wiki-lint`, `obsidian-wiki-query`, `obsidian-wiki-ingest`.
-- `obsidian-wiki-install`, a bootstrap installer skill for packaged installs.
-- A Python standard-library helper for deterministic init, lint, query support packets, bounded ingest logging, install, and package builds.
+- A Python standard-library helper for deterministic init, lint, query support packets, and bounded ingest logging.
 
 Main skill source: `skills/project-obsidian-wiki/SKILL.md`.
 
-## Install
+## Plugin Distribution
 
-Recommended install:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/huangc28/project-obsidian-wiki/main/install.sh | bash
-```
-
-Restart Codex after install so it reloads the installed skills.
-
-Preview without writing:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/huangc28/project-obsidian-wiki/main/install.sh | bash -s -- --dry-run
-```
-
-Packaged bootstrap build:
-
-```bash
-./package.sh --force --archive
-```
-
-This turns the runtime skills into one packaged installer skill:
-
-- packaged skill directory: `dist/obsidian-wiki-install/`
-- packaged skill entry: `dist/obsidian-wiki-install/SKILL.md`
-- bundled runtime skills: `dist/obsidian-wiki-install/assets/packaged-skills/`
-- optional archive: `dist/obsidian-wiki-install.zip`
-
-Install that single bootstrap skill, restart Codex, then run:
-
-```text
-$obsidian-wiki-install
-```
-
-The packaged installer installs the runtime Codex skills. Then run `$obsidian-wiki-init` inside a target Git repository to create or update that repo's `<git-root>/<project-name>-llm-wki/` layer.
-
-To also copy the packaged installer skill into Codex's skills directory:
-
-```bash
-./package.sh --force --archive --install
-```
-
-The default copy destination is `${CODEX_HOME:-~/.codex}/skills/obsidian-wiki-install`. Use `--target PATH` to choose another Codex skills directory.
-
-## Local Codex Plugin Marketplace
-
-The repository can also render its five runtime skills as one local Codex
-plugin. The source catalog is `plugin-packaging.json`; generated marketplace
-files under `.agents/` and `plugins/` are ignored build output.
-
-```bash
-python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py plugin-plan
-python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py plugin-build
-```
-
-`plugin-plan` is read-only. `plugin-build` never changes Codex host state; it
-only renders the repository-local marketplace. After reviewing the generated
-artifact, register the repository root and install the plugin with the target
-Codex CLI in a fresh, isolated test home:
-
-```bash
-codex plugin marketplace add <repository-root>
-codex plugin add project-obsidian-wiki@project-obsidian-wiki-local
-```
-
-The legacy bootstrap installer remains supported. Plugin registration,
-installation, cache-update behavior, and any direct-skill cleanup are separate
-operator actions.
-
-### Router plugin package
-
-The router package is a separate generated artifact. It projects the canonical
-runtime skills without their `tests/` subtree, then renders one router whose
+The router package is the only supported distribution artifact. It projects the
+canonical runtime skills without their `tests/` subtree, then renders one router whose
 visible description advertises the optional dashboard and research-policy
 assets.
 
@@ -100,30 +29,11 @@ uv run --script <plugin-distribution-launcher> router-packager apply \
   --repo-root . --invocation router-plugin-invocation.json --format json
 ```
 
-The projection and rendered router package are ignored under
+The projection and rendered router package are generated and ignored under
 `.router-plugin-source/` and `.router-plugin/`. The catalog and invocation
-files are the reviewed source of truth; publication and installation remain
-separate operator actions.
-
-### Optional verified direct-skill migration
-
-Plugin installation and repository use never remove direct-installed skills. An
-operator may instead create a read-only cleanup plan for an explicit skills
-target, then archive the complete verified runtime cohort only with `--apply`
-and that exact plan digest. Marker-only, changed, foreign, or symlinked copies
-are preserved; the bootstrap skill is preserved unless explicitly included.
-
-```bash
-python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py plugin-direct-skill-cleanup-plan \
-  --target /absolute/direct-skills --plugin project-obsidian-wiki@project-obsidian-wiki-local \
-  --archive /absolute/direct-skills-archive --codex-bin /absolute/codex --json
-```
-
-Maintainer install from a repo checkout:
-
-```bash
-python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py install
-```
+files are the reviewed source of truth. An operator uses Codex's packaged
+plugin manager to register, install, update, or remove the rendered package;
+these lifecycle actions remain separate from normal wiki operations.
 
 ## Quick Start
 
@@ -205,8 +115,6 @@ SKILL=./skills/project-obsidian-wiki
 
 python3 "$SKILL/scripts/obsidian_wiki.py" init --dry-run
 python3 "$SKILL/scripts/obsidian_wiki.py" init
-./package.sh --force --archive
-python3 "$SKILL/scripts/obsidian_wiki.py" package --force --archive
 python3 "$SKILL/scripts/obsidian_wiki.py" lint
 python3 "$SKILL/scripts/obsidian_wiki.py" query "What does the wiki cover?"
 python3 "$SKILL/scripts/obsidian_wiki.py" ingest \

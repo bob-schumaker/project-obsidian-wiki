@@ -1,6 +1,6 @@
 ---
 type: implementation-work-item
-status: implementation-ready
+status: complete
 priority: must
 created: 2026-08-11
 supersedes:
@@ -99,7 +99,7 @@ The revised documentation must:
    modify global Codex state.
 
 `package-contract.md` remains useful as a package/source boundary document and
-is rewritten rather than deleted. It must identify the six router-cohort
+is rewritten rather than deleted. It must identify the five router-cohort
 skills, the generated router artifact as non-source output, and the absence of
 direct installation support.
 
@@ -162,22 +162,22 @@ source or the rendered router cohort.
 
 ## Implementation Tasks
 
-- [ ] R001 Add focused regression assertions that the four repo-local helper
+- [x] R001 Add focused regression assertions that the four repo-local helper
   modes remain in `--help`, the nine legacy commands are absent, and no
   installer alias is packaged by the router projection.
-- [ ] R002 Remove the bootstrap installer alias, shell entry points, legacy
+- [x] R002 Remove the bootstrap installer alias, shell entry points, legacy
   catalog, exporter, cleanup module, legacy package tests, and all
   now-unreachable helper code/imports/constants.
-- [ ] R003 Rewrite active README, main skill, command-surface, package
+- [x] R003 Rewrite active README, main skill, command-surface, package
   contract, and testing documentation around the router package and operator
   plugin-manager lifecycle.
-- [ ] R004 Remove stale ignored legacy output paths, while preserving ignores
+- [x] R004 Remove stale ignored legacy output paths, while preserving ignores
   for the router projection, rendered router package, and packager working
   state.
-- [ ] R005 Rebuild the router package from the tracked catalogs and verify its
+- [x] R005 Rebuild the router package from the tracked catalogs and verify its
   router description, six-member cohort, support assets, and lack of every
   `tests/` subtree and `obsidian-wiki-install` module.
-- [ ] R006 Run focused and full validation, inspect the final tree for stale
+- [x] R006 Run focused and full validation, inspect the final tree for stale
   legacy names, and record the command outputs in a new retirement evidence
   note before declaring the work complete.
 
@@ -208,7 +208,7 @@ Verify all of the following:
 
 1. The rendered router description contains “optional dashboard and
    research-policy assets”.
-2. The six retained skills are included and `obsidian-wiki-install` is absent.
+2. The five retained skills are included and `obsidian-wiki-install` is absent.
 3. No generated router input or output contains a `tests/` subtree.
 4. `rg` finds no active documentation or executable reference to the removed
    command names, legacy plugin ID, legacy marketplace path, or bootstrap
