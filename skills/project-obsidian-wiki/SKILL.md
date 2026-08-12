@@ -55,6 +55,12 @@ The helper does not parse or resolve those callouts.
 
 `obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.
 
+Optional features are discoverable after initialization in the wiki README:
+an Obsidian Bases dashboard and a research-policy template. They stay opt-in;
+when the user asks for either, resolve this main skill directory and copy the
+corresponding asset from `assets/templates/obsidian-wiki/meta/` into the
+repo-local wiki's `meta/` directory. Do not add either asset by default.
+
 Use `obsidian-wiki init --dry-run` to preview the repo-local scaffold without writing.
 
 Use the bundled `assets/templates/AGENTS.local.project-obsidian-wiki.md` as the guidance block input to `agents-local-guidance`. Preview its manager operation, inspect the plan, and then apply it.

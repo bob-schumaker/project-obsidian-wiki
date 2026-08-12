@@ -217,6 +217,10 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertFalse((nested / "Wiki").exists())
             self.assertIn("Resolved Git root:", output)
             self.assertIn("Created paths:", output)
+            self.assertIn(
+                "Optional features: see README.md for the dashboard and research-policy templates.",
+                output,
+            )
 
     def test_init_rejects_non_git_vault_root(self):
         with tempfile.TemporaryDirectory() as tmp:

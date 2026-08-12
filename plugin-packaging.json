@@ -25,11 +25,11 @@
         "category": "Productivity",
         "composer_icon": "assets/project-obsidian-wiki-icon.png",
         "default_prompt": [
-          "Initialize a repo-local Obsidian wiki for this project."
+          "Initialize a repo-local Obsidian wiki for this project, then explain its optional dashboard and research-policy assets."
         ],
         "developer_name": "bob.schumaker@oracle.com",
         "display_name": "Project Obsidian Wiki",
-        "long_description": "Create, query, lint, and ingest a Codex-managed repo-local Obsidian LLM-wiki.",
+        "long_description": "Create, query, lint, and ingest a Codex-managed repo-local Obsidian LLM-wiki, with optional dashboard and research-policy assets.",
         "logo": "assets/project-obsidian-wiki-icon.png",
         "logo_dark": "assets/project-obsidian-wiki-icon.png",
         "short_description": "Repo-local Obsidian LLM-wiki workflow"

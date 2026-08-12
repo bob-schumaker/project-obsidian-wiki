@@ -3086,6 +3086,9 @@ def run_init(args) -> int:
         print_text_section("Missing recommended index links:", remaining_index_links)
     if not args.quiet:
         print(f"Next: review {WIKI_ROOT}/index.md")
+        print(
+            "Optional features: see README.md for the dashboard and research-policy templates."
+        )
     return 0
 
 

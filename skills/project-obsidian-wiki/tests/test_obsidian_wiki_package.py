@@ -83,6 +83,12 @@ class ObsidianWikiPackageTests(unittest.TestCase):
 
         self.assertIn("skills/project-obsidian-wiki/SKILL.md", readme)
 
+    def test_plugin_catalog_advertises_optional_workflows(self):
+        catalog = (ROOT / "plugin-packaging.json").read_text()
+
+        self.assertIn("optional dashboard and research-policy assets", catalog)
+        self.assertIn("dashboard and research-policy assets", catalog)
+
     def test_root_install_script_delegates_to_helper_install(self):
         installer = (ROOT / "install.sh").read_text()
 
