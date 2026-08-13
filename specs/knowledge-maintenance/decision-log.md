@@ -27,6 +27,10 @@ created: 2026-07-17
   packets and an offline evaluation corpus. It records page identity and
   author-declared context without generating or verifying claims; deterministic
   checks and human answer review remain separate.
+- 2026-08-12 — Feature 08 implemented its opt-in, read-only query evidence
+  packet and offline fixture corpus. Its non-sensitive pilot and human review
+  are recorded separately; neither makes page identity a claim-verification
+  mechanism.
 
 ## Rejected Options
 
@@ -43,5 +47,5 @@ created: 2026-07-17
   2026-08-11.
 - Feature 07: completed with passed full-suite and disposable-pilot evidence
   on 2026-08-12; relations remain optional and advisory.
-- Feature 08: approved implementation specification; full-suite and
-  non-sensitive pilot evidence are required before completion.
+- Feature 08: completed with passed full-suite, non-sensitive pilot, and
+  human-review evidence on 2026-08-12.

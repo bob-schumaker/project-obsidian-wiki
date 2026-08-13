@@ -40,8 +40,7 @@ item and separates shared constraints from independently reviewable features.
     — completed Markdown-native provenance and
     supersession conventions.
 13. [Evidence-Backed Query Packets and Offline Evaluation](features/08-evidence-backed-query-packets-and-evals.md)
-    — approved implementation specification for auditable query support and
-    local regression evidence.
+    — completed auditable query support and local regression evidence.
 
 ## Status and Gates
 
@@ -54,6 +53,6 @@ item and separates shared constraints from independently reviewable features.
   separate approved feature specification.
 - Feature 07 is completed with passed full-suite and pilot evidence. Its
   relation language remains optional and advisory.
-- Feature 08 is implementation-ready. It preserves the helper's local,
-  read-only query boundary and requires full-suite and pilot evidence before
-  completion.
+- Feature 08 is complete with passed full-suite, non-sensitive pilot, and
+  human-review evidence. It preserves the helper's local, read-only query
+  boundary.

@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: approved
+status: complete
 priority: should
 created: 2026-08-12
 depends_on:
@@ -224,11 +224,11 @@ new infrastructure.
 
 ## Authorization Gate
 
-This is implementation-ready. Implementation may begin as the next approved
-feature slice, but only after focused tests are authored alongside the code.
-Promotion requires the full suite and a recorded non-sensitive pilot. Any
-proposal to evaluate answer semantics automatically, fetch live freshness data,
-or add a retrieval/runtime service requires a separate feature specification.
+Implementation is complete. Focused tests were authored alongside the code; the
+full package suite, non-sensitive pilot, and human review record are complete.
+Any proposal to evaluate answer semantics automatically, fetch live freshness
+data, or add a retrieval/runtime service still requires a separate feature
+specification.
 
 ## Local Review Inputs
 

@@ -53,7 +53,7 @@ This pilot does not establish source quality, completeness, or factual truth.
 
 ## Claims
 
-The temporary wiki does not currently cover billing.
+No page was declared consulted for the pilot billing query.
 
 ## Evidence
 
@@ -65,8 +65,9 @@ None.
 
 ## Known gaps
 
-Ingest a non-sensitive billing architecture source before making any factual
-billing claim.
+This empty evidence packet does not establish whether the temporary wiki covers
+billing. Consult relevant pages or ingest a non-sensitive billing architecture
+source before making any factual billing claim.
 
 ## Human Review Gate
 

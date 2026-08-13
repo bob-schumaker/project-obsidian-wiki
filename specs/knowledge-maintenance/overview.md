@@ -61,9 +61,9 @@ plan-before-apply ingest workflow to the repo-local generated wiki.
 
 Claim-level evidence IDs, context-size reporting, domain profiles, calibration
 persistence, and freshness evaluation require pilot evidence and separate
-approved feature specs. Feature 08 separately approves minimal page-identity
-evidence packets and an offline query evaluation corpus; it does not evaluate
-claim truth or source quality.
+approved feature specs. Feature 08 implements minimal page-identity evidence
+packets and an offline query evaluation corpus; it does not evaluate claim
+truth or source quality.
 
 Also deferred: helper-generated semantic summaries, key claims, durable-concept
 candidates, contradiction/review candidates, purpose-aware decision logic,
