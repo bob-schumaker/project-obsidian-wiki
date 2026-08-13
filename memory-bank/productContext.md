@@ -12,6 +12,10 @@ The package gives agents a deterministic scaffold and command surface for turnin
 
 - `init` creates or repairs the focused wiki scaffold.
 - `lint` checks structural and safety issues without changing content.
-- `query` prepares index-first evidence packets; the agent provides the semantic answer.
+- `query` prepares index-first support packets; optional `--evidence` emits
+  byte-identity descriptors for explicitly declared consulted pages, while the
+  agent provides the semantic answer.
 - `ingest` records curated, de-secreted knowledge in existing or explicitly justified new pages.
-- `install` and `package` distribute skills but do not initialize or mutate a target repository.
+- The router-plugin source projection prepares a package artifact; the
+  packaged plugin manager owns its lifecycle and neither path mutates a target
+  repository.

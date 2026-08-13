@@ -9,7 +9,8 @@ Project Obsidian Wiki is a reusable Codex skill package that creates and maintai
 - Main skill: `skills/project-obsidian-wiki/`.
 - Alias skills for init, lint, query, ingest, and install.
 - Standard-library Python helper, templates, references, and unit tests.
-- Packaged bootstrap installer for clone-free skill installation.
+- Router-plugin source projection; the packaged plugin manager owns install,
+  update, and removal outside this repository.
 - No RAG/retrieval stack, publishing surface, or UI work.
 
 ## Success Criteria

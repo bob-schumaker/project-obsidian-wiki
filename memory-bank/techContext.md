@@ -16,6 +16,9 @@
 - `.graphifyignore` defines the reviewed, knowledge-only Graphify corpus.
 - Graphify, CodeGraph, and GitNexus are optional local indexes; their output is
   supporting evidence, not correctness authority.
+- Query evidence descriptors hash raw UTF-8 file bytes and use a narrow,
+  non-YAML `date_updated` frontmatter extraction rule; the helper stays
+  standard-library only.
 
 ## Validation
 

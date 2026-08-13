@@ -20,6 +20,12 @@ The generated layer contains `sources/`, `entities/`, `concepts/`, `synthesis/`,
 
 Source summaries are factual; interpretation belongs in concepts or synthesis. Contradictions are explicit. Ingest rejects unsafe persisted material such as secrets, private data, full transcripts/logs, and active task state.
 
+`query --evidence` is an opt-in, read-only identity receipt for explicitly
+declared consulted pages. It preserves the legacy query packet without the
+flag and emits a canonical path/wikilink, exact UTF-8-byte SHA-256 digest, and
+literal `date_updated` value only after strict containment, regular-file, and
+non-symlink checks. It never verifies claims, authority, freshness, or coverage.
+
 ## Project knowledge routing
 
 `AGENTS.local.md` routes documented rationale and plans to Graphify, source and
@@ -28,11 +34,10 @@ Graphify corpus is default-deny and admits reviewed project guidance, memory,
 skills, work items, and specifications; generated graph artifacts remain
 excluded. Do not refresh graph indexes during ordinary work.
 
-## Proposed maintenance transaction
+## Maintenance transaction
 
-The council-resolved specification proposes a future plan-before-apply ingest
-loop. An external canonical plan carries exact approved output bytes and only
-the bounded target pre-states that influence the mutation. Apply must never
-regenerate reviewed content. Interrupted replacement is to use a repo-local,
-rollback-only transaction journal under `synthesis/.ingest-transaction/`; this
-is a specification, not current package behavior.
+Ingest implements a plan-before-apply loop. An external canonical plan carries
+exact approved output bytes and only the bounded target pre-states that
+influence the mutation. Apply never regenerates reviewed content. Interrupted
+replacement uses a repo-local, rollback-only transaction journal under
+`synthesis/.ingest-transaction/`.

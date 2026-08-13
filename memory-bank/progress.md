@@ -7,14 +7,15 @@
 - Curated Graphify routing includes reviewed work items and excludes generated
   graph state; it also includes `specs/`. Local instructions define GitNexus
   impact guardrails.
-- The knowledge-maintenance specification resolves the plan-before-apply
-  transaction boundary: exact approved bytes, bounded drift checks, and
-  rollback-only recovery; implementation has not started.
-- Technical `plan.md` and `tasks.md` are drafted; the user selected plan-only
-  apply validation, so source changes after analysis do not invalidate a plan.
-- Feature 07 is implementation-ready as a minimal, advisory typed-relations
-  contract. It preserves generic wikilink behavior and needs an explicit
-  implementation request plus full-suite and pilot evidence before promotion.
+- Features 01–05 implement the plan-before-apply ingest transaction: exact
+  approved bytes, bounded drift checks, and rollback-only recovery. Source
+  changes after analysis do not invalidate an approved plan.
+- Feature 06 supplies quality metadata, health signals, optional workflow
+  assets, and pilot evidence; Feature 07 adds minimal advisory typed relations.
+- Feature 08 adds opt-in query evidence packets, offline fixtures, a
+  non-sensitive pilot, and human-reviewed sample records.
+- Legacy bootstrap/local-marketplace distribution was retired in favor of the
+  router package and operator-managed packaged plugin lifecycle.
 
 ## In Flight
 
@@ -23,9 +24,11 @@
 ## Remaining
 
 - Maintain the memory bank as package behavior or conventions change.
-- Implement Feature 07 only after explicit authorization; run its parser,
-  compatibility, topology, safety, and pilot checks before default guidance.
 - RAG, publishing, and UI work remain out of scope.
+- Deferred ideas require their own approved specifications, including
+  claim-level evidence IDs, context-size reporting, profiles/calibration,
+  freshness evaluation, generated semantic summaries, and review-queue
+  automation.
 
 ## Risks or Follow-ups
 
