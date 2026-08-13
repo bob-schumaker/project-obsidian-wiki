@@ -18,8 +18,8 @@ Main skill source: `skills/project-obsidian-wiki/SKILL.md`.
 
 The router package is the only supported distribution artifact. It projects the
 canonical runtime skills without their `tests/` subtree, then renders one router whose
-visible description advertises the optional dashboard and research-policy
-assets.
+visible description advertises the optional dashboard, research-policy, and
+query-evidence assets.
 
 ```bash
 python3 scripts/build_router_plugin_source.py

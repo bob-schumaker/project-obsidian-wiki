@@ -1,7 +1,7 @@
 routers:
   - plugin: project-obsidian-wiki
     name: project-obsidian-wiki
-    description: Create and maintain repo-local Obsidian LLM-wikis, with optional dashboard and research-policy assets.
+    description: Create and maintain repo-local Obsidian LLM-wikis, with optional dashboard, research-policy, and query-evidence assets.
     members:
       - project-obsidian-wiki
       - obsidian-wiki-init
