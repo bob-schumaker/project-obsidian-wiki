@@ -71,3 +71,8 @@ The packaged `dashboard.base` and `research-policy.md` templates are optional.
 They are not copied by `obsidian-wiki init`. Copy either from the package's
 meta template directory into this wiki manually only when its guidance is
 useful; the helper never reads or executes them.
+
+`query-evidence-packet.md` is another optional meta template. Copy it manually
+when an authored answer needs a durable claims/evidence/inference record. It is
+not created by init, and `obsidian-wiki query --evidence` neither writes nor
+parses it.

@@ -61,9 +61,17 @@ after the agent answers.
 ```bash
 obsidian-wiki query QUESTION
 obsidian-wiki query QUESTION --json
+obsidian-wiki query QUESTION --json --evidence --consulted concepts/ideas
 obsidian-wiki query QUESTION --consulted PAGE --key-insight TEXT
 obsidian-wiki query QUESTION --not-covered --suggest-source TEXT
 ```
+
+`--evidence` is read-only unless combined with an existing explicit query-history
+option. It emits canonical page paths, wiki links, exact UTF-8-byte SHA-256
+digests, and literal `date_updated` metadata only for explicitly supplied,
+valid `--consulted` pages. It does not generate or verify answer claims. The
+optional `assets/templates/obsidian-wiki/meta/query-evidence-packet.md` is a
+manual authoring aid and is never copied by init or read by the helper.
 
 ### obsidian-wiki-ingest
 

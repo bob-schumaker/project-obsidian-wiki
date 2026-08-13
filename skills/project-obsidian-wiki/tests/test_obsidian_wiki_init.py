@@ -218,7 +218,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertIn("Resolved Git root:", output)
             self.assertIn("Created paths:", output)
             self.assertIn(
-                "Optional features: see README.md for the dashboard and research-policy templates.",
+                "Optional features: see README.md for the dashboard, research-policy, and query-evidence templates.",
                 output,
             )
 
@@ -412,6 +412,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertFalse((wiki / "meta" / "dashboard.base").exists())
             self.assertFalse((wiki / "meta" / "research-policy.md").exists())
+            self.assertFalse((wiki / "meta" / "query-evidence-packet.md").exists())
 
     def test_rerun_preserves_existing_files_and_reports_missing_index_links(self):
         with tempfile.TemporaryDirectory() as tmp:

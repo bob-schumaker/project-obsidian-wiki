@@ -1,6 +1,8 @@
 from pathlib import Path
+import hashlib
 import re
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,6 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "skills" / "project-obsidian-wiki"
 HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
+QUERY_EVAL_FIXTURES = PACKAGE / "tests" / "fixtures" / "query-evals"
 
 
 class ObsidianWikiQueryTests(unittest.TestCase):
@@ -59,6 +62,12 @@ class ObsidianWikiQueryTests(unittest.TestCase):
         result = self.run_helper(repo, "init")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         return result
+
+    def copy_query_eval_fixture(self, repo: Path, target: str) -> Path:
+        destination = self.wiki_root(repo) / target
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(QUERY_EVAL_FIXTURES / "evidence-page.md", destination)
+        return destination
 
     def test_query_reads_index_first_and_lists_candidate_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -386,6 +395,207 @@ class ObsidianWikiQueryTests(unittest.TestCase):
                 "Direct claims require [[wikilink]] citations.",
                 payload["answer_contract"],
             )
+            self.assertEqual(
+                {
+                    "question",
+                    "index_path",
+                    "candidate_pages",
+                    "answer_contract",
+                    "not_covered_template",
+                },
+                set(payload),
+            )
+
+            text_result = self.run_helper(
+                repo,
+                "query",
+                "What does the Obsidian wiki know about ideas?",
+            )
+            self.assertEqual(0, text_result.returncode, text_result.stdout + text_result.stderr)
+            self.assertNotIn("Evidence packet:", text_result.stdout)
+
+    def test_query_evidence_json_describes_exact_consulted_page_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            page = self.copy_query_eval_fixture(repo, "concepts/evidence.md")
+            raw_bytes = (
+                b"---\r\n"
+                b"type: concept\r\n"
+                b"date_updated: 2026-08-12\r\n"
+                b"---\r\n\r\n"
+                b"# Evidence\r\n"
+            )
+            page.write_bytes(raw_bytes)
+
+            result = self.run_helper(
+                repo,
+                "query",
+                "What evidence exists?",
+                "--json",
+                "--evidence",
+                "--consulted",
+                "concepts/evidence#Identity|Evidence page",
+                "--consulted",
+                "[[concepts/evidence.md|Duplicate]]",
+            )
+            payload = json.loads(result.stdout)
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(
+                {
+                    "pages": [
+                        {
+                            "path": f"{self.wiki_root(repo).name}/concepts/evidence.md",
+                            "wikilink": "[[concepts/evidence]]",
+                            "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                            "date_updated": "2026-08-12",
+                        }
+                    ]
+                },
+                payload["evidence_packet"],
+            )
+
+    def test_query_evidence_empty_packet_and_text_section_are_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki_root = self.wiki_root(repo)
+            before = {
+                path.relative_to(wiki_root).as_posix(): path.read_bytes()
+                for path in wiki_root.rglob("*")
+                if path.is_file()
+            }
+
+            json_result = self.run_helper(
+                repo, "query", "What evidence exists?", "--json", "--evidence"
+            )
+            text_result = self.run_helper(repo, "query", "What evidence exists?", "--evidence")
+            after = {
+                path.relative_to(wiki_root).as_posix(): path.read_bytes()
+                for path in wiki_root.rglob("*")
+                if path.is_file()
+            }
+
+            self.assertEqual(0, json_result.returncode, json_result.stdout + json_result.stderr)
+            self.assertEqual([], json.loads(json_result.stdout)["evidence_packet"]["pages"])
+            self.assertEqual(0, text_result.returncode, text_result.stdout + text_result.stderr)
+            self.assertIn("Evidence packet:", text_result.stdout)
+            self.assertEqual(before, after)
+
+    def test_query_evidence_valid_history_preserves_existing_log_behavior(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            self.copy_query_eval_fixture(repo, "concepts/evidence.md")
+            log_path = self.wiki_root(repo) / "log.md"
+            before = log_path.read_bytes()
+
+            result = self.run_helper(
+                repo,
+                "query",
+                "What evidence exists?",
+                "--json",
+                "--evidence",
+                "--consulted",
+                "[[concepts/evidence#Identity|Evidence page]]",
+                "--key-insight",
+                "Evidence is recorded in the consulted page.",
+            )
+            payload = json.loads(result.stdout)
+            after = log_path.read_bytes()
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual("[[concepts/evidence]]", payload["evidence_packet"]["pages"][0]["wikilink"])
+            self.assertNotEqual(before, after)
+            self.assertIn("Pages consulted: [[concepts/evidence]]", after.decode("utf-8"))
+
+    def test_query_evidence_invalid_targets_refuse_before_history_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki_root = self.wiki_root(repo)
+            log_path = wiki_root / "log.md"
+            notes_path = wiki_root / "concepts" / "notes.txt.md"
+            notes_path.write_text("# Notes\n", encoding="utf-8")
+            before = {
+                path.relative_to(wiki_root).as_posix(): path.read_bytes()
+                for path in wiki_root.rglob("*")
+                if path.is_file()
+            }
+
+            for target in (
+                "[[concepts/ideas",
+                "concepts/ideas#",
+                "concepts/ideas|",
+                "concepts/ideas#one#two",
+                "../outside",
+                "concepts/notes.txt",
+                "concepts/missing",
+            ):
+                result = self.run_helper(
+                    repo,
+                    "query",
+                    "What evidence exists?",
+                    "--json",
+                    "--evidence",
+                    "--consulted",
+                    target,
+                    "--key-insight",
+                    "Safe insight.",
+                )
+                self.assertEqual(2, result.returncode, target + result.stdout + result.stderr)
+                self.assertNotIn('"evidence_packet"', result.stdout, target)
+                self.assertEqual(before, {
+                    path.relative_to(wiki_root).as_posix(): path.read_bytes()
+                    for path in wiki_root.rglob("*")
+                    if path.is_file()
+                })
+
+            self.assertNotIn("Safe insight.", log_path.read_text(encoding="utf-8"))
+
+    def test_query_evidence_rejects_symlinked_file_or_parent_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            wiki_root = self.wiki_root(repo)
+            outside = repo / "outside.md"
+            outside.write_text("# Outside\n", encoding="utf-8")
+            leaf_link = wiki_root / "concepts" / "linked.md"
+            self.symlink_or_skip(leaf_link, outside)
+
+            result = self.run_helper(
+                repo, "query", "What evidence exists?", "--evidence", "--consulted", "concepts/linked"
+            )
+            self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+
+            leaf_link.unlink()
+            linked_directory = wiki_root / "entities" / "linked"
+            self.symlink_or_skip(linked_directory, wiki_root / "concepts", target_is_directory=True)
+            result = self.run_helper(
+                repo, "query", "What evidence exists?", "--evidence", "--consulted", "entities/linked/ideas"
+            )
+            self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+
+    def test_query_evidence_date_updated_uses_narrow_frontmatter_rule(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            page = self.copy_query_eval_fixture(repo, "concepts/evidence.md")
+
+            for content in (
+                "---\n date_updated: 2026-08-12\n---\n",
+                "---\ndate_updated:\ndate_updated: 2026-08-12\n---\n",
+                "---\ndate_updated: 2026-08-12\n--- trailing\n",
+                "no frontmatter\n",
+            ):
+                page.write_text(content, encoding="utf-8")
+                result = self.run_helper(
+                    repo, "query", "What evidence exists?", "--json", "--evidence", "--consulted", "concepts/evidence"
+                )
+                payload = json.loads(result.stdout)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertIsNone(payload["evidence_packet"]["pages"][0]["date_updated"])
 
 
 if __name__ == "__main__":

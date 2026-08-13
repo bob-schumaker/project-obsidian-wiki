@@ -91,6 +91,7 @@ KNOWN_TOKEN_PATTERN = re.compile(
     r")\b"
 )
 UPDATED_FRONTMATTER_PATTERN = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})\s*")
+EVIDENCE_DATE_UPDATED_PATTERN = re.compile(r"^date_updated:[ \t]*(.*?)[ \t]*$")
 LINE_REFERENCE_PATTERN = re.compile(
     r"^(?P<path>.+):(?P<line>[1-9][0-9]*)(?:-[1-9][0-9]*)?$"
 )
@@ -1597,6 +1598,108 @@ def build_query_packet(git_root: pathlib.Path, question: str) -> dict[str, objec
     }
 
 
+def parse_evidence_consulted_target(raw_value: str) -> tuple[str | None, str | None]:
+    """Return a canonical evidence target without changing generic wikilinks."""
+    if "\n" in raw_value or "\r" in raw_value:
+        return None, "Evidence consulted page must be a single line."
+    value = raw_value.strip()
+    if not value:
+        return None, "Evidence consulted page must name a target."
+
+    has_open = value.startswith("[[")
+    has_close = value.endswith("]]")
+    if has_open != has_close:
+        return None, "Evidence consulted page brackets must enclose the whole value."
+    if has_open:
+        value = value[2:-2]
+    if "[" in value or "]" in value:
+        return None, "Evidence consulted page contains malformed brackets."
+
+    target_and_heading, alias_separator, alias = value.partition("|")
+    if alias_separator and (not alias or "|" in alias or "#" in alias):
+        return None, "Evidence consulted page has an invalid alias."
+    target, heading_separator, heading = target_and_heading.partition("#")
+    if heading_separator and (not heading or "#" in heading):
+        return None, "Evidence consulted page has an invalid heading."
+    if not target:
+        return None, "Evidence consulted page must name a target."
+
+    target_suffix = pathlib.PurePosixPath(target).suffix
+    if target_suffix not in ("", ".md"):
+        return None, "Evidence consulted page must have no suffix or a .md suffix."
+    normalized_target = normalize_wikilink_target(target)
+    target_error = wikilink_target_error(target, normalized_target)
+    if target_error is not None:
+        return None, f"Evidence consulted page {target_error}."
+    return normalized_target, None
+
+
+def extract_evidence_date_updated(markdown_text: str) -> str | None:
+    """Return one literal date_updated scalar from strict top-of-file metadata."""
+    lines = markdown_text.splitlines()
+    if not lines or lines[0] != "---":
+        return None
+
+    values: list[str] = []
+    malformed = False
+    closed = False
+    for line in lines[1:]:
+        if line == "---":
+            closed = True
+            break
+        match = EVIDENCE_DATE_UPDATED_PATTERN.fullmatch(line)
+        if match is not None:
+            values.append(match.group(1).strip(" \t"))
+        elif line.lstrip(" \t").startswith("date_updated"):
+            malformed = True
+    if not closed or malformed or len(values) != 1 or not values[0]:
+        return None
+    return values[0]
+
+
+def build_evidence_packet(
+    git_root: pathlib.Path, consulted_pages: list[str]
+) -> dict[str, object]:
+    """Build a read-only byte-identity receipt for explicitly consulted pages."""
+    wiki_root = git_root / WIKI_ROOT
+    descriptors: list[dict[str, str | None]] = []
+    seen_paths: set[str] = set()
+    for raw_page in consulted_pages:
+        normalized_target, parse_error = parse_evidence_consulted_target(raw_page)
+        if parse_error is not None:
+            raise ValueError(parse_error)
+        assert normalized_target is not None
+        relative_path = pathlib.Path(normalized_target)
+        page_path = wiki_root / relative_path
+        if (
+            path_has_symlink_component(wiki_root, relative_path)
+            or not path_is_under(page_path, wiki_root)
+            or page_path.is_symlink()
+        ):
+            raise ValueError("Evidence consulted page must stay inside Wiki and must not be a symlink.")
+        if not page_path.is_file():
+            raise ValueError("Evidence consulted page must resolve to an existing Markdown file.")
+        try:
+            raw_bytes = page_path.read_bytes()
+            markdown_text = raw_bytes.decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            raise ValueError("Evidence consulted page could not be read as UTF-8 text.") from None
+
+        canonical_path = page_path.relative_to(git_root).as_posix()
+        if canonical_path in seen_paths:
+            continue
+        seen_paths.add(canonical_path)
+        descriptors.append(
+            {
+                "path": canonical_path,
+                "wikilink": wikilink_from_normalized_target(normalized_target),
+                "sha256": sha256_bytes(raw_bytes),
+                "date_updated": extract_evidence_date_updated(markdown_text),
+            }
+        )
+    return {"pages": descriptors}
+
+
 def render_query_packet(packet: dict[str, object], as_json: bool) -> None:
     if as_json:
         print(json.dumps(packet, indent=2, sort_keys=True))
@@ -1622,6 +1725,21 @@ def render_query_packet(packet: dict[str, object], as_json: bool) -> None:
     if isinstance(not_covered_template, list):
         for item in not_covered_template:
             print(f"- {item}")
+
+    evidence_packet = packet.get("evidence_packet")
+    if isinstance(evidence_packet, dict):
+        print("Evidence packet:")
+        pages = evidence_packet.get("pages")
+        if isinstance(pages, list) and pages:
+            for page in pages:
+                if not isinstance(page, dict):
+                    continue
+                print(
+                    f"- {page['path']} | {page['sha256']} | "
+                    f"date_updated: {page['date_updated']}"
+                )
+        else:
+            print("- (none)")
 
 
 def append_wiki_log_entry(
@@ -1663,6 +1781,8 @@ def run_query(args) -> int:
 
     try:
         packet = build_query_packet(git_root, args.question)
+        if args.evidence:
+            packet["evidence_packet"] = build_evidence_packet(git_root, args.consulted)
     except ValueError as error:
         print(str(error))
         return 2
@@ -2618,7 +2738,7 @@ def run_init(args) -> int:
     if not args.quiet:
         print(f"Next: review {WIKI_ROOT}/index.md")
         print(
-            "Optional features: see README.md for the dashboard and research-policy templates."
+            "Optional features: see README.md for the dashboard, research-policy, and query-evidence templates."
         )
     return 0
 
@@ -2677,6 +2797,11 @@ def build_parser():
     )
     query.add_argument(
         "--json", action="store_true", help="render query support packet as JSON"
+    )
+    query.add_argument(
+        "--evidence",
+        action="store_true",
+        help="add byte-identity descriptors for explicitly consulted wiki pages",
     )
     query.add_argument(
         "--quiet",

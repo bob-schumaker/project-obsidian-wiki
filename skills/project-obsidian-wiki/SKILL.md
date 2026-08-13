@@ -74,10 +74,11 @@ aliases, headings, blocks, embeds, or additional predicates in relations.
 `obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.
 
 Optional features are discoverable after initialization in the wiki README:
-an Obsidian Bases dashboard and a research-policy template. They stay opt-in;
-when the user asks for either, resolve this main skill directory and copy the
+an Obsidian Bases dashboard, a research-policy template, and a query-evidence
+record template. They stay opt-in;
+when the user asks for any of them, resolve this main skill directory and copy the
 corresponding asset from `assets/templates/obsidian-wiki/meta/` into the
-repo-local wiki's `meta/` directory. Do not add either asset by default.
+repo-local wiki's `meta/` directory. Do not add an optional asset by default.
 
 Use `obsidian-wiki init --dry-run` to preview the repo-local scaffold without writing.
 
@@ -105,6 +106,15 @@ Query protocol:
 4. Put synthesis or cross-page reasoning under an `Inference` section.
 5. If `<git-root>/<project-name>-llm-wki/` does not currently cover the topic, say that clearly, list pages consulted, and suggest the source type to ingest next.
 6. Append only concise query learnings to `<git-root>/<project-name>-llm-wki/log.md`; never store full chat transcripts.
+
+For an auditable receipt, add `--evidence` and explicitly repeat every consulted
+page with `--consulted`. The helper then emits each page's canonical wiki path,
+wikilink, exact UTF-8-byte SHA-256 digest, and literal `date_updated` metadata.
+It does not generate claims, determine coverage, or author known gaps. When a
+durable answer record is useful, manually copy
+`assets/templates/obsidian-wiki/meta/query-evidence-packet.md` into the
+repo-local wiki and author its claims, evidence, inference, gaps, and as-of
+sections yourself.
 
 `obsidian-wiki-ingest` updates durable wiki pages from curated, de-secreted source notes or provenance.
 
