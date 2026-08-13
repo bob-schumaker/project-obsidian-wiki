@@ -1,6 +1,6 @@
 ---
 type: feature-pilot-evidence
-status: partial-human-review
+status: human-reviewed
 feature: specs/knowledge-maintenance/features/08-evidence-backed-query-packets-and-evals.md
 date_updated: 2026-08-12
 ---
@@ -70,9 +70,7 @@ billing claim.
 
 ## Human Review Gate
 
-The grounded sample was reviewed by the project owner on 2026-08-12. No
-approval outcome or findings were stated with that review.
-
-The not-covered sample remains pending review. A human reviewer must assess it
-for citation coverage, explicit inference separation, and stated gaps. This
-record does not represent an automated or human approval.
+The grounded and not-covered samples were reviewed by the project owner on
+2026-08-12 for citation coverage, explicit inference separation, and stated
+gaps. No approval outcome or findings were stated with either review. This
+record records human review only; it does not represent an automated approval.
