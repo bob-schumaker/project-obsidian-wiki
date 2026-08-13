@@ -1,6 +1,6 @@
 ---
 type: feature-pilot-evidence
-status: pending-human-review
+status: partial-human-review
 feature: specs/knowledge-maintenance/features/08-evidence-backed-query-packets-and-evals.md
 date_updated: 2026-08-12
 ---
@@ -70,6 +70,9 @@ billing claim.
 
 ## Human Review Gate
 
-Pending operator review. A human reviewer must assess both sample records for
-citation coverage, explicit inference separation, and stated gaps. This record
-does not represent an automated or human approval.
+The grounded sample was reviewed by the project owner on 2026-08-12. No
+approval outcome or findings were stated with that review.
+
+The not-covered sample remains pending review. A human reviewer must assess it
+for citation coverage, explicit inference separation, and stated gaps. This
+record does not represent an automated or human approval.
