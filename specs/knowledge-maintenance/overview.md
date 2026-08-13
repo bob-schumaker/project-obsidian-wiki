@@ -49,13 +49,21 @@ plan-before-apply ingest workflow to the repo-local generated wiki.
                         └── 04 Approved Apply
                                       │
                                       └── 05 MVP Lint and Pilot
+                                                    │
+                                                    └── 06 Wiki Quality Workflows
+                                                                  │
+                                                                  └── 07 Typed Relations
+                                                                                │
+                                                                                └── 08 Evidence-Backed Query Packets
 ```
 
 ## Deferred Follow-Ups
 
-Claim-level evidence IDs, relationship predicates, context-size reporting,
-domain profiles, calibration persistence, and evidence-navigation evaluation
-require pilot evidence and separate approved feature specs.
+Claim-level evidence IDs, context-size reporting, domain profiles, calibration
+persistence, and freshness evaluation require pilot evidence and separate
+approved feature specs. Feature 08 separately approves minimal page-identity
+evidence packets and an offline query evaluation corpus; it does not evaluate
+claim truth or source quality.
 
 Also deferred: helper-generated semantic summaries, key claims, durable-concept
 candidates, contradiction/review candidates, purpose-aware decision logic,

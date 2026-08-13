@@ -23,6 +23,10 @@ created: 2026-07-17
   `supersedes` relation language as advisory lint only. Generic wikilink
   behavior, authority boundaries, and Feature 06 quality signals remain
   unchanged.
+- 2026-08-12 — The next approved slice is Feature 08: evidence-backed query
+  packets and an offline evaluation corpus. It records page identity and
+  author-declared context without generating or verifying claims; deterministic
+  checks and human answer review remain separate.
 
 ## Rejected Options
 
@@ -39,3 +43,5 @@ created: 2026-07-17
   2026-08-11.
 - Feature 07: completed with passed full-suite and disposable-pilot evidence
   on 2026-08-12; relations remain optional and advisory.
+- Feature 08: approved implementation specification; full-suite and
+  non-sensitive pilot evidence are required before completion.

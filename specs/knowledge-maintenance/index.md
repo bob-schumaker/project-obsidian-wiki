@@ -34,11 +34,14 @@ item and separates shared constraints from independently reviewable features.
    completed deterministic lint enhancements.
 10. [Optional Workflow Assets](features/06c-optional-workflow-assets.md) —
     completed optional dashboard and agent-guidance assets.
-11. [Pilot and Rollout](features/06d-pilot-and-rollout.md) — proposed
+11. [Pilot and Rollout](features/06d-pilot-and-rollout.md) — completed
     approval, compatibility, and promotion record for the Feature 06 children.
 12. [Typed Relations and Provenance Roadmap](features/07-typed-relations-and-provenance-roadmap.md)
     — completed Markdown-native provenance and
     supersession conventions.
+13. [Evidence-Backed Query Packets and Offline Evaluation](features/08-evidence-backed-query-packets-and-evals.md)
+    — approved implementation specification for auditable query support and
+    local regression evidence.
 
 ## Status and Gates
 
@@ -51,3 +54,6 @@ item and separates shared constraints from independently reviewable features.
   separate approved feature specification.
 - Feature 07 is completed with passed full-suite and pilot evidence. Its
   relation language remains optional and advisory.
+- Feature 08 is implementation-ready. It preserves the helper's local,
+  read-only query boundary and requires full-suite and pilot evidence before
+  completion.
