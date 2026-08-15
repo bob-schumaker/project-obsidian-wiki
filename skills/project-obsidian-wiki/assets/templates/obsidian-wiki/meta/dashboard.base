@@ -1,17 +1,16 @@
 filters:
   and:
     - file.ext == "md"
-    - file.path.contains("-llm-wki/")
 formulas:
-  days_since_updated: date(today()) - date(file.frontmatter.date_updated)
+  days_since_updated: (today() - note.date_updated).days.round()
 properties:
   file.name:
     displayName: Page
-  file.frontmatter.confidence:
+  confidence:
     displayName: Confidence
-  file.frontmatter.human_reviewed:
+  human_reviewed:
     displayName: Human reviewed
-  file.frontmatter.date_updated:
+  date_updated:
     displayName: Updated
   formula.days_since_updated:
     displayName: Days since updated
@@ -20,19 +19,20 @@ views:
     name: Recent
     order:
       - file.name
-      - file.frontmatter.confidence
-      - file.frontmatter.human_reviewed
-      - file.frontmatter.date_updated
+      - confidence
+      - human_reviewed
+      - date_updated
+      - formula.days_since_updated
   - type: table
     name: Low confidence
     filters:
       and:
-        - file.frontmatter.confidence == "low"
+        - note.confidence == "low"
   - type: table
     name: Not human reviewed
     filters:
       and:
-        - file.frontmatter.human_reviewed == false
+        - note.human_reviewed == false
   - type: table
     name: Stale
     filters:

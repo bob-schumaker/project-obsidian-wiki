@@ -414,6 +414,23 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertFalse((wiki / "meta" / "research-policy.md").exists())
             self.assertFalse((wiki / "meta" / "query-evidence-packet.md").exists())
 
+    def test_dashboard_template_is_scoped_by_its_own_vault(self):
+        dashboard = (
+            PACKAGE
+            / "assets"
+            / "templates"
+            / "obsidian-wiki"
+            / "meta"
+            / "dashboard.base"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn('- file.ext == "md"', dashboard)
+        self.assertNotIn('file.path.contains("-llm-wki/")', dashboard)
+        self.assertIn("note.confidence", dashboard)
+        self.assertIn("note.human_reviewed", dashboard)
+        self.assertIn("note.date_updated", dashboard)
+        self.assertNotIn("file.frontmatter", dashboard)
+
     def test_rerun_preserves_existing_files_and_reports_missing_index_links(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
