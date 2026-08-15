@@ -414,6 +414,22 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertFalse((wiki / "meta" / "research-policy.md").exists())
             self.assertFalse((wiki / "meta" / "query-evidence-packet.md").exists())
 
+    def test_optional_asset_guidance_defines_the_complete_bundle(self):
+        skill = (PACKAGE / "SKILL.md").read_text(encoding="utf-8")
+        readme = (
+            PACKAGE / "assets" / "templates" / "obsidian-wiki" / "README.md"
+        ).read_text(encoding="utf-8")
+
+        for asset in (
+            "dashboard.base",
+            "research-policy.md",
+            "query-evidence-packet.md",
+        ):
+            self.assertIn(asset, skill)
+            self.assertIn(asset, readme)
+        self.assertIn("all optional components", skill)
+        self.assertIn("all optional components", readme)
+
     def test_dashboard_template_is_scoped_by_its_own_vault(self):
         dashboard = (
             PACKAGE

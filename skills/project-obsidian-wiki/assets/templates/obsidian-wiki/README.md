@@ -67,12 +67,16 @@ block fragments, embeds, or other predicates.
 
 ## Optional Assets
 
-The packaged `dashboard.base` and `research-policy.md` templates are optional.
-They are not copied by `obsidian-wiki init`. Copy either from the package's
-meta template directory into this wiki manually only when its guidance is
-useful; the helper never reads or executes them.
+The packaged `dashboard.base`, `research-policy.md`, and
+`query-evidence-packet.md` templates are optional. They are not copied by
+`obsidian-wiki init`.
 
-`query-evidence-packet.md` is another optional meta template. Copy it manually
-when an authored answer needs a durable claims/evidence/inference record. It is
-not created by init, and `obsidian-wiki query --evidence` neither writes nor
-parses it.
+When adding all optional components or assets, copy all three files from the
+package's meta template directory into this wiki's `meta/` directory. For a
+specific request, copy only the named asset. The query-evidence packet can also
+be copied individually when an authored answer needs a durable
+claims/evidence/inference record.
+
+After copying any optional asset, update `index.md` and `log.md`. The helper
+never reads or executes the dashboard or research-policy templates, and
+`obsidian-wiki query --evidence` neither writes nor parses the evidence packet.

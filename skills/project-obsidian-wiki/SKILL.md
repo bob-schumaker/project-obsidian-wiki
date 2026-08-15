@@ -76,9 +76,18 @@ aliases, headings, blocks, embeds, or additional predicates in relations.
 Optional features are discoverable after initialization in the wiki README:
 an Obsidian Bases dashboard, a research-policy template, and a query-evidence
 record template. They stay opt-in;
-when the user asks for any of them, resolve this main skill directory and copy the
-corresponding asset from `assets/templates/obsidian-wiki/meta/` into the
-repo-local wiki's `meta/` directory. Do not add an optional asset by default.
+when the user asks for a specific optional asset, resolve this main skill
+directory and copy its corresponding asset from
+`assets/templates/obsidian-wiki/meta/` into the repo-local wiki's `meta/`
+directory. When the user asks for **all optional components**, **all optional
+assets**, or equivalent wording, copy this complete bundle:
+
+- `dashboard.base`
+- `research-policy.md`
+- `query-evidence-packet.md`
+
+Update the repo-local wiki's `index.md` and `log.md` for every optional-asset
+copy. Do not add an optional asset by default.
 
 Use `obsidian-wiki init --dry-run` to preview the repo-local scaffold without writing.
 
