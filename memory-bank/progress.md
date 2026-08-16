@@ -14,6 +14,11 @@
   assets, and pilot evidence; Feature 07 adds minimal advisory typed relations.
 - Feature 08 adds opt-in query evidence packets, offline fixtures, a
   non-sensitive pilot, and human-reviewed sample records.
+- Feature 09 adds optional `tldr` and `source_kind` authoring guidance without
+  changing helper behavior.
+- Feature 10 is committed as a proposed specification only. Its potential
+  freshness, quality-v2, query-regression, and read-only review-plan work has
+  no implementation approval.
 - Legacy bootstrap/local-marketplace distribution was retired in favor of the
   router package and operator-managed packaged plugin lifecycle.
 
@@ -25,6 +30,7 @@
 
 - Maintain the memory bank as package behavior or conventions change.
 - RAG, publishing, and UI work remain out of scope.
+- Feature 10 requires explicit implementation approval before any helper work.
 - Deferred ideas require their own approved specifications, including
   claim-level evidence IDs, context-size reporting, profiles/calibration,
   freshness evaluation, generated semantic summaries, and review-queue
