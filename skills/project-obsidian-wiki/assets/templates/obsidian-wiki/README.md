@@ -2,7 +2,7 @@
 type: wiki-readme
 tags:
   - wiki/meta
-date_updated: 2026-07-09
+date_updated: 2026-08-16
 ---
 
 # Project Obsidian Wiki
@@ -40,6 +40,14 @@ or explicitly record that none are known yet.
 - Raw source rewrites. Keep source captures outside `Wiki/` immutable.
 - Active task status, execution checkpoints, temporary todos, or chat transcripts.
 - Secrets, credentials, auth tokens, private customer data, full logs, database exports, generated dumps, or unreviewed raw material.
+
+## Optional Authoring Metadata
+
+Generated pages may use an optional `tldr` for concise selection context.
+Source-summary pages may also use an optional `source_kind` describing the
+source form. Neither field is generated or interpreted by `obsidian-wiki init`.
+When operating through the packaged wiki skill, consult its source-summary
+authoring guide; it is part of the skill package, not this initialized wiki.
 
 ## Example Links
 

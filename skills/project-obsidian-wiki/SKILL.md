@@ -34,7 +34,20 @@ Every wiki mutation must update `<git-root>/<project-name>-llm-wki/index.md` whe
 
 Every generated wiki page should include `type:`, `tags:`, and `date_updated:` frontmatter. Entity and concept pages should include `source_count:` when support can be counted.
 
+Generated source, entity, concept, and synthesis pages may also use the
+optional `tldr` convention for concise index-selection context. See
+[`references/source-summary-authoring.md`](references/source-summary-authoring.md)
+before authoring one; a TLDR is optional and never implies human review.
+
 Keep source summaries factual. Put interpretation, contradictions, and cross-source reasoning in concept or synthesis pages.
+
+Source summaries may additionally use the optional `source_kind` convention.
+Use the same [source-summary authoring guide](references/source-summary-authoring.md)
+for its documented vocabulary, factual-summary boundary, and distinction from
+acquisition `kind` and page `type`. Add either optional field only during an
+authorized wiki mutation: append the existing concise `log.md` entry, and
+update `index.md` only when page coverage changes or you manually reproduce an
+already-authored TLDR there.
 
 New or materially revised concept and synthesis pages use the v1 quality
 contract: `quality_contract: v1`, one `confidence` value from `high`,

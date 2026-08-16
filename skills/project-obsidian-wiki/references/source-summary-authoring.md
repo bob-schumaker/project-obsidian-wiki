@@ -1,0 +1,55 @@
+# Source-Summary Authoring
+
+Use this guide when authoring optional `tldr` or `source_kind` frontmatter in
+a Project Obsidian Wiki. These are authoring conventions only: the helper does
+not parse, validate, generate, normalize, query, or synchronize either field.
+Absent and unrecognized values remain compatible with existing wikis.
+
+## Optional TLDR
+
+Any generated source, entity, concept, or synthesis page may include one
+concise, single-line YAML `tldr` value. It is deliberate author-provided prose
+(including Codex during an authorized wiki mutation), not a human-review or
+confidence signal.
+
+On a source page, a TLDR is factual and bounded by that source. Put
+interpretation, recommendations, contradictions, and cross-source reasoning in
+concept or synthesis pages. On entity, concept, and synthesis pages, a TLDR is
+concise selection context for `index.md` readers.
+
+For an existing page, a TLDR-only revision follows the normal concise `log.md`
+mutation rule. It does not change index coverage. An author may manually copy
+an already-authored TLDR verbatim into the page's `index.md` entry; otherwise
+leave that entry unchanged. The helper never projects TLDR text into the index.
+
+```yaml
+tldr: "The paper's evaluation improves recall but reports a narrower test corpus."
+```
+
+```markdown
+- [[sources/example-paper]] — The paper's evaluation improves recall but reports a narrower test corpus.
+```
+
+## Optional Source Kind
+
+`source_kind` applies only to source-summary pages. It describes the form of a
+supplied curated source, not its authority, confidence, factual quality, or
+freshness. It is independent of the helper's acquisition `kind` (`text`,
+`file`, or `url`) and the page's required `type`. For example, a source
+acquired from a URL can use `source_kind: paper`.
+
+The following is the package's initial documented vocabulary, not a stored-data
+allow-list. Expanding package guidance requires a separately documented
+compatible change; unknown values already stored in a wiki remain inert.
+
+| Source kind | Factual extraction focus | Complete source-summary frontmatter example |
+| --- | --- | --- |
+| `transcript` | Attribute speakers; capture decisions, commitments, and stated uncertainty. | `type: source`<br>`tags: [source, transcript]`<br>`date_updated: 2026-08-16`<br>`source_kind: transcript` |
+| `paper` | State the research question, method, findings, and stated limitations. | `type: source`<br>`tags: [source, paper]`<br>`date_updated: 2026-08-16`<br>`source_kind: paper` |
+| `report` | Identify the publisher, scope, reported findings, and declared limitations. | `type: source`<br>`tags: [source, report]`<br>`date_updated: 2026-08-16`<br>`source_kind: report` |
+| `article` | Separate the thesis or reported claim from the evidence the article presents. | `type: source`<br>`tags: [source, article]`<br>`date_updated: 2026-08-16`<br>`source_kind: article` |
+| `notes` | Identify the note-taker or provenance, scope, observations, and open gaps. | `type: source`<br>`tags: [source, notes]`<br>`date_updated: 2026-08-16`<br>`source_kind: notes` |
+
+Keep raw captures outside the generated wiki immutable. A source summary can
+describe a source faithfully, but it must not rewrite the raw source or elevate
+its authority.
