@@ -56,7 +56,10 @@ plan-before-apply ingest workflow to the repo-local generated wiki.
                                                                   │             │
                                                                   │             └── 08 Evidence-Backed Query Packets
                                                                   │                           │
-                                                                  └───────────────────────────┴── 09 LLM Wikid-Compatible Guidance
+                                                                  │                           └── 09 LLM Wikid-Compatible Guidance
+                                                                  │
+                                                                  └── 10 Agentmemory-Compatible Quality Enhancements (proposed;
+                                                                      depends on 06, 07, and 08)
 ```
 
 ## Deferred Follow-Ups
@@ -66,6 +69,12 @@ persistence, and freshness evaluation require pilot evidence and separate
 approved feature specs. Feature 08 implements minimal page-identity evidence
 packets and an offline query evaluation corpus; it does not evaluate claim
 truth or source quality.
+
+Feature 10 is proposed but not approved for implementation. If approved, it
+will add only canonical stale-date handling, compact query regressions, opt-in
+quality v2 provenance checks, and a read-only review plan. It does not approve
+live freshness evaluation, semantic scoring, automatic review-queue merging, or
+any runtime memory system.
 
 Also deferred: helper-generated semantic summaries, key claims, durable-concept
 candidates, contradiction/review candidates, purpose-aware decision logic,

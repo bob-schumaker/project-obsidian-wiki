@@ -44,6 +44,10 @@ item and separates shared constraints from independently reviewable features.
 14. [LLM Wikid Comparative Review and Compatible Enhancements](features/09-llm-wikid-compatible-enhancements.md)
     — completed optional index-summary and source-kind authoring guidance from
     a comparative design review.
+15. [Agentmemory-Compatible Quality Enhancements](features/10-agentmemory-compatible-quality-enhancements.md)
+    — proposed canonical freshness repair, offline query-packet regression
+    corpus, opt-in source-grounded quality contract v2, and read-only review
+    planning from a comparative design review.
 
 ## Status and Gates
 
@@ -62,3 +66,5 @@ item and separates shared constraints from independently reviewable features.
 - Feature 09 is complete with passed package regression and disposable-init
   smoke checks. Parsing, validation, synchronization, and the
   repeated-unlinked-term advisory remain deferred.
+- Feature 10 is proposed only. It has no implementation approval and does not
+  change existing helper or target-wiki behavior.

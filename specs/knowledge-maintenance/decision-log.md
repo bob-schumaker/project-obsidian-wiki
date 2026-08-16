@@ -34,6 +34,11 @@ created: 2026-07-17
 - 2026-08-16 — Feature 09 implemented optional `tldr` and `source_kind`
   authoring guidance only. It adds no helper parsing, validation, query/lint
   behavior, or automatic TLDR index synchronization.
+- 2026-08-16 — Feature 10 is proposed, not implementation-approved. Its
+  bounded successor scope is canonical stale-date handling, compact query
+  regressions, opt-in quality v2 provenance checks, and a read-only review
+  plan. It does not authorize a runtime memory system, automatic retention, or
+  semantic evaluation.
 
 ## Rejected Options
 
@@ -54,3 +59,5 @@ created: 2026-07-17
   human-review evidence on 2026-08-12.
 - Feature 09: completed with passed package regression and disposable-init
   smoke checks on 2026-08-16; its remaining automation ideas are deferred.
+- Feature 10: proposed on 2026-08-16; no implementation, pilot, or promotion
+  evidence exists yet.

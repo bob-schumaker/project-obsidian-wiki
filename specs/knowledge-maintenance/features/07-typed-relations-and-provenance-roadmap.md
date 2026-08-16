@@ -90,7 +90,10 @@ The implementation:
 - Dataview, an Obsidian plugin, or its inline-field semantics as a dependency.
 - Any effect from a relation on confidence, `human_reviewed`, quality-contract
   status, query results or ranking, page validity, visibility, or lifecycle
-  state.
+  state. Feature 10 later proposes one explicit exception: a relation may
+  support its opt-in, advisory `quality_contract: v2` lint check. That proposal
+  has no effect on Feature 07's completed behavior unless separately approved
+  and implemented.
 - Team synchronization, access-control design, or importing agentmemory,
   iii, or another external runtime.
 
