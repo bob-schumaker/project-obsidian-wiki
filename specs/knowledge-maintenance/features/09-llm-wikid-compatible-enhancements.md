@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: proposed
+status: ready
 priority: could
 created: 2026-08-16
 depends_on:
@@ -47,18 +47,14 @@ records the remaining patterns as out of scope.
    result's `kind` (`text`, `file`, or `url`) and of the required page `type`;
    for example, a URL-acquired source may have `source_kind: paper`. The field
    name intentionally differs from LLM Wikid's `source_type`: it is a local
-   convention, not an interoperability field. This is the package's documented
-   vocabulary, not an allow-list for stored data: its vocabulary may be
-   extended only through a separately documented compatible change, while
-   unrecognized values already in a wiki remain accepted as inert prose.
+   convention, not an interoperability field. This is the package's initially
+   documented vocabulary, not an allow-list for stored data: expanding package
+   guidance requires a separately documented compatible change, while absent
+   or unrecognized values already in a wiki remain accepted as inert prose.
 3. Add source-kind-specific authoring guidance for the initial vocabulary. It
    must help authors preserve the factual source-summary boundary, for example
    by calling out speaker attribution and decisions for transcripts, methods
    and limitations for papers, and thesis versus evidence for articles.
-4. Evaluate a future read-only lint advisory for repeated, unlinked terms that
-   may merit a concept page. This feature does not authorize implementation of
-   that advisory; its false-positive rate and terminology boundary require a
-   separate approved specification.
 
 ## Resolved v1 Contract
 
@@ -73,10 +69,13 @@ No helper command rejects, truncates, parses, or normalizes a TLDR.
 implies human review.
 
 During an otherwise authorized wiki mutation, an author may manually reproduce
-an already authored TLDR verbatim in the corresponding `index.md` entry and
-then make the existing required `index.md` and `log.md` updates. Any automatic
-index projection, normalization, parsing, or reconciliation is a separately
-specified future capability.
+an already authored TLDR verbatim in the corresponding `index.md` entry. A
+TLDR-only revision to an existing page does not change index coverage: follow
+the existing concise `log.md` mutation rule, and update `index.md` only when
+the author elects to reproduce the TLDR there or another coverage change
+requires it. Any automatic TLDR-to-index projection, TLDR normalization, TLDR
+parsing, or TLDR/index reconciliation is a separately specified future
+capability.
 
 ## Requirements
 
@@ -85,8 +84,10 @@ specified future capability.
   author-provided deliberate prose, not a review signal.
 - [MUST] CE-002: Package guidance states that, when a page has a `tldr`, its
   index entry may reproduce it verbatim as concise, human-readable selection
-  context during an authorized manual wiki mutation. The deterministic helper
-  must not generate, score, infer, parse, synchronize, or write TLDR text.
+  context during an authorized manual wiki mutation. A TLDR-only revision does
+  not itself require an index coverage update; the existing concise `log.md`
+  mutation rule still applies. The deterministic helper must not generate,
+  score, infer, parse, synchronize, or write TLDR text.
 - [MUST] CE-003: Package guidance defines `source_kind` as optional and
   applicable only to source summaries. It classifies the shape of a supplied
   curated source; it does not assert source authority, factual quality,
@@ -109,10 +110,15 @@ specified future capability.
 
 1. Package guidance documents the optional `tldr` and `source_kind`
    conventions, their scope, their non-authoritative meaning, and the
-   distinction from acquisition `kind` and page `type`.
+   distinction from acquisition `kind` and page `type`. The main skill links
+   to the canonical guide for both the all-page TLDR convention and the
+   source-summary-specific `source_kind` guidance.
 2. Template or guidance examples demonstrate both conventions and provide
    a five-row factual-extraction table with an example for each initial source
    kind, without making either field required for initialized or legacy wikis.
+   The initialized README remains self-contained: it states the optional,
+   non-generated nature of the fields and may name the packaged guide as plain
+   text, but does not link to package-private reference content.
 3. The existing package unit suite passes, and code review confirms that
    `scripts/obsidian_wiki.py`, `TEMPLATE_FILES`, and the documented init, lint,
    query, and ingest command surface retain existing semantics.
@@ -133,7 +139,9 @@ specified future capability.
   contradiction resolution, source-authority scoring, or human-review
   promotion.
 - Any `source_kind` parser, validator, lint warning, query filter, or
-  automatic index synchronization.
+  automatic TLDR index synchronization.
+- A repeated-unlinked-term advisory; its false-positive rate and terminology
+  boundary require a separate approved specification.
 - Copying LLM Wikid's dashboard configuration. Its internal-`wiki/` path
   filter and obsolete frontmatter field syntax are incompatible with this
   package's standalone-vault Bases dashboard.
@@ -148,30 +156,71 @@ reference artifacts include its `CLAUDE.md`, page templates,
 
 ## Implementation Plan
 
-1. Add a canonical source-summary guidance document under
-   `skills/project-obsidian-wiki/references/`, and link it from
-   `skills/project-obsidian-wiki/SKILL.md` and
-   `skills/project-obsidian-wiki/assets/templates/obsidian-wiki/README.md`.
-2. Add a five-row source-kind authoring table for `transcript`, `paper`,
-   `report`, `article`, and `notes`, including factual extraction focus and a
-   factual TLDR/index example.
-3. Run the package unit suite and review the helper and command-dispatch diff
-   to confirm there is no parsing or projection path.
+1. Create `skills/project-obsidian-wiki/references/source-summary-authoring.md`
+   as the canonical guide. It must state the optional `tldr` and `source_kind`
+   conventions, their non-enforcement boundary, and the distinction between
+   `source_kind`, acquisition `kind`, and page `type`. Its TLDR section covers
+   source, entity, concept, and synthesis pages; it distinguishes factual,
+   source-bounded source TLDRs from concise selection context on the other
+   page kinds.
+2. In that guide, add one five-row table for `transcript`, `paper`, `report`,
+   `article`, and `notes`. Each row must name the factual extraction focus and
+   show a minimal complete source-summary frontmatter example with `type:
+   source`, `tags:`, and `date_updated:` alongside the optional `source_kind`.
+   Add one separate example of a factual `tldr` manually reproduced in an
+   `index.md` entry.
+3. In `skills/project-obsidian-wiki/SKILL.md`, link to the canonical guide from
+   the generic generated-page-frontmatter instruction for TLDRs and from the
+   factual-source-summary instruction for `source_kind`. State that Codex may
+   add either optional field only during an authorized wiki mutation and that
+   the existing index/log mutation rules still apply.
+4. In `skills/project-obsidian-wiki/assets/templates/obsidian-wiki/README.md`,
+   add a self-contained reminder that both fields are optional and neither is
+   generated by `obsidian-wiki init`. It may say, as plain text, “When
+   operating with the Project Obsidian Wiki skill, consult its packaged
+   source-summary authoring guide (`references/source-summary-authoring.md` in
+   the skill package).” Do not link to that package-private artifact: the
+   README is copied into a target repository where the relative path does not
+   exist.
+5. Do not change helper code, template asset lists, test modules, or command
+   arguments. Run the required validation and inspect the helper diff.
+6. After validation passes, mark this feature complete and update the
+   knowledge-maintenance specification index to reflect the completed
+   documentation-only slice.
 
 ## Expected File Boundaries
 
-Expected changes are limited to `SKILL.md`, the template `README.md`, the new
-canonical guidance document, and the specs. This feature must not change
-`scripts/obsidian_wiki.py`, its `TEMPLATE_FILES` list, the initialized required
-structure, or the init/lint/query/ingest command surface.
+Expected changes are limited to:
 
-## Authorization Gate
+- `skills/project-obsidian-wiki/references/source-summary-authoring.md` (new)
+- `skills/project-obsidian-wiki/SKILL.md`
+- `skills/project-obsidian-wiki/assets/templates/obsidian-wiki/README.md`
+- this feature specification and its index entry
 
-No implementation starts until this proposed feature is approved. A later
-proposal is required before adding parsing, validation, lint/query behavior,
-automatic index synchronization, or the repeated-unlinked-term advisory.
+This feature must not change `scripts/obsidian_wiki.py`, its `TEMPLATE_FILES`
+list, the initialized required structure, test modules, or the init/lint/query/
+ingest command surface.
 
-## Future Decision
+## Validation Checklist
 
-- Decide whether the repeated-unlinked-term advisory warrants a bounded
-  prototype after a representative corpus is available.
+1. Run `git diff --check`.
+2. Run `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s
+   skills/project-obsidian-wiki/tests`.
+3. Confirm the helper diff is empty with `git diff --exit-code --
+   skills/project-obsidian-wiki/scripts/obsidian_wiki.py`.
+4. Create a uniquely named temporary directory, initialize Git inside it, then
+   change directory to that temporary Git root and invoke `init` through the
+   absolute path to this package's `scripts/obsidian_wiki.py`. Confirm `init`
+   succeeds and inspect `./<temporary-git-root-basename>-llm-wki/README.md`.
+   It must describe both fields as optional, contain no link to package-private
+   guidance (a plain-text package-artifact pointer is permitted), and not
+   promise generated fields or automatic TLDR index projection. The package
+   repository must remain outside this smoke-test Git root. Remove only the
+   exact temporary directory created for the check.
+
+## Implementation Authorization
+
+Feature 09 is ready for its single documentation-only implementation slice.
+A separate approved specification is still required before adding parsing,
+validation, lint/query behavior, automatic TLDR index synchronization, or the
+repeated-unlinked-term advisory.
