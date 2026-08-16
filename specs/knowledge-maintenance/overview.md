@@ -52,9 +52,11 @@ plan-before-apply ingest workflow to the repo-local generated wiki.
                                                     │
                                                     └── 06 Wiki Quality Workflows
                                                                   │
-                                                                  └── 07 Typed Relations
-                                                                                │
-                                                                                └── 08 Evidence-Backed Query Packets
+                                                                  ├── 07 Typed Relations
+                                                                  │             │
+                                                                  │             └── 08 Evidence-Backed Query Packets
+                                                                  │                           │
+                                                                  └───────────────────────────┴── 09 LLM Wikid-Compatible Guidance
 ```
 
 ## Deferred Follow-Ups
@@ -70,6 +72,11 @@ candidates, contradiction/review candidates, purpose-aware decision logic,
 automatic review-queue merging, and broad legacy migration. The deterministic
 helper may carry opaque, reviewed proposed content but does not vouch for its
 semantic correctness.
+
+Feature 09 adds optional, documentation-only `tldr` and `source_kind`
+authoring conventions. Helper parsing, validation, query/lint behavior,
+automatic TLDR index synchronization, and a repeated-unlinked-term advisory
+remain deferred to separate approved specifications.
 
 ## Council Questions
 

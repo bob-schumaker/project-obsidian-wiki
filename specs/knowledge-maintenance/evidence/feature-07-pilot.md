@@ -3,6 +3,7 @@ type: pilot-evidence
 status: passed
 feature: 07
 date: 2026-08-12
+spec: specs/knowledge-maintenance/features/07-typed-relations-and-provenance-roadmap.md
 ---
 
 # Feature 07 Pilot Evidence

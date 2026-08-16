@@ -41,8 +41,11 @@ and external tools mandatory.
 4. The policy template contains no command that fetches sources, writes raw
    material, commits, pushes, schedules work, or starts a background process.
 
-## Decisions Required
+## Resolved Decisions
 
-- Decide whether the dashboard is copied only through an explicit init option
-  or documented as a manual optional asset.
-- Decide the target page types for manual conversation filing.
+- The dashboard, research policy, and query-evidence record are documented as
+  manual optional assets. `init` copies none of them, and no init option was
+  added.
+- User-authorized conversation filing produces a factual source summary, a
+  reusable concept, or a cross-source synthesis; it never stores a transcript
+  or active task state.

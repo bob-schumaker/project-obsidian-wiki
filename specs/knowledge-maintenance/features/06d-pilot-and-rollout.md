@@ -41,8 +41,9 @@ approved defaults or are represented as ready for implementation.
 3. A failed check leaves the relevant child proposed and prevents default
    guidance changes.
 
-## Exit Decision
+## Implementation Record
 
-After the pilot, explicitly choose one outcome for each child specification:
-approve for implementation, defer, revise, or reject. Do not promote the
-umbrella merely because a different child passed.
+Feature 06a, 06b, and 06c were each approved, implemented, and promoted after
+their scoped checks passed. Feature 06d completed the shared pilot/rollout
+gate; the passed record is [Feature 06 Pilot Evidence](../evidence/feature-06-pilot.md).
+No child was promoted solely because another child passed.

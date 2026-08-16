@@ -1,7 +1,7 @@
 ---
 type: feature-pilot-evidence
 status: human-reviewed
-feature: specs/knowledge-maintenance/features/08-evidence-backed-query-packets-and-evals.md
+spec: specs/knowledge-maintenance/features/08-evidence-backed-query-packets-and-evals.md
 date_updated: 2026-08-12
 ---
 

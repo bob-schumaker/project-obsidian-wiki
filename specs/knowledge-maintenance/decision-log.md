@@ -23,7 +23,7 @@ created: 2026-07-17
   `supersedes` relation language as advisory lint only. Generic wikilink
   behavior, authority boundaries, and Feature 06 quality signals remain
   unchanged.
-- 2026-08-12 — The next approved slice is Feature 08: evidence-backed query
+- 2026-08-12 — Feature 08 was approved as the next slice: evidence-backed query
   packets and an offline evaluation corpus. It records page identity and
   author-declared context without generating or verifying claims; deterministic
   checks and human answer review remain separate.
@@ -31,6 +31,9 @@ created: 2026-07-17
   packet and offline fixture corpus. Its non-sensitive pilot and human review
   are recorded separately; neither makes page identity a claim-verification
   mechanism.
+- 2026-08-16 — Feature 09 implemented optional `tldr` and `source_kind`
+  authoring guidance only. It adds no helper parsing, validation, query/lint
+  behavior, or automatic TLDR index synchronization.
 
 ## Rejected Options
 
@@ -45,7 +48,9 @@ created: 2026-07-17
 - Feature 05 pilot: passed on 2026-08-11.
 - Feature 06 and children 06a–06d: completed with passed pilot evidence on
   2026-08-11.
-- Feature 07: completed with passed full-suite and disposable-pilot evidence
+- Feature 07: complete with passed full-suite and disposable-pilot evidence
   on 2026-08-12; relations remain optional and advisory.
 - Feature 08: completed with passed full-suite, non-sensitive pilot, and
   human-review evidence on 2026-08-12.
+- Feature 09: completed with passed package regression and disposable-init
+  smoke checks on 2026-08-16; its remaining automation ideas are deferred.

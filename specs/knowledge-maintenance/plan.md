@@ -18,13 +18,13 @@ created: 2026-07-17
 Add a deterministic `analyze → reviewed plan → apply or rollback` ingest loop
 that writes only exact, reviewed plan bytes to the repo-local wiki.
 
-## Current State
+## Planning Baseline (2026-07-17)
 
-`run_ingest` validates curated input and then directly appends or creates wiki
-pages, updates `index.md` for new pages, and appends `log.md`. `run_lint`
-collects read-only findings. The parser currently makes normal-ingest fields
-required unconditionally. Existing path helpers reject traversal and symlinked
-wiki write targets.
+At planning time, `run_ingest` validated curated input and then directly
+appended or created wiki pages, updated `index.md` for new pages, and appended
+`log.md`. `run_lint` collected read-only findings. The parser made
+normal-ingest fields required unconditionally. Existing path helpers rejected
+traversal and symlinked wiki write targets.
 
 ## Scope
 

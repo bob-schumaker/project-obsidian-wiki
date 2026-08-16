@@ -42,8 +42,12 @@ and maintenance without adding semantic inference or mutation.
 4. A pre/post filesystem snapshot proves lint writes no page, index, log,
    receipt, or cache content.
 
-## Decisions Required
+## Resolved Decisions
 
-- Define orphan eligibility and the complete exemption list.
-- Choose stable finding codes, severities, and whether metadata absence is
-  informational or warning-level during the additive rollout.
+- Orphan and duplicate checks cover `purpose.md` and pages under `sources/`,
+  `entities/`, `concepts/`, and `synthesis/`. `index.md`, `log.md`,
+  `overview.md`, README/agent/meta pages, and all other non-eligible roots are
+  exempt. Inbound links are collected from eligible pages and `index.md`.
+- The implemented finding codes use warning severity for additive health
+  signals. Absent Feature 06 metadata on legacy or exempt pages produces no
+  finding; malformed or invalid v1 metadata is an advisory warning.

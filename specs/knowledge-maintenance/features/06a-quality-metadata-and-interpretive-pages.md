@@ -46,9 +46,12 @@ concept/synthesis pages.
 4. The helper has no code path that sets human-review status or derives a
    confidence score from page content.
 
-## Decisions Required
+## Resolved Decisions
 
-- Select field names, allowed values, and whether confidence is valid for all
-  page types or only interpretive pages.
-- Select the exact contradiction callout syntax and whether missing sections
-  are initially warnings or informational findings.
+- `quality_contract: v1`, `confidence`, and `human_reviewed` apply only to
+  newly created or materially revised concept and synthesis pages. The
+  confidence vocabulary is `high`, `medium`, `low`, or `uncertain`; only a
+  human may set `human_reviewed: true`.
+- The contradiction callout uses the Feature 06 `> [!contradiction]` shape.
+  Missing or malformed v1 metadata and required sections are advisory lint
+  warnings; legacy and exempt pages remain valid without migration.

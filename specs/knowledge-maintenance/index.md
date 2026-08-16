@@ -42,8 +42,8 @@ item and separates shared constraints from independently reviewable features.
 13. [Evidence-Backed Query Packets and Offline Evaluation](features/08-evidence-backed-query-packets-and-evals.md)
     — completed auditable query support and local regression evidence.
 14. [LLM Wikid Comparative Review and Compatible Enhancements](features/09-llm-wikid-compatible-enhancements.md)
-    — implementation-ready, bounded adoption of optional index summaries and
-    source-kind guidance from a comparative design review.
+    — completed optional index-summary and source-kind authoring guidance from
+    a comparative design review.
 
 ## Status and Gates
 
@@ -54,10 +54,11 @@ item and separates shared constraints from independently reviewable features.
   is passed.
 - Deferred work remains explicitly out of the completed releases until it has a
   separate approved feature specification.
-- Feature 07 is completed with passed full-suite and pilot evidence. Its
+- Feature 07 is complete with passed full-suite and pilot evidence. Its
   relation language remains optional and advisory.
 - Feature 08 is complete with passed full-suite, non-sensitive pilot, and
   human-review evidence. It preserves the helper's local, read-only query
   boundary.
-- Feature 09 is ready for its documentation-only slice; parsing, validation,
-  synchronization, and the repeated-unlinked-term advisory remain deferred.
+- Feature 09 is complete with passed package regression and disposable-init
+  smoke checks. Parsing, validation, synchronization, and the
+  repeated-unlinked-term advisory remain deferred.
