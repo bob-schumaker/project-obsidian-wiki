@@ -41,6 +41,9 @@ item and separates shared constraints from independently reviewable features.
     supersession conventions.
 13. [Evidence-Backed Query Packets and Offline Evaluation](features/08-evidence-backed-query-packets-and-evals.md)
     — completed auditable query support and local regression evidence.
+14. [LLM Wikid Comparative Review and Compatible Enhancements](features/09-llm-wikid-compatible-enhancements.md)
+    — proposed, bounded adoption of optional index summaries and source-kind
+    guidance from a comparative design review.
 
 ## Status and Gates
 
