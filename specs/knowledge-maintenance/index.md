@@ -45,7 +45,7 @@ item and separates shared constraints from independently reviewable features.
     — completed optional index-summary and source-kind authoring guidance from
     a comparative design review.
 15. [Agentmemory-Compatible Quality Enhancements](features/10-agentmemory-compatible-quality-enhancements.md)
-    — proposed canonical freshness repair, offline query-packet regression
+    — approved canonical freshness repair, offline query-packet regression
     corpus, opt-in source-grounded quality contract v2, and read-only review
     planning from a comparative design review.
 
@@ -66,5 +66,6 @@ item and separates shared constraints from independently reviewable features.
 - Feature 09 is complete with passed package regression and disposable-init
   smoke checks. Parsing, validation, synchronization, and the
   repeated-unlinked-term advisory remain deferred.
-- Feature 10 is proposed only. It has no implementation approval and does not
-  change existing helper or target-wiki behavior.
+- Feature 10 is approved for bounded implementation. This approval does not
+  itself change helper or target-wiki behavior; completion still requires its
+  specified validation and promotion evidence.
