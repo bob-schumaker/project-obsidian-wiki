@@ -49,9 +49,13 @@ and duplicate-name checks.
 ```bash
 obsidian-wiki lint
 obsidian-wiki lint --json
+obsidian-wiki lint --review-plan
+obsidian-wiki lint --json --review-plan
 ```
 
-Broken wikilinks are errors; warning-only findings exit zero.
+Broken wikilinks are errors; warning-only findings exit zero. `--review-plan`
+adds a read-only, deterministic queue from stale pages, repository-path drift,
+supersession, and valid quality metadata; JSON adds only `review_plan`.
 
 ### obsidian-wiki-query
 

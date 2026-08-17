@@ -33,6 +33,8 @@ Use `<git-root>/<project-name>-llm-wki/index.md` as the entry point for wiki loo
 Every wiki mutation must update `<git-root>/<project-name>-llm-wki/index.md` when page coverage changes and append a concise entry to `<git-root>/<project-name>-llm-wki/log.md`.
 
 Every generated wiki page should include `type:`, `tags:`, and `date_updated:` frontmatter. Entity and concept pages should include `source_count:` when support can be counted.
+`date_updated: YYYY-MM-DD` is the canonical freshness field; `updated` is read
+only as a legacy lint fallback.
 
 Generated source, entity, concept, and synthesis pages may also use the
 optional `tldr` convention for concise index-selection context. See
