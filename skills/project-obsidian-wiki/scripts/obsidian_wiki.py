@@ -1179,7 +1179,7 @@ def check_stale_pages(
                 "stale_page",
                 relative_path,
                 f"Wiki page updated date {updated.isoformat()} is older than {STALE_AFTER_DAYS} days.",
-                "review the page against current repo files and update updated: only after validation.",
+                "review the page against current repo files and update date_updated: only after validation.",
             )
         )
     return findings
