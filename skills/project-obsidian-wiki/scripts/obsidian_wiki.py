@@ -90,7 +90,8 @@ KNOWN_TOKEN_PATTERN = re.compile(
     r"AKIA[0-9A-Z]{16}"
     r")\b"
 )
-UPDATED_FRONTMATTER_PATTERN = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})\s*")
+FRESHNESS_KEY_ATTEMPT_PATTERN = re.compile(r"^[ \t]*(date_updated|updated)(?:[ \t]*(?::|=|$)).*$")
+FRESHNESS_SCALAR_PATTERN = re.compile(r"^(date_updated|updated):[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$")
 EVIDENCE_DATE_UPDATED_PATTERN = re.compile(r"^date_updated:[ \t]*(.*?)[ \t]*$")
 LINE_REFERENCE_PATTERN = re.compile(
     r"^(?P<path>.+):(?P<line>[1-9][0-9]*)(?:-[1-9][0-9]*)?$"
@@ -487,6 +488,13 @@ class TypedRelation:
     is_embed: bool
 
 
+@dataclasses.dataclass(frozen=True)
+class RelationAnalysis:
+    findings: tuple[dict[str, str], ...]
+    valid_relations: frozenset[tuple[str, str, str]]
+    valid_supersedes: frozenset[tuple[str, str]]
+
+
 def is_typed_relation_declarer(
     markdown_file: pathlib.Path, git_root: pathlib.Path
 ) -> bool:
@@ -564,12 +572,13 @@ def relation_finding(
     )
 
 
-def check_typed_relations(
+def analyze_typed_relations(
     git_root: pathlib.Path, markdown_files: list[pathlib.Path]
-) -> list[dict[str, str]]:
+) -> RelationAnalysis:
     """Emit advisory Feature 07 diagnostics over resolved relation declarations."""
     wiki_root = git_root / WIKI_ROOT
     findings: list[dict[str, str]] = []
+    valid_relations: set[tuple[str, str, str]] = set()
     valid_supersedes: set[tuple[str, str]] = set()
 
     for markdown_file in markdown_files:
@@ -647,6 +656,7 @@ def check_typed_relations(
                 continue
             source_relative = relation.source_path.relative_to(wiki_root).as_posix()
             target_name = target_relative.as_posix()
+            valid_relations.add((source_relative, relation.predicate, target_name))
             if relation.predicate == "supersedes":
                 if source_relative == target_name:
                     findings.append(
@@ -658,6 +668,7 @@ def check_typed_relations(
                             "Link to the earlier distinct page or remove the relation.",
                         )
                     )
+                    valid_relations.discard((source_relative, relation.predicate, target_name))
                     continue
                 valid_supersedes.add((source_relative, target_name))
 
@@ -703,7 +714,9 @@ def check_typed_relations(
                     "Remove or revise the circular assertion manually.",
                 )
             )
-    return findings
+    return RelationAnalysis(
+        tuple(findings), frozenset(valid_relations), frozenset(valid_supersedes)
+    )
 
 
 def check_broken_wikilinks(
@@ -942,15 +955,24 @@ def parse_updated_frontmatter(markdown_text: str) -> datetime.date | None:
     else:
         return None
 
+    attempts: dict[str, list[datetime.date | None]] = {"date_updated": [], "updated": []}
     for line in frontmatter_lines:
-        match = UPDATED_FRONTMATTER_PATTERN.fullmatch(line.strip())
-        if match is None:
+        attempt = FRESHNESS_KEY_ATTEMPT_PATTERN.fullmatch(line)
+        if attempt is None:
+            continue
+        scalar = FRESHNESS_SCALAR_PATTERN.fullmatch(line)
+        if scalar is None:
+            attempts[attempt.group(1)].append(None)
             continue
         try:
-            return datetime.date.fromisoformat(match.group(1))
+            attempts[scalar.group(1)].append(datetime.date.fromisoformat(scalar.group(2)))
         except ValueError:
-            return None
-    return None
+            attempts[scalar.group(1)].append(None)
+    canonical = attempts["date_updated"]
+    if canonical:
+        return canonical[0] if len(canonical) == 1 else None
+    legacy = attempts["updated"]
+    return legacy[0] if len(legacy) == 1 else None
 
 
 def frontmatter_scalar_values(markdown_text: str) -> tuple[dict[str, list[str]], bool]:
@@ -965,7 +987,7 @@ def frontmatter_scalar_values(markdown_text: str) -> tuple[dict[str, list[str]],
         match = re.fullmatch(r"([A-Za-z][A-Za-z0-9_-]*):[ \t]*(\S*)[ \t]*", line)
         if match is not None:
             values.setdefault(match.group(1), []).append(match.group(2))
-    return {}, False
+    return values, False
 
 
 def is_interpretive_page(markdown_file: pathlib.Path, git_root: pathlib.Path) -> bool:
@@ -982,7 +1004,7 @@ def heading_count(markdown_text: str, heading: str) -> int:
 
 
 def check_quality_contract(
-    git_root: pathlib.Path, markdown_files: list[pathlib.Path]
+    git_root: pathlib.Path, markdown_files: list[pathlib.Path], relation_analysis: RelationAnalysis
 ) -> list[dict[str, str]]:
     findings: list[dict[str, str]] = []
     allowed_confidence = {"high", "medium", "low", "uncertain"}
@@ -992,7 +1014,27 @@ def check_quality_contract(
             continue
         assert markdown_text is not None
         values, closed = frontmatter_scalar_values(markdown_text)
-        if values.get("quality_contract") != ["v1"]:
+        contract = values.get("quality_contract")
+        if contract is not None and "v2" in contract:
+            relative_path = repo_relative_path(markdown_file, git_root)
+            in_scope = is_interpretive_page(markdown_file, git_root)
+            if not in_scope:
+                findings.append(make_finding("warning", "quality_contract_v2_out_of_scope", relative_path, "quality_contract: v2 is limited to concepts/ and synthesis/ pages.", "Move the declaration to an interpretive page or remove it."))
+            confidence, reviewed, basis = values.get("confidence"), values.get("human_reviewed"), values.get("evidence_basis")
+            valid_scalars = contract == ["v2"] and closed and confidence is not None and len(confidence) == 1 and confidence[0] in allowed_confidence and reviewed in (["true"], ["false"]) and basis is not None and len(basis) == 1 and basis[0] in {"direct", "inference", "hypothesis"}
+            if not valid_scalars:
+                findings.append(make_finding("warning", "invalid_quality_contract_v2", relative_path, "quality_contract: v2 requires one valid confidence, human_reviewed, and evidence_basis scalar.", "Provide exactly one quality_contract: v2 and one valid scalar for each required field."))
+            if in_scope and valid_scalars:
+                if basis[0] in {"direct", "inference"} and not any(source == markdown_file.relative_to(git_root / WIKI_ROOT).as_posix() and predicate == "derived_from" and target.startswith("sources/") for source, predicate, target in relation_analysis.valid_relations):
+                    findings.append(make_finding("warning", "missing_v2_source_provenance", relative_path, "A direct or inference v2 page needs a resolved derived_from relation to sources/.", "Add one or more canonical source-summary relations."))
+                if basis[0] == "hypothesis" and (reviewed != ["false"] or confidence[0] not in {"low", "uncertain"}):
+                    findings.append(make_finding("warning", "invalid_v2_hypothesis_state", relative_path, "A v2 hypothesis must be unreviewed with low or uncertain confidence.", "Keep it unreviewed and low/uncertain, or select the evidence basis that matches its support."))
+            if in_scope:
+                for heading, code in (("Counter-arguments", "missing_counter_arguments"), ("Data gaps", "missing_data_gaps")):
+                    if heading_count(markdown_text, heading) != 1:
+                        findings.append(make_finding("warning", code, relative_path, f"A v2 interpretive page must contain exactly one {heading} section.", f"Add one ## {heading} section."))
+            continue
+        if contract != ["v1"]:
             continue
         relative_path = repo_relative_path(markdown_file, git_root)
         confidence = values.get("confidence")
@@ -1434,9 +1476,47 @@ def render_text_findings(findings: list[dict[str, str]], quiet: bool) -> None:
             print(f"{label} {finding[key]}")
 
 
-def render_json_findings(findings: list[dict[str, str]]) -> None:
+REVIEW_COMPONENTS = (
+    ("stale_date", 3, "Revalidate against current repository files and cited evidence."),
+    ("missing_repo_path", 3, "Verify, update, or remove the stale path reference."),
+    ("superseded_by_relation", 2, "Review the old page's replacement scope; preserve history."),
+    ("hypothesis_basis", 1, "Seek direct evidence or retain it explicitly as a low-confidence hypothesis."),
+    ("low_confidence", 1, "Recheck evidence, counter-arguments, and data gaps."),
+)
+
+
+def build_review_plan(git_root: pathlib.Path, markdown_files: list[pathlib.Path], findings: list[dict[str, str]], relations: RelationAnalysis) -> list[dict[str, object]]:
+    finding_codes = {(f["path"], f["code"]) for f in findings}
+    inbound = {target for _source, target in relations.valid_supersedes}
+    items = []
+    for page in markdown_files:
+        path = repo_relative_path(page, git_root)
+        text, error = read_wiki_text(page, git_root)
+        if error is not None or text is None:
+            continue
+        values, closed = frontmatter_scalar_values(text)
+        contract, confidence, reviewed, basis = values.get("quality_contract"), values.get("confidence"), values.get("human_reviewed"), values.get("evidence_basis")
+        v1_valid = contract == ["v1"] and confidence is not None and len(confidence) == 1 and confidence[0] in {"high", "medium", "low", "uncertain"} and reviewed in (["true"], ["false"])
+        v2_valid = contract == ["v2"] and closed and is_interpretive_page(page, git_root) and confidence is not None and len(confidence) == 1 and reviewed in (["true"], ["false"]) and basis is not None and len(basis) == 1
+        source = page.relative_to(git_root / WIKI_ROOT).as_posix()
+        if v2_valid and basis[0] in {"direct", "inference"}:
+            v2_valid = any(s == source and p == "derived_from" and t.startswith("sources/") for s, p, t in relations.valid_relations)
+        components = []
+        if (path, "stale_page") in finding_codes: components.append(REVIEW_COMPONENTS[0])
+        if (path, "missing_repo_path") in finding_codes: components.append(REVIEW_COMPONENTS[1])
+        if source in inbound: components.append(REVIEW_COMPONENTS[2])
+        if v2_valid and basis == ["hypothesis"] and reviewed == ["false"] and confidence and confidence[0] in {"low", "uncertain"}: components.append(REVIEW_COMPONENTS[3])
+        if (v1_valid or v2_valid) and confidence and confidence[0] in {"low", "uncertain"}: components.append(REVIEW_COMPONENTS[4])
+        if components:
+            items.append({"path": path, "score": sum(c[1] for c in components), "components": [{"code": c[0], "score": c[1], "action": c[2]} for c in components]})
+    return sorted(items, key=lambda item: (-item["score"], item["path"]))
+
+
+def render_json_findings(findings: list[dict[str, str]], review_plan: list[dict[str, object]] | None = None) -> None:
     sorted_findings = sort_findings(findings)
-    print(json.dumps({"findings": sorted_findings}, indent=2, sort_keys=True))
+    payload: dict[str, object] = {"findings": sorted_findings}
+    if review_plan is not None: payload["review_plan"] = {"items": review_plan}
+    print(json.dumps(payload, indent=2, sort_keys=True))
 
 
 def render_findings(findings: list[dict[str, str]], as_json: bool, quiet: bool) -> None:
@@ -1499,24 +1579,39 @@ def run_lint(args) -> int:
     index_coverage_findings = []
     if wiki_root / "index.md" not in unreadable_wiki_files:
         index_coverage_findings = check_index_coverage(git_root, markdown_files)
+    relation_analysis = analyze_typed_relations(git_root, markdown_files)
     findings = [
         *inventory_findings,
         *read_error_findings,
         *check_broken_wikilinks(git_root, markdown_files),
-        *check_typed_relations(git_root, markdown_files),
+        *relation_analysis.findings,
         *index_coverage_findings,
         *check_purpose_compatibility(git_root),
         *check_raw_file_sizes(git_root, readable_wiki_files),
         *check_secret_like_content(git_root, readable_wiki_files),
         *check_stale_pages(git_root, markdown_files),
-        *check_quality_contract(git_root, markdown_files),
+        *check_quality_contract(git_root, markdown_files, relation_analysis),
         *check_orphan_wiki_pages(git_root, markdown_files),
         *check_possible_duplicate_page_names(git_root, markdown_files),
         *check_concept_induction(git_root),
         *check_repo_path_drift(git_root, markdown_files),
         *check_incomplete_ingest_transaction(git_root),
     ]
-    render_findings(findings, args.json, args.quiet)
+    if args.review_plan:
+        plan = build_review_plan(git_root, markdown_files, findings, relation_analysis)
+        if args.json:
+            render_json_findings(findings, plan)
+        else:
+            render_text_findings(findings, args.quiet)
+            print("\nReview plan:")
+            if not plan:
+                print("- (no pages require review)")
+            for item in plan:
+                print(f"- {item['path']} | score: {item['score']}")
+                for component in item["components"]:
+                    print(f"  - {component['code']} (+{component['score']}): {component['action']}")
+    else:
+        render_findings(findings, args.json, args.quiet)
     return lint_exit_code(findings)
 
 
@@ -2782,6 +2877,7 @@ def build_parser():
 
     lint = subcommands.add_parser("lint", help="lint Wiki structure")
     lint.add_argument("--json", action="store_true", help="render lint findings as JSON")
+    lint.add_argument("--review-plan", action="store_true", help="render a read-only review plan")
     lint.add_argument(
         "--quiet",
         action="store_true",

@@ -1442,6 +1442,31 @@ class ObsidianWikiLintTests(unittest.TestCase):
             self.assertIn("broken_wikilink", output)
             self.assertEqual(before, after)
 
+    def test_lint_prefers_date_updated_and_keeps_legacy_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            concept = self.wiki_root(repo) / "concepts" / "ideas.md"
+            concept.write_text("---\ndate_updated: 2000-01-01\nupdated: 2099-01-01\n---\n# Ideas\n", encoding="utf-8")
+            result = self.run_helper(repo, "lint")
+            self.assertIn("stale_page", result.stdout + result.stderr)
+            concept.write_text("---\nupdated: 2000-01-01\n---\n# Ideas\n", encoding="utf-8")
+            result = self.run_helper(repo, "lint")
+            self.assertIn("stale_page", result.stdout + result.stderr)
+
+    def test_lint_review_plan_json_is_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_wiki(repo)
+            ideas = self.wiki_root(repo) / "concepts" / "ideas.md"
+            ideas.write_text("---\nquality_contract: v1\nconfidence: low\nhuman_reviewed: false\n---\n# Ideas\n\n## Counter-arguments\n\nNone.\n\n## Data gaps\n\nNone.\n", encoding="utf-8")
+            before = self.snapshot_wiki_files(repo)
+            result = self.run_helper(repo, "lint", "--json", "--review-plan")
+            payload = json.loads(result.stdout)
+            self.assertEqual(before, self.snapshot_wiki_files(repo))
+            self.assertIn("review_plan", payload)
+            self.assertTrue(any(item["path"].endswith("concepts/ideas.md") for item in payload["review_plan"]["items"]))
+
 
 if __name__ == "__main__":
     unittest.main()
