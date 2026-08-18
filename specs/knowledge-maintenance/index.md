@@ -49,6 +49,12 @@ item and separates shared constraints from independently reviewable features.
     corpus, opt-in source-grounded quality contract v2, and read-only review
     planning from a comparative design review.
 
+## Supporting Analysis
+
+- [Haystack-Supported Local Wiki Search Analysis](analysis/haystack-local-wiki-search.md)
+  — recommendation to defer optional indexed retrieval until measured recall
+  or scale needs justify a separately approved experiment.
+
 ## Status and Gates
 
 - Mode: guided.
