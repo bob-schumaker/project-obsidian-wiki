@@ -1,0 +1,25 @@
+{
+  "author": {
+    "name": "bob.schumaker@oracle.com"
+  },
+  "description": "Create and maintain repo-local Obsidian LLM-wikis.",
+  "interface": {
+    "capabilities": [
+      "Write"
+    ],
+    "category": "Productivity",
+    "composerIcon": "./assets/project-obsidian-wiki-icon.png",
+    "defaultPrompt": [
+      "Initialize a repo-local Obsidian wiki for this project."
+    ],
+    "developerName": "bob.schumaker@oracle.com",
+    "displayName": "Project Obsidian Wiki",
+    "longDescription": "Create, query, lint, and ingest a Codex-managed repo-local Obsidian LLM-wiki.",
+    "logo": "./assets/project-obsidian-wiki-icon.png",
+    "logoDark": "./assets/project-obsidian-wiki-icon.png",
+    "shortDescription": "Repo-local Obsidian LLM-wiki workflow"
+  },
+  "name": "project-obsidian-wiki",
+  "skills": "./skills/",
+  "version": "0.1.1"
+}

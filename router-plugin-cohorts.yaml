@@ -1,6 +1,6 @@
 cohorts:
   - id: project-obsidian-wiki
-    display_name: Project Obsidian Wiki Router
+    display_name: Project Obsidian Wiki
     role: repo-local-obsidian-wiki
     members:
       - project-obsidian-wiki

@@ -8,11 +8,16 @@
   "router_catalog_path": "router-plugin-routers.yaml",
   "cohort_id": "project-obsidian-wiki",
   "output_root": ".router-plugin/project-obsidian-wiki",
-  "display_name_override": "Project Obsidian Wiki Router",
-  "plugin_slug_override": "project-obsidian-wiki-router",
-  "surface_id_override": "project-obsidian-wiki-router",
+  "display_name_override": "Project Obsidian Wiki",
+  "plugin_slug_override": "project-obsidian-wiki",
+  "surface_id_override": "project-obsidian-wiki",
+  "branding_asset_overrides": {
+    "logo": "assets/project-obsidian-wiki-icon.png",
+    "dark_logo": "assets/project-obsidian-wiki-icon.png",
+    "composer_icon": "assets/project-obsidian-wiki-icon.png"
+  },
   "publication": {
     "category": "Productivity"
   },
-  "version_override": "0.1.0"
+  "version_override": "0.1.1"
 }
