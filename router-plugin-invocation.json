@@ -4,6 +4,7 @@
   "plugin_kind": "skills_only",
   "repository_root": ".",
   "source_root": ".router-plugin-source/skills",
+  "source_projection_receipt": ".router-plugin-source/.router-source-projection.json",
   "cohort_catalog_path": "router-plugin-cohorts.yaml",
   "router_catalog_path": "router-plugin-routers.yaml",
   "cohort_id": "project-obsidian-wiki",

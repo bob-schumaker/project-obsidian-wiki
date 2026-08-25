@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import pathlib
 import shutil
 
@@ -16,6 +18,7 @@ RUNTIME_SKILLS = (
     "obsidian-wiki-ingest",
 )
 MAIN_SUPPORT_DIRECTORIES = ("assets", "references", "scripts")
+PROJECTION_RECEIPT = ".router-source-projection.json"
 
 
 def parser() -> argparse.ArgumentParser:
@@ -42,6 +45,39 @@ def contained(path: pathlib.Path, root: pathlib.Path) -> bool:
         return False
 
 
+def projection_entries(destination: pathlib.Path) -> list[dict[str, str]]:
+    """Describe every selected projected source file with its proof."""
+
+    entries: list[dict[str, str]] = []
+    for projected in sorted((destination / "skills").rglob("*")):
+        if not projected.is_file():
+            continue
+        relative = projected.relative_to(destination)
+        digest = hashlib.sha256(projected.read_bytes()).hexdigest()
+        entries.append(
+            {
+                "canonical_path": relative.as_posix(),
+                "projected_path": relative.as_posix(),
+                "sha256": f"sha256:{digest}",
+            }
+        )
+    if not entries:
+        raise ValueError("router source projection contains no files")
+    return entries
+
+
+def write_projection_receipt(root: pathlib.Path, destination: pathlib.Path) -> None:
+    receipt = {
+        "format": "router-source-projection-v1",
+        "canonical_root": destination.relative_to(root).as_posix(),
+        "projection_root": destination.relative_to(root).as_posix(),
+        "entries": projection_entries(destination),
+    }
+    (destination / PROJECTION_RECEIPT).write_text(
+        json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+
 def build(output: pathlib.Path) -> None:
     root = repo_root().resolve()
     destination = output.resolve()
@@ -62,6 +98,7 @@ def build(output: pathlib.Path) -> None:
             continue
         for directory in MAIN_SUPPORT_DIRECTORIES:
             shutil.copytree(source / directory, target / directory)
+    write_projection_receipt(root, destination)
 
 
 def main() -> int:

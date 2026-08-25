@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -54,10 +55,26 @@ class RouterPluginRetirementTests(unittest.TestCase):
             self.assertFalse((output / "skills" / "obsidian-wiki-install").exists())
             self.assertFalse(any(path.name == "tests" for path in output.rglob("tests")))
             self.assertIn(
-                "optional dashboard and research-policy assets",
+                "optional dashboard, research-policy, and query-evidence assets",
                 (output / "skills" / "project-obsidian-wiki" / "SKILL.md").read_text(
                     encoding="utf-8"
                 ),
+            )
+            receipt = json.loads(
+                (output / ".router-source-projection.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual("router-source-projection-v1", receipt["format"])
+            self.assertEqual(
+                output.relative_to(ROOT).as_posix(), receipt["canonical_root"]
+            )
+            self.assertEqual(
+                "skills", receipt["entries"][0]["projected_path"].split("/")[0]
+            )
+            self.assertEqual(
+                [entry["canonical_path"] for entry in receipt["entries"]],
+                sorted(entry["canonical_path"] for entry in receipt["entries"]),
             )
 
 
