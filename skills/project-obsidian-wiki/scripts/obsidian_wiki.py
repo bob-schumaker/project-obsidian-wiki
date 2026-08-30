@@ -2957,12 +2957,13 @@ def run_source_discover(args) -> int:
     try:
         if root.is_symlink() or not root.is_dir():
             raise ValueError("root is not a real directory")
+        relative_argument = root.relative_to(git_root.resolve())
+        if path_has_symlink_component(git_root.resolve(), relative_argument):
+            raise ValueError("root contains a symlink component")
         root = root.resolve(strict=True)
         if not path_is_under(root, git_root):
             raise ValueError("root is outside the Git repository")
         relative_root = root.relative_to(git_root.resolve())
-        if path_has_symlink_component(git_root.resolve(), relative_root):
-            raise ValueError("root contains a symlink component")
     except (OSError, ValueError):
         print("source-discover: no plan written (code=root_invalid)")
         return 1
