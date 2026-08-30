@@ -92,6 +92,19 @@ obsidian-wiki ingest --recover --rollback
 validates the plan digest, bytes, paths, and target pre-states before writing.
 Raw sources remain immutable outside the generated wiki.
 
+### obsidian-wiki-source-discover
+
+Produces a deterministic, read-only candidate report without creating wiki
+pages, receipts, index entries, or log entries.
+
+```bash
+obsidian-wiki source-discover ROOT --plan PLAN.json
+```
+
+`ROOT` must be a bounded directory inside the current Git repository. `PLAN`
+must be a new external path. The report is not an ingest plan and must be
+handled separately through the existing Feature 02 admission workflow.
+
 ## Alias Skills
 
 - `$obsidian-wiki-init`

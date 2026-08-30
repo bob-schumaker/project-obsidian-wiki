@@ -9,6 +9,7 @@ import os
 import pathlib
 import re
 import shutil
+import sys
 import subprocess
 import tempfile
 import textwrap
@@ -18,6 +19,23 @@ VERSION = "0.1.0-foundation"
 PLAN_FORMAT_VERSION = 1
 RECEIPTS_SCHEMA_VERSION = 1
 INGEST_PAGE_CAP = 15
+DISCOVERY_FORMAT_VERSION = 1
+DISCOVERY_MAX_DEPTH = 8
+DISCOVERY_MAX_ENTRIES = 5000
+DISCOVERY_MAX_FILES = 2000
+DISCOVERY_MAX_BYTES = 262144
+DISCOVERY_EXTENSIONS = frozenset((".md", ".markdown", ".txt", ".rst"))
+DISCOVERY_IGNORED_DIRS = frozenset(
+    (".git", ".codegraph", ".gitnexus", ".venv", "node_modules", "__pycache__")
+)
+DISCOVERY_PATH_TOKENS = (
+    "adr", "rfc", "design", "decision", "proposal", "architecture", "runbook"
+)
+DISCOVERY_TEXT_TOKENS = (
+    "decision", "rationale", "context", "alternatives", "constraints", "status", "rollout"
+)
+
+
 def derive_wiki_root(project_name: str) -> pathlib.Path:
     """Return the repo-local Obsidian vault name for a project directory."""
     kebab_name = re.sub(r"[^a-z0-9]+", "-", project_name.lower()).strip("-")
@@ -2838,6 +2856,211 @@ def run_init(args) -> int:
     return 0
 
 
+def discovery_finding(code: str, severity: str, path: str | None) -> dict[str, str | None]:
+    remediation = {
+        "root_invalid": "Root is absent, unsafe, outside the Git root, or not a real directory; supply a safe root.",
+        "plan_invalid": "Plan path is unsafe, existing, or not creatable; supply a new external path.",
+        "recovery_incomplete": "Run obsidian-wiki ingest --recover --rollback first.",
+        "unsupported_file": "Extension is outside the supported set; no action is required.",
+        "binary_file": "NUL content was detected; exclude or convert the file to text.",
+        "unreadable_file": "File could not be read; repair access if it should be inspected.",
+        "invalid_utf8": "File is not valid UTF-8; convert it before inspection.",
+        "depth_limit": "Maximum depth was reached; narrow ROOT.",
+        "entry_limit": "Maximum entries were reached; narrow ROOT.",
+        "file_limit": "Maximum supported files were reached; narrow ROOT.",
+        "bytes_limit": "File exceeds the per-file read limit; narrow or convert it.",
+    }[code]
+    return {"code": code, "severity": severity, "path": path, "remediation": remediation}
+
+
+def discovery_path_tokens(path: pathlib.Path) -> list[str]:
+    parts = re.split(r"[^A-Za-z0-9]+", path.as_posix().lower())
+    return [token for token in DISCOVERY_PATH_TOKENS if token in parts]
+
+
+def discovery_text_signals(text: str) -> list[str]:
+    signals: set[str] = set()
+    frontmatter = False
+    frontmatter_closed = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not frontmatter and stripped == "---":
+            frontmatter = True
+            continue
+        if frontmatter and not frontmatter_closed and stripped == "---":
+            frontmatter_closed = True
+            continue
+        if frontmatter and not frontmatter_closed:
+            match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)\s*:", line)
+            if match and match.group(1).lower() in DISCOVERY_TEXT_TOKENS:
+                signals.add(f"frontmatter:{match.group(1).lower()}")
+            continue
+        heading = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*$", line)
+        if heading:
+            lower = heading.group(1).lower()
+            for token in DISCOVERY_TEXT_TOKENS:
+                if re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", lower):
+                    signals.add(f"heading:{token}")
+        key = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)\s*:", line)
+        if key and key.group(1).lower() in DISCOVERY_TEXT_TOKENS:
+            signals.add(f"key:{key.group(1).lower()}")
+    return sorted(signals)
+
+
+def discovery_candidate(relative_path: pathlib.Path, text: str) -> dict[str, object] | None:
+    signals = [f"path:{token}" for token in discovery_path_tokens(relative_path)]
+    signals.extend(discovery_text_signals(text))
+    signals = sorted(set(signals))
+    if not signals:
+        return None
+    return {"path": relative_path.as_posix(), "signals": signals}
+
+
+def write_discovery_plan_no_replace(path: pathlib.Path, payload: bytes) -> None:
+    temporary: pathlib.Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+            temporary = pathlib.Path(handle.name)
+        os.link(temporary, path, follow_symlinks=False)
+        temporary.unlink()
+        temporary = None
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink()
+            except FileNotFoundError:
+                pass
+
+
+def run_source_discover(args) -> int:
+    git_root, message = resolve_repo_wiki_root(pathlib.Path.cwd())
+    if git_root is None:
+        print("source-discover: no plan written (code=root_invalid)")
+        if message:
+            print(message, file=sys.stderr)
+        return 1
+
+    wiki_root = git_root / WIKI_ROOT
+    root_argument = pathlib.Path(args.root)
+    root = root_argument if root_argument.is_absolute() else pathlib.Path.cwd() / root_argument
+    try:
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError("root is not a real directory")
+        root = root.resolve(strict=True)
+        if not path_is_under(root, git_root):
+            raise ValueError("root is outside the Git repository")
+        relative_root = root.relative_to(git_root.resolve())
+        if path_has_symlink_component(git_root.resolve(), relative_root):
+            raise ValueError("root contains a symlink component")
+    except (OSError, ValueError):
+        print("source-discover: no plan written (code=root_invalid)")
+        return 1
+
+    plan_path, plan_error = safe_external_plan_path(args.plan, wiki_root)
+    if plan_error or plan_path is None:
+        print("source-discover: no plan written (code=plan_invalid)")
+        if plan_error:
+            print(plan_error, file=sys.stderr)
+        return 1
+
+    transaction = wiki_root / "synthesis" / ".ingest-transaction"
+    if transaction.exists() or transaction.is_symlink():
+        print("source-discover: no plan written (code=recovery_incomplete)")
+        print("Run obsidian-wiki ingest --recover --rollback first.", file=sys.stderr)
+        return 1
+
+    candidates: list[dict[str, object]] = []
+    findings: list[dict[str, str | None]] = []
+    files_considered = 0
+    skipped = 0
+    entry_count = 1
+    stopped = False
+
+    def visit(directory: pathlib.Path, depth: int) -> None:
+        nonlocal files_considered, skipped, entry_count, stopped
+        if stopped:
+            return
+        try:
+            entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
+        except OSError:
+            findings.append(discovery_finding("unreadable_file", "warning", repo_relative_path(directory, git_root)))
+            return
+        for entry in entries:
+            if stopped:
+                return
+            if entry_count >= DISCOVERY_MAX_ENTRIES:
+                findings.append(discovery_finding("entry_limit", "error", repo_relative_path(directory, git_root)))
+                stopped = True
+                return
+            entry_count += 1
+            relative = pathlib.Path(entry.path).relative_to(git_root.resolve())
+            safe_path = relative.as_posix()
+            if entry.is_symlink() or not (entry.is_dir(follow_symlinks=False) or entry.is_file(follow_symlinks=False)):
+                skipped += 1
+                continue
+            if entry.is_dir(follow_symlinks=False):
+                if entry.name in DISCOVERY_IGNORED_DIRS or entry.name == WIKI_ROOT.name:
+                    skipped += 1
+                    continue
+                if depth >= DISCOVERY_MAX_DEPTH:
+                    findings.append(discovery_finding("depth_limit", "error", safe_path))
+                    stopped = True
+                    return
+                visit(pathlib.Path(entry.path), depth + 1)
+                continue
+            if pathlib.Path(entry.name).suffix.lower() not in DISCOVERY_EXTENSIONS:
+                skipped += 1
+                findings.append(discovery_finding("unsupported_file", "warning", safe_path))
+                continue
+            if files_considered >= DISCOVERY_MAX_FILES:
+                findings.append(discovery_finding("file_limit", "error", safe_path))
+                stopped = True
+                return
+            files_considered += 1
+            try:
+                with pathlib.Path(entry.path).open("rb") as handle:
+                    data = handle.read(DISCOVERY_MAX_BYTES + 1)
+            except OSError:
+                findings.append(discovery_finding("unreadable_file", "warning", safe_path))
+                continue
+            if len(data) > DISCOVERY_MAX_BYTES:
+                findings.append(discovery_finding("bytes_limit", "warning", safe_path))
+                continue
+            if b"\0" in data:
+                findings.append(discovery_finding("binary_file", "warning", safe_path))
+                continue
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                findings.append(discovery_finding("invalid_utf8", "warning", safe_path))
+                continue
+            candidate = discovery_candidate(relative, text)
+            if candidate is not None:
+                candidates.append(candidate)
+
+    visit(root, 0)
+    candidates.sort(key=lambda item: str(item["path"]))
+    findings.sort(key=lambda item: (item["path"] or "", item["code"]))
+    plan = {
+        "candidates": candidates,
+        "findings": findings,
+        "format_version": DISCOVERY_FORMAT_VERSION,
+        "plan_kind": "source_discovery",
+        "root": relative_root.as_posix() or ".",
+        "summary": {"candidates": len(candidates), "files_considered": files_considered, "skipped": skipped},
+    }
+    try:
+        write_discovery_plan_no_replace(plan_path, canonical_json_bytes(plan) + b"\n")
+    except OSError:
+        print("source-discover: no plan written (code=plan_invalid)")
+        return 1
+    print(f"source-discover: wrote plan (candidates={len(candidates)}, findings={len(findings)})")
+    return 2 if any(finding["severity"] == "error" for finding in findings) else 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="obsidian-wiki",
@@ -2926,6 +3149,13 @@ def build_parser():
         help="source type to suggest when the topic is not covered",
     )
     query.set_defaults(func=run_query)
+
+    discover = subcommands.add_parser(
+        "source-discover", help="discover likely source documents without writing Wiki content"
+    )
+    discover.add_argument("root", help="bounded directory inside the current Git repository")
+    discover.add_argument("--plan", required=True, help="new external discovery-plan path")
+    discover.set_defaults(func=run_source_discover)
 
     ingest = subcommands.add_parser(
         "ingest", help="ingest curated source material into Wiki"
