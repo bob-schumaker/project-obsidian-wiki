@@ -108,6 +108,163 @@ This package uses the global Obsidian skills only for live Obsidian source reads
 
 For image durability in source vaults, configure the source vault's attachment folder to `assets/` and use Obsidian's built-in download attachments command for clipped notes with remote images.
 
+## User Lifecycle Guide
+
+Project Obsidian Wiki is a durable knowledge layer for a Git repository, not a
+second place to keep task notes, raw captures, or private operational data. The
+useful rhythm is: establish the layer once, add only curated knowledge as it
+becomes durable, use it index-first, and review it before it becomes stale.
+
+### 1. Establish the wiki
+
+Install the `Project Obsidian Wiki` plugin in Codex, then open a terminal or
+Codex session rooted in the Git repository that should own the knowledge. Run
+the initialization preview first:
+
+```bash
+python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py init --dry-run
+python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py init
+```
+
+This creates `<project-name>-llm-wki/` at the Git root. It is safe to rerun:
+existing pages are preserved and only missing scaffold files are added. Review
+the generated `README.md`, `index.md`, and `log.md` before adding content.
+
+For a team that wants agents to follow the wiki protocol automatically, use
+`agents-local-guidance` with the supplied marker template to add the managed
+Project Obsidian Wiki block to the repository's `AGENTS.local.md`. Review the
+manager's plan before applying it. This is the one-time automation that makes
+the index-first and mutation-log rules available to future agent sessions;
+initialization itself never edits repository instructions.
+
+Open the repository as an Obsidian vault only if people want the graph and
+editor experience. Codex operations do not depend on an active Obsidian vault
+and never write to one by default.
+
+### 2. Use it during normal work
+
+Start every knowledge lookup at `index.md`, then follow only the links relevant
+to the question. The query helper prepares that index-first packet; the agent
+still reads the cited pages and writes the answer.
+
+```bash
+python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py \
+  query "What does the wiki cover?"
+```
+
+For an answer that needs an auditable evidence record, pass `--evidence` and
+repeat each actually consulted page with `--consulted`. Cite direct claims with
+repo-local `[[wikilinks]]`, and label cross-page reasoning as an inference. If
+the topic is absent, say so and identify the kind of source that should be
+curated next rather than guessing.
+
+Add knowledge when it is likely to matter again: an approved design decision,
+a stable interface contract, a recurring incident lesson, an important source
+summary, or a repeated pattern across sources. Do not add full chat
+transcripts, raw logs, unvalidated clippings, secrets, tokens, private customer
+data, or active task state.
+
+Before ingesting, make sure the source is curated and de-secreted. Raw source
+files remain immutable outside the wiki. A small direct update can use:
+
+```bash
+python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py ingest \
+  --text "Curated source note." \
+  --title "Source note" \
+  --target-page concepts/agent-memory \
+  --key-idea "A durable, supported conclusion." \
+  --concept-review updated
+```
+
+Use `--concept-review none-warranted` only after deciding that the batch does
+not yet support a reusable concept. For a larger or consequential batch, first
+write a non-mutating external plan with `ingest --analyze --plan <path>`, review
+it, then run `ingest --apply --plan <path>`. This prevents a later source change
+from silently changing the approved mutation. Use the documented recovery
+operation only to roll back an interrupted ingest transaction.
+
+When authoring or revising pages, keep source pages factual and put
+interpretation in `concepts/` or `synthesis/`. Give generated pages `type:`,
+`tags:`, and `date_updated:` frontmatter. New or materially revised concept and
+synthesis pages also need the quality contract fields, counter-arguments, and
+data-gaps sections described in the main skill. Record contradictions instead
+of overwriting them. Every mutation updates `index.md` when coverage changes
+and appends a concise entry to `log.md`.
+
+### 3. Automate the guardrails, not the judgment
+
+The recommended automation is intentionally small:
+
+- Add the managed `AGENTS.local.md` guidance block once so Codex sessions read
+  the index first, keep raw sources immutable, and update the index and log.
+- Run the read-only linter in a scheduled CI job or repository health check.
+  It needs no Obsidian process or network access:
+
+  ```bash
+  python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py lint --json
+  ```
+
+- Treat lint errors as repair work before relying on the wiki. Warning-only
+  freshness or review findings are a prioritized maintenance queue, not an
+  instruction to fabricate content.
+- Keep the wiki in the repository and review its diffs with normal code review.
+  This gives the knowledge layer the same backup, history, and change-control
+  behavior as the project it describes.
+
+Do not automate ingestion directly from chat history, ticket feeds, log
+exports, or web clippings. Those inputs need a person or agent to curate,
+de-secret, summarize, and decide whether the material supports a durable page.
+Likewise, do not automatically mark pages human reviewed; only a human may set
+`human_reviewed: true`.
+
+### 4. Maintenance cadence
+
+Use this cadence as a starting point and adjust it to the repository's rate of
+change.
+
+| When | Action | Outcome |
+| --- | --- | --- |
+| After each meaningful knowledge mutation | Check that `index.md` and `log.md` changed appropriately; run lint when links or page structure changed. | Navigation and history remain trustworthy. |
+| Before answering a consequential question | Read `index.md`, inspect the relevant linked pages, and use query evidence when the answer must be auditable. | Answers distinguish evidence from inference. |
+| Weekly for active repositories | Run `lint --review-plan`; repair broken links and safety findings first, then work through the deterministic review queue. | Small drift does not accumulate. |
+| Monthly, or after a major release/migration | Review stale pages, repository-path drift, low-confidence concepts, supersessions, and data gaps. Refresh pages from current curated sources. | The wiki tracks the current system rather than its past state. |
+| After recurring incidents or repeated source themes | Ingest factual summaries, then create or update a concept only when the pattern is recurring, durable, and supported. | Lessons become reusable knowledge instead of one-off notes. |
+| Before a major architectural decision | Add or refresh the factual evidence and record the resulting interpretation, alternatives, counter-arguments, and gaps in a concept or synthesis page. | Decision context can be revisited later. |
+
+`lint --review-plan` is read-only. It helps select what to inspect; it does not
+make the review decision or mutate content. If lint reports a secret-looking
+item, do not copy it elsewhere in the wiki: remove or redact the generated
+content through the normal reviewed change process and preserve the raw source
+boundary.
+
+### 5. Evolve, update, or retire it safely
+
+Keep plugin lifecycle separate from wiki lifecycle. Updating or reinstalling
+the Codex plugin changes the available skill package; it does not rewrite any
+repository wiki. Use Codex's plugin manager to update the plugin, then run the
+read-only linter in representative repositories to identify any content that
+needs a normal reviewed maintenance change.
+
+When a page is replaced by a newer interpretation, preserve the earlier page,
+explain the scope of the replacement in normal prose, and use the optional
+`supersedes::[[...]]` relation only when it is accurate. Do not delete history
+just because it is old. Retire the wiki only when the repository itself no
+longer needs the knowledge layer; keep or archive it according to the
+repository's normal retention policy rather than treating the plugin uninstall
+as deletion.
+
+### Operating checklist
+
+1. Initialize once at the intended Git root and review the scaffold.
+2. Install the managed guidance block when repeated agent use is expected.
+3. Query index-first; cite wiki pages and label inference.
+4. Ingest only curated, de-secreted, durable knowledge.
+5. Update `index.md` and `log.md` with every wiki mutation.
+6. Lint weekly for active repositories and before consequential use.
+7. Perform a deeper monthly or release-driven review.
+8. Keep plugin updates, raw-source retention, and repository wiki maintenance
+   as separate operations.
+
 ## CLI
 
 ```bash

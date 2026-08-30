@@ -139,6 +139,18 @@ automatic migration or destructive cleanup.
 | Command contract | help and package tests | `python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help` |
 | SD-001–SD-012 | deterministic discovery tests and disposable pilot | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests` plus the Feature 11A disposable pilot |
 
+## Follow-up Task
+
+- [ ] **KM-013 — Reduce unsupported-file warning noise in source discovery.**
+  Use the Oracle vault pilot as the baseline: 3,251 unsupported-file findings
+  consisted primarily of 3,150 `.json` files, with 57 `.png`, 9 `.gif`, 6
+  `.jpg`, and smaller counts for code, configuration, and other files. Evaluate
+  whether generated artifact directories such as `.graphify-snapshots/` should
+  be excluded by default, and whether repeated unsupported extensions should be
+  summarized without hiding auditable paths. Preserve the fixed supported-text
+  list and deterministic output; add fixture coverage and rerun the Oracle
+  vault pilot before changing the contract.
+
 ## Risks and Mitigations
 
 | Risk | Trigger | Mitigation |
