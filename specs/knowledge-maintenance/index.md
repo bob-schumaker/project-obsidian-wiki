@@ -81,9 +81,9 @@ item and separates shared constraints from independently reviewable features.
 - Feature 09 is complete with passed package regression and disposable-init
   smoke checks. Parsing, validation, synchronization, and the
   repeated-unlinked-term advisory remain deferred.
-- Feature 10 is approved for bounded implementation and its helper/test changes
-  are present. Completion still requires its specified validation, pilot, and
-  promotion evidence.
+- Feature 10 is complete with bounded implementation, passed validation, and
+  recorded pilot/promotion evidence in
+  [evidence/feature-10-pilot.md](evidence/feature-10-pilot.md).
 
 ## Readiness Review (2026-08-30)
 
@@ -92,15 +92,14 @@ item and separates shared constraints from independently reviewable features.
   work item.
 - **Completed baseline:** Features 01–09 and their recorded validation or pilot
   evidence are complete.
-- **Implemented but pending promotion:** Feature 10 has bounded implementation
-  approval and implementation evidence, but its pilot and promotion evidence
-  are not yet recorded.
+- **Completed:** Feature 10 has bounded implementation, passed package and
+  disposable-pilot validation, and recorded promotion evidence.
 - **Proposed work:** Feature 11 remains a comparative roadmap; Feature 11A is
   the separately reviewed and implementation-ready child. Features 11B–11G
   remain proposals or deferred experiments and are not authorized by 11A.
 - **Readiness boundary:** 11A can proceed under its own specification and
   delivery handoff. The collection as a whole must not be treated as an
-  approval to implement Feature 10 or any unapproved Feature 11 child.
+  approval to implement any unapproved Feature 11 child.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

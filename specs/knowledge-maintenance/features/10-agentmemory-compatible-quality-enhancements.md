@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: approved
+status: complete
 priority: should
 created: 2026-08-16
 depends_on:

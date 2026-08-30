@@ -8,10 +8,10 @@ created: 2026-07-17
 
 Implementation was authorized by the user on 2026-07-17.
 
-These tasks implement the Features 01–05 plan-before-apply slice described in
-[plan.md](plan.md). Later approved or proposed feature specifications maintain
-their own implementation plans and task boundaries; they are not implicitly
-included here.
+T001–T009 implement the Features 01–05 plan-before-apply slice described in
+[plan.md](plan.md). Later approved features are included only in explicitly
+scoped sections below; proposed features remain outside this task register
+until separately authorized.
 
 - [x] T001 Add failing init and compatibility tests for an inert, index-linked
   `purpose.md` and legacy no-rewrite behavior.
@@ -104,3 +104,88 @@ included here.
   aggregation is explicitly deferred as a separate contract decision. The
   Oracle rerun found no live snapshot directory, so the fixture is the direct
   exclusion proof and the pilot confirms no mutation and deterministic output.
+
+## Feature 10 Tasks — Agentmemory-Compatible Quality Enhancements
+
+These tasks implement the bounded Feature 10 specification in
+`features/10-agentmemory-compatible-quality-enhancements.md`. The helper and
+unit-test implementation is present; these tasks close the remaining pilot,
+compatibility, and promotion-evidence gates. They do not authorize migration
+of an existing target wiki or any Feature 11 work.
+
+- [x] **F10-T001 — Confirm Feature 10 implementation closure.**
+  Review the implemented freshness, query-evaluation, quality-contract v2,
+  relation-processing, and review-plan behavior against AM-001–AM-009 and
+  the Feature 10 acceptance criteria.
+  - Spec: AM-001–AM-009.
+  - Files: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`,
+    `skills/project-obsidian-wiki/tests/`, Feature 10 specification.
+  - Depends on: existing Feature 10 implementation.
+  - Evidence: [feature-10-pilot.md](evidence/feature-10-pilot.md) records the
+    requirement review; the full package suite passes with no remaining gap.
+
+- [x] **F10-T002 — Run the disposable Feature 10 pilot.**
+  Create a uniquely named temporary Git repository, initialize its wiki with
+  the package helper, seed only non-sensitive fixture pages covering canonical
+  freshness, legacy fallback, v1/v2 quality contracts, typed relations, and
+  review-plan findings, then run plain `lint` and `lint --review-plan`.
+  Confirm both commands are read-only and the review plan is deterministic.
+  - Spec: Feature 10 validation checklist items 1–5.
+  - Files: disposable fixture repository only; no existing target wiki.
+  - Depends on: F10-T001.
+  - Evidence: [feature-10-pilot.md](evidence/feature-10-pilot.md) records
+    commands, exit statuses, deterministic outputs, and unchanged file hashes.
+
+- [x] **F10-T003 — Verify command and compatibility contracts.**
+  Run the package test suite, helper `--help`, `init --dry-run`, plain `lint`,
+  and `lint --review-plan`; inspect JSON and text output to verify that plain
+  lint remains compatible and review-plan adds only the documented data.
+  - Spec: AM-007–AM-009 and Feature 10 validation checklist item 6.
+  - Files: package tests, command-surface guidance, disposable pilot output.
+  - Depends on: F10-T002.
+  - Evidence: [feature-10-pilot.md](evidence/feature-10-pilot.md) records the
+    181-test result, help/dry-run checks, and compatibility output checks.
+
+- [x] **F10-T004 — Record Feature 10 promotion evidence.**
+  Write `evidence/feature-10-pilot.md` with the fixture scope, exact
+  validation commands, results, determinism and no-mutation proof, known
+  limitations, and an explicit promote / hold recommendation. Update the
+  Feature 10 status in the index and decision record only if the evidence
+  satisfies the approval gate.
+  - Spec: Feature 10 approval gate and acceptance criteria.
+  - Files: `specs/knowledge-maintenance/evidence/feature-10-pilot.md`,
+    `specs/knowledge-maintenance/index.md`,
+    `specs/knowledge-maintenance/decision-log.md`.
+  - Depends on: F10-T003.
+  - Evidence: [feature-10-pilot.md](evidence/feature-10-pilot.md), with
+    synchronized Feature 10 status in the specification portfolio.
+
+## Review-to-Readiness and Delivery Audit (2026-08-30)
+
+The requested review used the architecture triad (Ada, Feynman, and Socrates)
+with the permitted sequential fallback because the session's independent
+subagent thread limit was reached. Ponytail reviewed each item for unnecessary
+scope. The Council and Ponytail findings were advisory inputs; the native task
+state and recorded validation remain authoritative.
+
+| Task | Review disposition | Delivery disposition |
+| --- | --- | --- |
+| T001 | Ready; scope and init acceptance are explicit. | Already delivered; focused init evidence is recorded. |
+| T002 | Ready; implementation route is bounded to helper/templates/tests. | Already delivered; compatibility tests pass. |
+| T003 | Ready; analysis and no-write invariants are testable. | Already delivered; ingest evidence is recorded. |
+| T004 | Ready; deterministic plan/receipt boundaries are explicit. | Already delivered; ingest tests pass. |
+| T005 | Ready; preflight threat cases and acceptance checks are explicit. | Already delivered; hostile-plan tests pass. |
+| T006 | Ready; exact-byte apply target and validation are explicit. | Already delivered; apply tests pass. |
+| T007 | Ready; fault and recovery boundaries are explicit. | Already delivered; recovery evidence is recorded. |
+| T008 | Ready; journal and rollback route are explicit. | Already delivered; recovery/lint tests pass. |
+| T009 | Ready; documentation and package-validation targets are explicit. | Already delivered; package and command checks pass. |
+| KM-013 | Ready with warning aggregation explicitly deferred. | Delivered in `05a25b0`; focused, full-suite, and Oracle checks pass. |
+| F10-T001 | Ready; AM-001–AM-009 have an implementation and test route. | Delivered; full-suite review found no implementation gap. |
+| F10-T002 | Ready; disposable, non-sensitive fixture boundary is explicit. | Delivered; pilot is passed and read-only. |
+| F10-T003 | Ready; compatibility outputs and command checks are named. | Delivered; repeated outputs are byte-identical. |
+| F10-T004 | Ready; evidence and status synchronization are named. | Delivered; promotion evidence is recorded and Feature 10 is complete. |
+
+No task has a remaining material readiness blocker. The historical tasks have
+no new mutation target to deliver; Feature 10 was delivered under its stated
+helper, test, pilot, and evidence gates. This plan is ready to execute under
+its stated gates.

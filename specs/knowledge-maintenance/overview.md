@@ -71,12 +71,11 @@ approved feature specs. Feature 08 implements minimal page-identity evidence
 packets and an offline query evaluation corpus; it does not evaluate claim
 truth or source quality.
 
-Feature 10 is approved for bounded implementation and its helper/test changes
-are present, but its pilot and promotion evidence are still pending. It adds
-only canonical stale-date handling, compact query regressions, opt-in quality
-v2 provenance checks, and a read-only review plan. It does not approve live
-freshness evaluation, semantic scoring, automatic review-queue merging, or any
-runtime memory system.
+Feature 10 is complete for its bounded implementation, with passed pilot and
+promotion evidence. It adds only canonical stale-date handling, compact query
+regressions, opt-in quality v2 provenance checks, and a read-only review plan.
+It does not approve live freshness evaluation, semantic scoring, automatic
+review-queue merging, or any runtime memory system.
 
 Also deferred: helper-generated semantic summaries, key claims, durable-concept
 candidates, contradiction/review candidates, purpose-aware decision logic,
