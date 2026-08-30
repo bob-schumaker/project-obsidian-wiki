@@ -51,7 +51,8 @@ item and separates shared constraints from independently reviewable features.
 16. [Corbell-Transferable Knowledge Workflows](features/11-corbell-transferable-knowledge-workflows.md)
     — proposed source admission, structured extraction, review artifacts,
     lifecycle, flow synthesis, relation, and review-prioritization concepts
-    adapted from a comparative Corbell review.
+    adapted from a comparative Corbell review; only child 11A is currently
+    implementation-ready.
 17. [Deterministic Source-Discovery Plan](features/11a-deterministic-source-discovery-plan.md)
     — implementation-ready read-only candidate discovery that reuses Feature 02 admission
     and Feature 03 plan boundaries without creating receipts or wiki writes.
@@ -82,3 +83,22 @@ item and separates shared constraints from independently reviewable features.
 - Feature 10 is approved for bounded implementation. This approval does not
   itself change helper or target-wiki behavior; completion still requires its
   specified validation and promotion evidence.
+
+## Readiness Review (2026-08-30)
+
+- **Collection disposition:** active, with intentionally mixed lifecycle states;
+  this directory is a specification portfolio, not one implementation-ready
+  work item.
+- **Completed baseline:** Features 01–09 and their recorded validation or pilot
+  evidence are complete.
+- **Approved but unfinished:** Feature 10 has bounded implementation approval,
+  but no implementation, pilot, or promotion evidence yet.
+- **Proposed work:** Feature 11 remains a comparative roadmap; Feature 11A is
+  the separately reviewed and implementation-ready child. Features 11B–11G
+  remain proposals or deferred experiments and are not authorized by 11A.
+- **Readiness boundary:** 11A can proceed under its own specification and
+  delivery handoff. The collection as a whole must not be treated as an
+  approval to implement Feature 10 or any unapproved Feature 11 child.
+
+The collection is ready to execute only through an explicitly selected,
+implementation-ready child specification under its stated gates.
