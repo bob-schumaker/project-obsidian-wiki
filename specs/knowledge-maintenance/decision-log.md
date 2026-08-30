@@ -36,8 +36,10 @@ created: 2026-07-17
   behavior, or automatic TLDR index synchronization.
 - 2026-08-16 — Feature 10 is approved for bounded implementation: canonical
   stale-date handling, compact query regressions, opt-in quality v2 provenance
-  checks, and a read-only review plan. It does not authorize a runtime memory
-  system, automatic retention, semantic evaluation, or target-wiki migration.
+  checks, and a read-only review plan. Its helper/test implementation is now
+  present, but pilot and promotion evidence remain pending. It does not
+  authorize a runtime memory system, automatic retention, semantic evaluation,
+  or target-wiki migration.
 
 ## Rejected Options
 
@@ -58,5 +60,5 @@ created: 2026-07-17
   human-review evidence on 2026-08-12.
 - Feature 09: completed with passed package regression and disposable-init
   smoke checks on 2026-08-16; its remaining automation ideas are deferred.
-- Feature 10: implementation approved on 2026-08-16; no implementation,
-  pilot, or promotion evidence exists yet.
+- Feature 10: implementation approved on 2026-08-16; helper/test implementation
+  is present, while pilot and promotion evidence remain pending.

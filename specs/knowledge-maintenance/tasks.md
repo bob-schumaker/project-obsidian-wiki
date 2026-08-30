@@ -8,6 +8,11 @@ created: 2026-07-17
 
 Implementation was authorized by the user on 2026-07-17.
 
+These tasks implement the Features 01–05 plan-before-apply slice described in
+[plan.md](plan.md). Later approved or proposed feature specifications maintain
+their own implementation plans and task boundaries; they are not implicitly
+included here.
+
 - [x] T001 Add failing init and compatibility tests for an inert, index-linked
   `purpose.md` and legacy no-rewrite behavior.
   - Spec: FC-001, FC-003, FC-004.
@@ -29,7 +34,7 @@ Implementation was authorized by the user on 2026-07-17.
   - Spec: SR-001–006, IA-001–005.
   - Files: `tests/test_obsidian_wiki_ingest.py`.
   - Depends on: T002.
-- Evidence: tests describe exact plan JSON and unchanged wiki snapshots.
+  - Evidence: tests describe exact plan JSON and unchanged wiki snapshots.
 
 - [x] T004 Implement mode-aware ingest parsing plus canonical plan, receipt,
   and deterministic render helpers.
@@ -70,8 +75,9 @@ Implementation was authorized by the user on 2026-07-17.
 - [x] T009 Update command-surface documentation, alias-skill guidance, package
   tests, and final validation evidence for the additive command modes.
   - Spec: FC-003, IA-001, AA-001, LP-003.
-  - Files: `references/command-surface.md`, relevant `SKILL.md` files,
-  `tests/test_obsidian_wiki_package.py`, `validation.md`.
+  - Files: `references/command-surface.md`, relevant alias `SKILL.md` files,
+  `tests/test_obsidian_wiki_package.py`, and
+  `specs/knowledge-maintenance/evidence/feature-05-pilot.md`.
   - Depends on: T008.
   - Evidence: package tests, helper help, dry-run init, and full suite pass.
 
@@ -87,3 +93,11 @@ Implementation was authorized by the user on 2026-07-17.
 - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests`
 - `python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help`
 - `python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py init --dry-run`
+
+## Follow-up Tasks
+
+- [ ] **KM-013 — Reduce unsupported-file warning noise in source discovery.**
+  This task is defined in [plan.md](plan.md). Use the Oracle vault pilot as
+  the baseline, evaluate generated-artifact exclusion and auditable warning
+  aggregation, preserve the fixed supported-text list, add fixture coverage,
+  and rerun the Oracle vault pilot before changing the discovery contract.

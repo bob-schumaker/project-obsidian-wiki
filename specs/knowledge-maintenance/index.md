@@ -47,7 +47,8 @@ item and separates shared constraints from independently reviewable features.
 15. [Agentmemory-Compatible Quality Enhancements](features/10-agentmemory-compatible-quality-enhancements.md)
     — approved canonical freshness repair, offline query-packet regression
     corpus, opt-in source-grounded quality contract v2, and read-only review
-    planning from a comparative design review.
+    planning from a comparative design review; implementation is present and
+    promotion evidence remains pending.
 16. [Corbell-Transferable Knowledge Workflows](features/11-corbell-transferable-knowledge-workflows.md)
     — proposed source admission, structured extraction, review artifacts,
     lifecycle, flow synthesis, relation, and review-prioritization concepts
@@ -80,9 +81,9 @@ item and separates shared constraints from independently reviewable features.
 - Feature 09 is complete with passed package regression and disposable-init
   smoke checks. Parsing, validation, synchronization, and the
   repeated-unlinked-term advisory remain deferred.
-- Feature 10 is approved for bounded implementation. This approval does not
-  itself change helper or target-wiki behavior; completion still requires its
-  specified validation and promotion evidence.
+- Feature 10 is approved for bounded implementation and its helper/test changes
+  are present. Completion still requires its specified validation, pilot, and
+  promotion evidence.
 
 ## Readiness Review (2026-08-30)
 
@@ -91,8 +92,9 @@ item and separates shared constraints from independently reviewable features.
   work item.
 - **Completed baseline:** Features 01–09 and their recorded validation or pilot
   evidence are complete.
-- **Approved but unfinished:** Feature 10 has bounded implementation approval,
-  but no implementation, pilot, or promotion evidence yet.
+- **Implemented but pending promotion:** Feature 10 has bounded implementation
+  approval and implementation evidence, but its pilot and promotion evidence
+  are not yet recorded.
 - **Proposed work:** Feature 11 remains a comparative roadmap; Feature 11A is
   the separately reviewed and implementation-ready child. Features 11B–11G
   remain proposals or deferred experiments and are not authorized by 11A.

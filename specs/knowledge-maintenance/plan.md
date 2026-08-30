@@ -9,7 +9,9 @@ created: 2026-07-17
 ## Spec Trace and Gate
 
 - Authority: [index.md](index.md), [overview.md](overview.md), and Features
-  01–05.
+  01–05. This plan and the paired [tasks.md](tasks.md) cover the original
+  plan-before-apply implementation slice only; later feature specifications
+  have their own scope, gates, and evidence.
 - Planning approval: user approved on 2026-07-17.
 - Implementation approval: user approved on 2026-07-17.
 
