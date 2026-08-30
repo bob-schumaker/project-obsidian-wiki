@@ -26,7 +26,15 @@ DISCOVERY_MAX_FILES = 2000
 DISCOVERY_MAX_BYTES = 262144
 DISCOVERY_EXTENSIONS = frozenset((".md", ".markdown", ".txt", ".rst"))
 DISCOVERY_IGNORED_DIRS = frozenset(
-    (".git", ".codegraph", ".gitnexus", ".venv", "node_modules", "__pycache__")
+    (
+        ".git",
+        ".codegraph",
+        ".gitnexus",
+        ".graphify-snapshots",
+        ".venv",
+        "node_modules",
+        "__pycache__",
+    )
 )
 DISCOVERY_PATH_TOKENS = (
     "adr", "rfc", "design", "decision", "proposal", "architecture", "runbook"

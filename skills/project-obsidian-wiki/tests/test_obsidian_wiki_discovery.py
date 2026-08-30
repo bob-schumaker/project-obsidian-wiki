@@ -71,6 +71,27 @@ class ObsidianWikiDiscoveryTests(unittest.TestCase):
             self.assertNotIn("do-not-print", result.stdout + result.stderr)
             self.assertNotIn("do-not-print", (repo / "report.json").read_text(encoding="utf-8"))
 
+    def test_discovery_ignores_generated_graphify_snapshots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            repo.mkdir()
+            self.init_repo(repo)
+            snapshots = repo / ".graphify-snapshots" / "snapshot" / "cache"
+            snapshots.mkdir(parents=True)
+            (snapshots / "graph.json").write_text("{}", encoding="utf-8")
+            plan_dir = repo / "plan-output"
+            plan_dir.mkdir()
+            plan = Path("plan-output/report.json")
+
+            result = self.run_helper(repo, "source-discover", ".", "--plan", str(plan))
+
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            report = json.loads((repo / plan).read_text(encoding="utf-8"))
+            self.assertEqual([], report["candidates"])
+            self.assertEqual([], report["findings"])
+            self.assertEqual(2, report["summary"]["skipped"])
+
     def test_discovery_refuses_existing_plan_without_replacing_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
