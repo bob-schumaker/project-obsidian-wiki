@@ -48,6 +48,13 @@ item and separates shared constraints from independently reviewable features.
     — approved canonical freshness repair, offline query-packet regression
     corpus, opt-in source-grounded quality contract v2, and read-only review
     planning from a comparative design review.
+16. [Corbell-Transferable Knowledge Workflows](features/11-corbell-transferable-knowledge-workflows.md)
+    — proposed source admission, structured extraction, review artifacts,
+    lifecycle, flow synthesis, relation, and review-prioritization concepts
+    adapted from a comparative Corbell review.
+17. [Deterministic Source-Discovery Plan](features/11a-deterministic-source-discovery-plan.md)
+    — implementation-ready read-only candidate discovery that reuses Feature 02 admission
+    and Feature 03 plan boundaries without creating receipts or wiki writes.
 
 ## Supporting Analysis
 

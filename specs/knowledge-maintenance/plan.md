@@ -137,6 +137,7 @@ automatic migration or destructive cleanup.
 | SR-001–006, IA-001–005 | admission, receipt, plan determinism, and no-write tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p 'test_obsidian_wiki_ingest.py'` |
 | AA-001–005, LP-001–003 | apply, tampered-plan, target-drift, crash, recovery, and lint tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests` |
 | Command contract | help and package tests | `python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help` |
+| SD-001–SD-012 | deterministic discovery tests and disposable pilot | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests` plus the Feature 11A disposable pilot |
 
 ## Risks and Mitigations
 
