@@ -42,6 +42,42 @@ DISCOVERY_PATH_TOKENS = (
 DISCOVERY_TEXT_TOKENS = (
     "decision", "rationale", "context", "alternatives", "constraints", "status", "rollout"
 )
+EXTRACTION_FORMAT_VERSION = 1
+EXTRACTION_MAX_ITEMS = 200
+EXTRACTION_EXTENSIONS = frozenset((".md", ".markdown"))
+EXTRACTION_LABELS = {
+    "decision": "decision",
+    "decisions": "decision",
+    "alternative": "alternative",
+    "alternatives": "alternative",
+    "rationale": "rationale",
+    "constraint": "constraint",
+    "constraints": "constraint",
+    "term": "term",
+    "terms": "term",
+    "terminology": "term",
+    "entity": "entity",
+    "entities": "entity",
+    "named entity": "entity",
+    "named entities": "entity",
+    "uncertainty": "uncertainty",
+    "uncertainties": "uncertainty",
+    "confidence": "confidence",
+    "contradiction": "contradiction",
+    "contradictions": "contradiction",
+    "competing claim": "contradiction",
+    "competing claims": "contradiction",
+    "affected concept": "affected_concept",
+    "affected concepts": "affected_concept",
+    "affected entity": "affected_entity",
+    "affected entities": "affected_entity",
+    "affected system": "affected_system",
+    "affected systems": "affected_system",
+    "flow step": "flow_step",
+    "flow steps": "flow_step",
+    "failure point": "failure_point",
+    "failure points": "failure_point",
+}
 
 
 def derive_wiki_root(project_name: str) -> pathlib.Path:
@@ -2943,6 +2979,229 @@ def write_discovery_plan_no_replace(path: pathlib.Path, payload: bytes) -> None:
                 pass
 
 
+def extraction_label(value: str) -> str | None:
+    normalized = re.sub(r"\s+", " ", value.strip().lower())
+    return EXTRACTION_LABELS.get(normalized)
+
+
+def extraction_fence(line: str) -> tuple[str, int] | None:
+    match = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+    if not match:
+        return None
+    marker = match.group(1)
+    return marker[0], len(marker)
+
+
+def extraction_signal(prefix: str, label: str) -> str:
+    normalized = re.sub(r"\s+", " ", label.strip().lower())
+    return f"{prefix}:{normalized}"
+
+
+def extraction_item(
+    kind: str, signal: str, text: str, source_path: str, start_line: int, end_line: int
+) -> dict[str, object] | None:
+    text = text.strip()
+    if not text:
+        return None
+    return {
+        "kind": kind,
+        "signal": signal,
+        "text": text,
+        "location": {
+            "path": source_path,
+            "start_line": start_line,
+            "end_line": max(start_line, end_line),
+        },
+    }
+
+
+def extraction_items(text: str, source_path: str) -> tuple[list[dict[str, object]], bool]:
+    lines = text.splitlines()
+    items: list[dict[str, object]] = []
+    frontmatter_unclosed = False
+    body_start = 0
+    if lines and lines[0].strip() == "---":
+        closing = None
+        for index in range(1, len(lines)):
+            if lines[index].strip() == "---":
+                closing = index
+                break
+        if closing is None:
+            frontmatter_unclosed = True
+            return [], frontmatter_unclosed
+        for index in range(1, closing):
+            match = re.match(r"^([A-Za-z][A-Za-z0-9 _-]*)\s*:\s*(.*?)\s*$", lines[index])
+            if not match:
+                continue
+            kind = extraction_label(match.group(1))
+            item = extraction_item(
+                kind or "", extraction_signal("frontmatter", match.group(1)),
+                match.group(2), source_path, index + 1, index + 1,
+            ) if kind else None
+            if item:
+                items.append(item)
+        body_start = closing + 1
+
+    fence: tuple[str, int] | None = None
+    headings: list[tuple[int, int, str]] = []
+    for index in range(body_start, len(lines)):
+        line = lines[index]
+        marker = extraction_fence(line)
+        if fence is not None:
+            if marker is not None and marker[0] == fence[0] and marker[1] >= fence[1]:
+                fence = None
+            continue
+        if marker is not None:
+            fence = marker
+            continue
+        heading = re.match(r"^\s{0,3}(#{1,6})\s+(.+?)\s*$", line)
+        if heading:
+            headings.append((index, len(heading.group(1)), heading.group(2)))
+            continue
+        label = re.match(r"^([A-Za-z][A-Za-z0-9 _-]*)\s*:\s*(.*?)\s*$", line)
+        if label:
+            kind = extraction_label(label.group(1))
+            item = extraction_item(
+                kind or "", extraction_signal("label", label.group(1)), label.group(2),
+                source_path, index + 1, index + 1,
+            ) if kind else None
+            if item:
+                items.append(item)
+
+    for position, (index, level, heading_text) in enumerate(headings):
+        kind = extraction_label(heading_text)
+        if not kind:
+            continue
+        end = len(lines)
+        for next_index, next_level, _ in headings[position + 1:]:
+            if next_level <= level:
+                end = next_index
+                break
+        body_lines: list[str] = []
+        body_fence: tuple[str, int] | None = None
+        for body_line in lines[index + 1:end]:
+            marker = extraction_fence(body_line)
+            if body_fence is not None:
+                if marker is not None and marker[0] == body_fence[0] and marker[1] >= body_fence[1]:
+                    body_fence = None
+                continue
+            if marker is not None:
+                body_fence = marker
+                continue
+            if body_fence is None:
+                body_lines.append(body_line)
+        body = "\n".join(body_lines)
+        item = extraction_item(
+            kind, extraction_signal("heading", heading_text),
+            body, source_path, index + 1, end,
+        )
+        if item:
+            items.append(item)
+    items.sort(key=lambda item: (
+        item["location"]["start_line"], item["location"]["end_line"],
+        item["kind"], item["signal"], item["text"],
+    ))
+    return items, frontmatter_unclosed
+
+
+def extraction_finding(code: str, severity: str, path: str | None) -> dict[str, str | None]:
+    remediation = {
+        "source_invalid": "Supply one regular, repository-local Markdown source outside the wiki.",
+        "secret_looking_content": "Remove or redact high-confidence secret-looking material before extraction.",
+        "report_invalid": "Supply a new external report path with an existing safe parent.",
+        "recovery_incomplete": "Run obsidian-wiki ingest --recover --rollback first.",
+        "unsupported_file": "Supply a .md or .markdown source.",
+        "binary_file": "Exclude or convert the source to text.",
+        "invalid_utf8": "Convert the source to valid UTF-8.",
+        "bytes_limit": "Use a source no larger than 262144 bytes.",
+        "frontmatter_unclosed": "Close the opening frontmatter block or remove it.",
+        "item_limit": "Narrow the source or review the bounded partial plan.",
+    }[code]
+    return {"code": code, "severity": severity, "path": path, "remediation": remediation}
+
+
+def run_source_extract(args) -> int:
+    git_root, message = resolve_repo_wiki_root(pathlib.Path.cwd())
+    if git_root is None:
+        print("source-extract: no plan written (code=source_invalid)")
+        if message:
+            print(message, file=sys.stderr)
+        return 1
+    wiki_root = git_root / WIKI_ROOT
+    source_argument = pathlib.Path(args.source)
+    source = source_argument if source_argument.is_absolute() else pathlib.Path.cwd() / source_argument
+    try:
+        relative_source = source.relative_to(git_root.resolve())
+        if path_has_symlink_component(git_root.resolve(), relative_source):
+            raise ValueError("source contains a symlink component")
+        source = source.resolve(strict=True)
+        if not path_is_under(source, git_root) or path_is_under(source, wiki_root):
+            raise ValueError("source is outside the allowed repository boundary")
+        if not source.is_file() or source.is_symlink():
+            raise ValueError("source is not a regular file")
+    except (OSError, ValueError):
+        print("source-extract: no plan written (code=source_invalid)")
+        return 1
+    if source.suffix.lower() not in EXTRACTION_EXTENSIONS:
+        print("source-extract: no plan written (code=unsupported_file)")
+        return 1
+    plan_path, plan_error = safe_external_plan_path(args.plan, wiki_root)
+    if plan_error or plan_path is None:
+        print("source-extract: no plan written (code=report_invalid)")
+        if plan_error:
+            print(plan_error, file=sys.stderr)
+        return 1
+    transaction = wiki_root / "synthesis" / ".ingest-transaction"
+    if transaction.exists() or transaction.is_symlink():
+        print("source-extract: no plan written (code=recovery_incomplete)")
+        print("Run obsidian-wiki ingest --recover --rollback first.", file=sys.stderr)
+        return 1
+    try:
+        with source.open("rb") as handle:
+            data = handle.read(DISCOVERY_MAX_BYTES + 1)
+    except OSError:
+        print("source-extract: no plan written (code=source_invalid)")
+        return 1
+    if len(data) > DISCOVERY_MAX_BYTES:
+        print("source-extract: no plan written (code=bytes_limit)")
+        return 1
+    if b"\0" in data:
+        print("source-extract: no plan written (code=binary_file)")
+        return 1
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        print("source-extract: no plan written (code=invalid_utf8)")
+        return 1
+    if has_secret_like_content(text):
+        print("source-extract: no plan written (code=secret_looking_content)")
+        return 1
+    relative_path = source.relative_to(git_root.resolve()).as_posix()
+    items, frontmatter_unclosed = extraction_items(text, relative_path)
+    findings: list[dict[str, str | None]] = []
+    if frontmatter_unclosed:
+        findings.append(extraction_finding("frontmatter_unclosed", "warning", relative_path))
+    if len(items) > EXTRACTION_MAX_ITEMS:
+        items = items[:EXTRACTION_MAX_ITEMS]
+        findings.append(extraction_finding("item_limit", "warning", relative_path))
+    plan = {
+        "format_version": EXTRACTION_FORMAT_VERSION,
+        "items": items,
+        "findings": sorted(findings, key=lambda item: (item["path"] or "", item["code"] or "")),
+        "plan_kind": "source_extraction",
+        "profile": "deterministic_v1",
+        "source": {"bytes": len(data), "path": relative_path, "sha256": f"sha256:{sha256_bytes(data)}"},
+        "summary": {"items": len(items)},
+    }
+    try:
+        write_discovery_plan_no_replace(plan_path, canonical_json_bytes(plan) + b"\n")
+    except OSError:
+        print("source-extract: no plan written (code=report_invalid)")
+        return 1
+    print(f"source-extract: wrote plan (items={len(items)}, findings={len(findings)})")
+    return 2 if findings else 0
+
+
 def run_source_discover(args) -> int:
     git_root, message = resolve_repo_wiki_root(pathlib.Path.cwd())
     if git_root is None:
@@ -3165,6 +3424,13 @@ def build_parser():
     discover.add_argument("root", help="bounded directory inside the current Git repository")
     discover.add_argument("--plan", required=True, help="new external discovery-plan path")
     discover.set_defaults(func=run_source_discover)
+
+    extract = subcommands.add_parser(
+        "source-extract", help="extract explicit evidence markers without writing Wiki content"
+    )
+    extract.add_argument("source", help="one repository-local Markdown source file")
+    extract.add_argument("--plan", required=True, help="new external extraction-plan path")
+    extract.set_defaults(func=run_source_extract)
 
     ingest = subcommands.add_parser(
         "ingest", help="ingest curated source material into Wiki"

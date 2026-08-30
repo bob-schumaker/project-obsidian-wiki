@@ -105,6 +105,24 @@ obsidian-wiki source-discover ROOT --plan PLAN.json
 must be a new external path. The report is not an ingest plan and must be
 handled separately through the existing Feature 02 admission workflow.
 
+### obsidian-wiki-source-extract
+
+Produces a deterministic, read-only evidence-marker plan for one explicitly
+selected Markdown source.
+
+```bash
+obsidian-wiki source-extract SOURCE --plan PLAN.json
+```
+
+`SOURCE` must be one repository-local, non-symlink `.md` or `.markdown` file
+outside the generated wiki, no larger than 262144 bytes, valid UTF-8, and free
+of high-confidence secret-looking content. `PLAN` must be a new external path.
+The report contains only fixed explicit-marker kinds, literal values, source
+line locations, stable findings, and a source digest. It never writes the
+source, wiki, receipts, `index.md`, or `log.md`; it performs no model call,
+network access, semantic inference, or recursive scan. A later model-enrichment
+workflow requires a separately approved contract.
+
 ## Alias Skills
 
 - `$obsidian-wiki-init`
