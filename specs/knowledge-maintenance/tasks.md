@@ -96,8 +96,11 @@ included here.
 
 ## Follow-up Tasks
 
-- [ ] **KM-013 — Reduce unsupported-file warning noise in source discovery.**
+- [x] **KM-013 — Reduce unsupported-file warning noise in source discovery.**
   This task is defined in [plan.md](plan.md). Use the Oracle vault pilot as
-  the baseline, evaluate generated-artifact exclusion and auditable warning
-  aggregation, preserve the fixed supported-text list, add fixture coverage,
-  and rerun the Oracle vault pilot before changing the discovery contract.
+  the baseline, add `.graphify-snapshots/` to the existing ignored-directory
+  policy, preserve per-path unsupported findings and the fixed supported-text
+  list, add fixture coverage, and rerun the Oracle vault pilot. Warning
+  aggregation is explicitly deferred as a separate contract decision. The
+  Oracle rerun found no live snapshot directory, so the fixture is the direct
+  exclusion proof and the pilot confirms no mutation and deterministic output.

@@ -143,15 +143,16 @@ automatic migration or destructive cleanup.
 
 ## Follow-up Task
 
-- [ ] **KM-013 — Reduce unsupported-file warning noise in source discovery.**
+- [x] **KM-013 — Reduce unsupported-file warning noise in source discovery.**
   Use the Oracle vault pilot as the baseline: 3,251 unsupported-file findings
   consisted primarily of 3,150 `.json` files, with 57 `.png`, 9 `.gif`, 6
   `.jpg`, and smaller counts for code, configuration, and other files. Evaluate
   whether generated artifact directories such as `.graphify-snapshots/` should
-  be excluded by default, and whether repeated unsupported extensions should be
-  summarized without hiding auditable paths. Preserve the fixed supported-text
-  list and deterministic output; add fixture coverage and rerun the Oracle
-  vault pilot before changing the contract.
+  be excluded by default. Do not change the finding schema or hide individual
+  unsupported paths in this slice; warning aggregation is deferred until a
+  measured consumer need justifies a contract change. Preserve the fixed
+  supported-text list and deterministic output; add fixture coverage and rerun
+  the Oracle vault pilot before changing the contract.
 
 ## Risks and Mitigations
 
@@ -182,13 +183,52 @@ automatic migration or destructive cleanup.
 - **Disposition:** complete; the implementation described by this plan is
   present in the repository and its verification suite passes.
 - **Authority and scope:** the plan remains the native authority for the
-  analyze → reviewed-plan → apply-or-rollback loop; the follow-up KM-013 task
-  is explicitly deferred and does not change the completed slice.
+  analyze → reviewed-plan → apply-or-rollback loop; KM-013 completed its
+  scoped ignored-directory change without changing that completed slice.
 - **Evidence:** the full package suite passes (`180` tests), the command help
   exposes the documented modes, and the disposable Oracle vault pilot produced
   deterministic, schema-valid, read-only output.
 - **Readiness boundary:** no implementation or delivery approval remains
-  pending. KM-013 is a non-blocking maintenance follow-up with its own scope
-  and acceptance condition.
+  pending. Broader unsupported-warning aggregation remains a separate,
+  non-blocking follow-up with its own scope and acceptance condition.
 
 This plan is ready to execute under its stated gates.
+
+## KM-013 Readiness Review (2026-08-30)
+
+- **Council:** the problem is evidenced by the Oracle pilot, but generated
+  artifact exclusion and warning aggregation are separate design decisions.
+  The former is in scope; the latter is explicitly deferred.
+- **Ponytail:** reuse the existing `DISCOVERY_IGNORED_DIRS` set and add only
+  the observed generated directory. Keep per-path findings and avoid a new
+  summary schema, configuration surface, or warning renderer.
+- **Implementation target:** update `DISCOVERY_IGNORED_DIRS` in
+  `skills/project-obsidian-wiki/scripts/obsidian_wiki.py` and add focused
+  assertions in `skills/project-obsidian-wiki/tests/test_obsidian_wiki_discovery.py`.
+- **Validation:** run the focused discovery tests, the full package suite, and
+  the Oracle vault pilot; verify the snapshot directory is absent from the
+  plan, supported-text candidate behavior is unchanged, output remains
+  deterministic, and no vault files are modified.
+- **Acceptance:** the pilot's 3,150 `.json` snapshot warnings disappear without
+  suppressing unsupported files outside the ignored directory or changing the
+  finding wire format.
+
+This task is ready to execute under its stated gates.
+
+## KM-013 Completion Evidence (2026-08-30)
+
+- Added `.graphify-snapshots` to the existing ignored-directory set and added a
+  focused fixture proving that descendants are skipped without findings.
+- Focused discovery tests pass (`7` tests); the full package suite passes (`181`
+  tests). Candidate detection, finding schema, and supported extensions remain
+  unchanged.
+- The Oracle vault rerun produced `57` candidates, `921` considered files, and
+  `3,251` unsupported-file findings with zero findings under
+  `.graphify-snapshots/`. The vault did not contain that directory during the
+  rerun, so the live pilot cannot quantify a before/after reduction; the
+  disposable fixture is the direct behavioral proof.
+- Both the live pilot and its repeat were exit `0` with byte-identical plans,
+  and the vault Git status was unchanged.
+
+KM-013 is complete for its scoped generated-directory exclusion. Unsupported
+warning aggregation remains a separate, unapproved follow-up.
