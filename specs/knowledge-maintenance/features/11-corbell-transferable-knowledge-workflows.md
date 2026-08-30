@@ -100,7 +100,9 @@ active-vault scan, or unbounded traversal is introduced.
 
 ### B. Structured extraction profile
 
-Define an optional profile that surfaces, without asserting truth:
+The bounded first slice is defined by
+[Feature 11B](11b-deterministic-source-extraction-plan.md). It surfaces,
+without asserting truth:
 
 - decisions and alternatives;
 - rationale and constraints;
@@ -110,9 +112,11 @@ Define an optional profile that surfaces, without asserting truth:
 - affected concepts, entities, and systems; and
 - candidate flow steps or failure points.
 
-Extraction output is review input, not a generated concept. Deterministic
-extraction may use headings, frontmatter, explicit labels, and bounded
-patterns. Model output, if requested, is marked proposed until accepted.
+Extraction output is review input, not a generated concept. Feature 11B uses
+only its fixed headings, frontmatter, explicit-label vocabulary, limits, and
+line-location schema. Model output is not part of 11B; any later enrichment
+requires a separately approved child contract and remains marked proposed
+until accepted.
 
 ### C. Deterministic fallback and model enrichment
 

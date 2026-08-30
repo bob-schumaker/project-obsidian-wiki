@@ -51,11 +51,14 @@ item and separates shared constraints from independently reviewable features.
 16. [Corbell-Transferable Knowledge Workflows](features/11-corbell-transferable-knowledge-workflows.md)
     — proposed source admission, structured extraction, review artifacts,
     lifecycle, flow synthesis, relation, and review-prioritization concepts
-    adapted from a comparative Corbell review; only child 11A is currently
-    implementation-ready.
+    adapted from a comparative Corbell review; children 11A and 11B are
+    separately complete under their bounded specifications.
 17. [Deterministic Source-Discovery Plan](features/11a-deterministic-source-discovery-plan.md)
     — completed read-only candidate discovery that reuses Feature 02 admission
     and Feature 03 plan boundaries without creating receipts or wiki writes.
+18. [Deterministic Source-Extraction Plan](features/11b-deterministic-source-extraction-plan.md)
+    — completed model-free, read-only extraction of explicit evidence markers
+    from one repository-local Markdown source; see the pilot evidence.
 
 ## Supporting Analysis
 
@@ -93,12 +96,12 @@ item and separates shared constraints from independently reviewable features.
   evidence are complete.
 - **Completed:** Feature 10 has bounded implementation, passed package and
   disposable-pilot validation, and recorded promotion evidence.
-- **Proposed work:** Feature 11 remains a comparative roadmap; Feature 11A is
-  the separately reviewed and completed child. Features 11B–11G
-  remain proposals or deferred experiments and are not authorized by 11A.
-- **Readiness boundary:** 11A is complete under its own specification and
-  delivery handoff. The collection as a whole must not be treated as an
-  approval to implement any unapproved Feature 11 child.
+- **Proposed work:** Feature 11 remains a comparative roadmap. Features 11A
+  and 11B are separately reviewed and completed child specifications; 11C–11G remain
+  proposals or deferred experiments and are not authorized by 11B.
+- **Readiness boundary:** 11A and 11B are complete under their own
+  specifications and delivery handoffs. The collection as a whole must not
+  be treated as an approval to implement any unapproved Feature 11 child.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

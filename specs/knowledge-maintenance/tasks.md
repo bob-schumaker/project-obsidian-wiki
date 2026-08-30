@@ -232,9 +232,63 @@ Feature 11B–11G work.
   - Evidence: [feature-11a-pilot.md](evidence/feature-11a-pilot.md) records
     commands, results, limitations, and the promote recommendation.
 
+## Feature 11B Tasks — Deterministic Source-Extraction Plan
+
+These tasks implement the separately reviewed and
+implementation-ready child specification in
+`features/11b-deterministic-source-extraction-plan.md`. They are limited to
+the single-source, explicit-marker, read-only report contract. They do not
+authorize model calls, semantic inference, recursive discovery, wiki writes,
+receipts, index/log changes, or any Feature 11C–11G work.
+
+- [x] **F11B-T001 — Add extraction contract fixtures and tests.**
+  Add offline tests for every fixed label and signal, literal values and line
+  ranges, source-order and repeated-run determinism, duplicates, empty output,
+  fenced-code/list/indent exclusions, opening and unclosed frontmatter, item
+  and byte limits, and fixed finding/exit behavior.
+  - Spec: SE-004–SE-006 and the extraction output contract.
+  - Files: `skills/project-obsidian-wiki/tests/test_obsidian_wiki_extraction.py`.
+  - Depends on: none.
+  - Evidence: focused tests assert exact canonical JSON and safe diagnostics.
+
+- [x] **F11B-T002 — Implement the pure deterministic extractor and command.**
+  Reuse existing safe source-path, UTF-8, byte-limit, recovery, canonical JSON,
+  and no-replace plan helpers. Add the fixed signal parser, bounded item
+  handling, findings, `source-extract SOURCE --plan PLAN.json`, and its parser
+  dispatch without adding dependencies or a model boundary.
+  - Spec: SE-001–SE-010.
+  - Files: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`.
+  - Depends on: F11B-T001.
+  - Evidence: focused command and helper tests pass.
+
+- [x] **F11B-T003 — Document and verify the command surface.**
+  Add the authored command-reference entry and package-level regression checks
+  for help output, standard-library-only behavior, repo-local containment, and
+  the no-mutation boundary. Do not modify generated router output or global
+  skill state.
+  - Spec: implementation route and SE-001–SE-003, SE-008–SE-009.
+  - Files: `skills/project-obsidian-wiki/references/command-surface.md`,
+    package tests, and authored guidance only.
+  - Depends on: F11B-T002.
+  - Evidence: command reference, helper help, and package checks pass.
+
+- [x] **F11B-T004 — Run the disposable pilot and record promotion evidence.**
+  Run the full package suite and a temporary Git-repository pilot with
+  non-sensitive marked Markdown, unsupported/binary/invalid-UTF-8/oversized/
+  symlink sources, unsafe and existing report paths, incomplete recovery,
+  item-limit, repeated-run, and initialized-wiki no-mutation cases. Record
+  exact commands, statuses, hashes, deterministic bytes, limitations, and a
+  promote/hold recommendation in `evidence/feature-11b-pilot.md`.
+  - Spec: validation and pilot gate.
+  - Files: disposable repository during execution and
+    `specs/knowledge-maintenance/evidence/feature-11b-pilot.md`.
+  - Depends on: F11B-T003.
+  - Evidence: pilot report proves the stated gates before promotion.
+
 ## Review-to-Readiness and Delivery Audit (2026-08-30)
 
-The requested review used the architecture triad (Ada, Feynman, and Socrates)
+The requested review used fresh model dispatch across the architecture triad
+(Ada, Feynman, and Socrates)
 with the permitted sequential fallback because the session's independent
 subagent thread limit was reached. Ponytail reviewed each item for unnecessary
 scope. The Council and Ponytail findings were advisory inputs; the native task
@@ -261,8 +315,13 @@ state and recorded validation remain authoritative.
 | F11A-T003 | Ready; CLI, atomic plan, and failure contracts are explicit. | Delivered; valid, existing-plan, and recovery cases pass. |
 | F11A-T004 | Ready; authored command guidance and package validation are named. | Delivered; command reference and help surface expose `source-discover`. |
 | F11A-T005 | Ready; pilot cases and promotion evidence are explicit. | Delivered; disposable pilot passed and evidence is recorded. |
+| F11B-T001 | Ready; deterministic detector and malformed-input cases are explicit. | Delivered; 10 focused extraction tests pass. |
+| F11B-T002 | Ready; helper route, fixed schema, and no-mutation boundary are explicit. | Delivered; helper implementation and full suite pass. |
+| F11B-T003 | Ready; authored command guidance and package checks are named. | Delivered; command guidance and help verification pass. |
+| F11B-T004 | Ready; disposable pilot and promotion evidence are explicit. | Delivered; pilot passed and evidence is recorded. |
 
-No task has a remaining material readiness blocker. The historical tasks have
-no new mutation target to deliver; Features 10 and 11A were delivered under
-their stated helper, test, pilot, and evidence gates. This plan is ready to
-execute under its stated gates.
+No completed task has a remaining material readiness blocker. Features 10 and
+11A were delivered under their stated helper, test, pilot, and evidence gates.
+Feature 11B was delivered under
+`features/11b-deterministic-source-extraction-plan.md`; its implementation,
+tests, command guidance, pilot, and evidence gates passed.
