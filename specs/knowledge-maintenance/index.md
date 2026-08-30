@@ -45,17 +45,16 @@ item and separates shared constraints from independently reviewable features.
     — completed optional index-summary and source-kind authoring guidance from
     a comparative design review.
 15. [Agentmemory-Compatible Quality Enhancements](features/10-agentmemory-compatible-quality-enhancements.md)
-    — approved canonical freshness repair, offline query-packet regression
+    — completed canonical freshness repair, offline query-packet regression
     corpus, opt-in source-grounded quality contract v2, and read-only review
-    planning from a comparative design review; implementation is present and
-    promotion evidence remains pending.
+    planning from a comparative design review.
 16. [Corbell-Transferable Knowledge Workflows](features/11-corbell-transferable-knowledge-workflows.md)
     — proposed source admission, structured extraction, review artifacts,
     lifecycle, flow synthesis, relation, and review-prioritization concepts
     adapted from a comparative Corbell review; only child 11A is currently
     implementation-ready.
 17. [Deterministic Source-Discovery Plan](features/11a-deterministic-source-discovery-plan.md)
-    — implementation-ready read-only candidate discovery that reuses Feature 02 admission
+    — completed read-only candidate discovery that reuses Feature 02 admission
     and Feature 03 plan boundaries without creating receipts or wiki writes.
 
 ## Supporting Analysis
@@ -95,9 +94,9 @@ item and separates shared constraints from independently reviewable features.
 - **Completed:** Feature 10 has bounded implementation, passed package and
   disposable-pilot validation, and recorded promotion evidence.
 - **Proposed work:** Feature 11 remains a comparative roadmap; Feature 11A is
-  the separately reviewed and implementation-ready child. Features 11B–11G
+  the separately reviewed and completed child. Features 11B–11G
   remain proposals or deferred experiments and are not authorized by 11A.
-- **Readiness boundary:** 11A can proceed under its own specification and
+- **Readiness boundary:** 11A is complete under its own specification and
   delivery handoff. The collection as a whole must not be treated as an
   approval to implement any unapproved Feature 11 child.
 

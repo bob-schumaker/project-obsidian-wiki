@@ -160,6 +160,78 @@ of an existing target wiki or any Feature 11 work.
   - Evidence: [feature-10-pilot.md](evidence/feature-10-pilot.md), with
     synchronized Feature 10 status in the specification portfolio.
 
+## Feature 11A Tasks — Deterministic Source-Discovery Plan
+
+These tasks implement the separately approved and implementation-ready
+specification in
+`features/11a-deterministic-source-discovery-plan.md`. They are limited to
+read-only candidate discovery, its documented plan contract, tests, command
+guidance, and disposable-pilot evidence. They do not authorize source
+admission, ingest, wiki mutation, active-vault access, network access, or any
+Feature 11B–11G work.
+
+- [x] **F11A-T001 — Add source-discovery contract fixtures and tests.**
+  Add offline tests for candidate and non-candidate signals, normalized paths,
+  unique sorted signals, empty results, unsupported/binary/invalid-UTF-8/
+  symlink/special files, limits, unsafe roots and plan paths, existing plans,
+  recovery journals, no disclosure, count reconciliation, and deterministic
+  canonical JSON.
+  - Spec: SD-001–SD-012 and Feature 11A acceptance criteria.
+  - Files: `skills/project-obsidian-wiki/tests/test_obsidian_wiki_discovery.py`.
+  - Depends on: none.
+  - Evidence: 11 focused tests cover the contract; see
+    [feature-11a-pilot.md](evidence/feature-11a-pilot.md).
+
+- [x] **F11A-T002 — Implement pure bounded discovery primitives.**
+  Implement safe repository-relative path handling, bounded deterministic
+  traversal, ignored-directory and supported-extension filtering, UTF-8/
+  binary handling, the documented signal detectors, finding construction, and
+  canonical plan serialization without reading or writing wiki content.
+  - Spec: SD-003–SD-006, SD-010–SD-010c, SD-012.
+  - Files: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py` and the
+    dedicated discovery tests.
+  - Depends on: F11A-T001.
+  - Evidence: focused discovery tests pass; fixed limits, finding literals,
+    and count behavior are exercised by the focused suite.
+
+- [x] **F11A-T003 — Add the source-discover command and failure boundaries.**
+  Add `source-discover ROOT --plan PLAN.json` to the existing parser/dispatch
+  surface, enforce explicit bounded roots and external no-replace plan paths,
+  preserve exit/status and stdout/stderr contracts, and refuse unsafe or
+  incomplete-recovery states before writing a plan.
+  - Spec: SD-001–SD-004, SD-007–SD-009, and the output contract.
+  - Files: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`, parser
+    tests, and command-surface guidance.
+  - Depends on: F11A-T002.
+  - Evidence: command tests and the disposable pilot prove valid plans are
+    written without replacement and invalid-path cases leave no plan behind.
+
+- [x] **F11A-T004 — Document and integrate the command contract.**
+  Add the authored command-reference entry and package-level regression
+  coverage for help output, standard-library-only behavior, and the explicit
+  Feature 02 admission boundary. Do not modify generated router output or
+  global skill state.
+  - Spec: implementation gate and non-goals.
+  - Files: `skills/project-obsidian-wiki/references/command-surface.md`,
+    `skills/project-obsidian-wiki/tests/test_obsidian_wiki_package.py`, and
+    related authored guidance only.
+  - Depends on: F11A-T003.
+  - Evidence: command-reference entry, helper help output, focused tests, and
+    the full package suite expose the command without changing existing ones.
+
+- [x] **F11A-T005 — Run the disposable pilot and record evidence.**
+  Run the full package suite and a temporary Git-repository pilot covering a
+  candidate, non-candidate, symlink, invalid UTF-8, limit, existing-plan, and
+  recovery-journal case. Verify plan bytes, exit statuses, no-write behavior,
+  count reconciliation, deterministic reruns, safe diagnostics, and no files
+  left in this repository.
+  - Spec: Feature 11A validation route and acceptance criteria.
+  - Files: disposable repository only during execution; add
+    `specs/knowledge-maintenance/evidence/feature-11a-pilot.md` after review.
+  - Depends on: F11A-T004.
+  - Evidence: [feature-11a-pilot.md](evidence/feature-11a-pilot.md) records
+    commands, results, limitations, and the promote recommendation.
+
 ## Review-to-Readiness and Delivery Audit (2026-08-30)
 
 The requested review used the architecture triad (Ada, Feynman, and Socrates)
@@ -184,8 +256,13 @@ state and recorded validation remain authoritative.
 | F10-T002 | Ready; disposable, non-sensitive fixture boundary is explicit. | Delivered; pilot is passed and read-only. |
 | F10-T003 | Ready; compatibility outputs and command checks are named. | Delivered; repeated outputs are byte-identical. |
 | F10-T004 | Ready; evidence and status synchronization are named. | Delivered; promotion evidence is recorded and Feature 10 is complete. |
+| F11A-T001 | Ready; the contract is testable without external dependencies. | Delivered; 11 focused discovery tests pass. |
+| F11A-T002 | Ready; pure bounded traversal and detector boundaries are explicit. | Delivered; implementation and focused tests pass, including symlink rejection. |
+| F11A-T003 | Ready; CLI, atomic plan, and failure contracts are explicit. | Delivered; valid, existing-plan, and recovery cases pass. |
+| F11A-T004 | Ready; authored command guidance and package validation are named. | Delivered; command reference and help surface expose `source-discover`. |
+| F11A-T005 | Ready; pilot cases and promotion evidence are explicit. | Delivered; disposable pilot passed and evidence is recorded. |
 
 No task has a remaining material readiness blocker. The historical tasks have
-no new mutation target to deliver; Feature 10 was delivered under its stated
-helper, test, pilot, and evidence gates. This plan is ready to execute under
-its stated gates.
+no new mutation target to deliver; Features 10 and 11A were delivered under
+their stated helper, test, pilot, and evidence gates. This plan is ready to
+execute under its stated gates.

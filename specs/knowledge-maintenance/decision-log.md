@@ -62,3 +62,6 @@ created: 2026-07-17
   smoke checks on 2026-08-16; its remaining automation ideas are deferred.
 - Feature 10: implementation approved on 2026-08-16; helper/test implementation
   and disposable pilot/promotion evidence passed on 2026-08-30.
+- Feature 11A: bounded implementation, focused tests, command guidance, and
+  disposable pilot evidence passed on 2026-08-30. It remains read-only and
+  separate from Feature 02 admission and Feature 03 ingest planning.
