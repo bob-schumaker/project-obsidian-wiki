@@ -65,6 +65,9 @@ item and separates shared constraints from independently reviewable features.
 20. [Lifecycle Metadata and Human Gates](features/11d-lifecycle-metadata-and-human-gates.md)
     — completed additive lifecycle validation for authored concept and
     synthesis pages; see the pilot evidence.
+21. [Evidence-Labeled Flow Synthesis](features/11e-evidence-labeled-flow-synthesis.md)
+    — implementation-ready optional Markdown-native flow structure with
+    explicit evidence labels; implementation and pilot remain pending.
 
 ## Supporting Analysis
 
@@ -106,14 +109,15 @@ item and separates shared constraints from independently reviewable features.
   and 11B are separately reviewed and completed child specifications; 11C is
   now complete under its own bounded child specification. Feature 11D is now
   complete under its own bounded child specification, while
-  11E–11G remain proposals or deferred experiments and are not authorized by
-  11B or 11C.
+  11E is now implementation-ready under its own bounded child specification,
+  while 11F–11G remain proposals or deferred experiments and are not
+  authorized by 11B, 11C, or 11D.
 - **Readiness boundary:** 11A and 11B are complete under their own
   specifications and delivery handoffs. The collection as a whole must not
-  be treated as an approval to implement 11E–11G. Feature 11C was delivered
-  through its child specification, four task gates, and pilot evidence. Feature
-  11D was delivered through its child specification, four task gates, and
-  pilot evidence.
+  be treated as an approval to implement 11F–11G. Features 11C and 11D were
+  delivered through their child specifications, task gates, and pilot evidence.
+  Feature 11E may move to delivery only through its child specification, four
+  task gates, and pilot evidence.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

@@ -184,10 +184,12 @@ remain deferred beyond 11D v1.
 
 ### G. Flow-oriented synthesis
 
-When evidence describes a process, offer an optional structure covering actors,
-entry condition, ordered steps, dependencies/data, outcome, failure/recovery,
-and unresolved steps. It must not infer omitted steps. Each step is directly
-cited or labeled as inference/hypothesis under the applicable quality contract.
+Feature 11E defines the optional structure in
+[the child specification](11e-evidence-labeled-flow-synthesis.md). It covers
+actors, entry condition, ordered steps, dependencies/data, outcome,
+failure/recovery, and unresolved steps. It must not infer omitted steps. Each
+non-empty flow claim has an explicit `Evidence` label and `Basis` citation;
+direct evidence, inference, and hypothesis remain distinct.
 
 ### H. Change-coupling signals
 
@@ -236,7 +238,8 @@ This remains deferred pending history-input, privacy, and retention review.
    reports without body or wiki metadata rewrites; see the child spec.
 4. **11D — Lifecycle metadata:** additive, lint-validated states and
    human-approval gates; see the child spec.
-5. **11E — Flow template:** evidence-labeled process documentation.
+5. **11E — Flow template:** optional evidence-labeled process documentation;
+   see the child spec.
 6. **11F — Relation extensions:** only after a concrete use case and
    compatibility review.
 7. **11G — Change coupling:** deferred history-based prioritization experiment.

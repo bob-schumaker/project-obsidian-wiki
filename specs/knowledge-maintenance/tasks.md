@@ -1,6 +1,6 @@
 ---
 type: implementation-tasks
-status: complete
+status: active
 created: 2026-07-17
 ---
 
@@ -465,3 +465,68 @@ page migration, retention/ranking changes, or Feature 11E–11G work.
 | F11D-T002 | Ready; read-only validator and stable lint integration are bounded. | Delivered; implementation and lint compatibility pass. |
 | F11D-T003 | Ready; authored guidance and absent-field compatibility checks are named. | Delivered; command guidance and 203-test suite pass. |
 | F11D-T004 | Ready; state, malformed-input, and human-gate pilot evidence are explicit. | Delivered; pilot evidence records promotion recommendation. |
+
+## Feature 11E Tasks — Evidence-Labeled Flow Synthesis
+
+These tasks implement the separately reviewed and implementation-ready child
+specification in
+`features/11e-evidence-labeled-flow-synthesis.md`. They authorize only an
+optional Markdown-native synthesis template, authored guidance, focused tests,
+and disposable-pilot evidence. They do not authorize automatic flow inference,
+page generation, parser behavior, lifecycle/relation mutation, or Feature
+11F–11G work.
+
+- [x] **F11E-T001 — Add static flow-template and guidance contract tests.**
+  Assert the exact template/guidance headings and examples for direct,
+  inference, hypothesis, and unresolved content, plus legacy behavior and
+  init non-copy behavior. Do not add a parser or arbitrary-page validator.
+  - Spec: Feature 11E scope and artifact contract.
+  - Route: `delivery-and-change:documentation-authoring` with the repository’s
+    standard-library `unittest` suite.
+  - Files: `skills/project-obsidian-wiki/tests/test_obsidian_wiki_flow_synthesis.py`.
+  - Depends on: none.
+  - Validation: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s
+    skills/project-obsidian-wiki/tests -p 'test_obsidian_wiki_flow_synthesis.py'`.
+  - Acceptance: static artifact assertions distinguish direct evidence from
+    inference and hypothesis without automatic authorship or mutation.
+
+- [x] **F11E-T002 — Add the optional flow-synthesis template.**
+  Add one non-init-scaffolded template asset with actors, entry condition,
+  ordered steps, dependencies/data, outcome, failure/recovery, and unresolved
+  steps. Keep the template Markdown-native and free of asserted facts.
+  - Spec: Feature 11E artifact contract and mutation boundary.
+  - Files: `skills/project-obsidian-wiki/assets/templates/obsidian-wiki/meta/flow-synthesis.md`.
+  - Depends on: F11E-T001.
+  - Evidence: focused tests prove template structure and init non-copy behavior.
+
+- [x] **F11E-T003 — Add and verify flow authoring guidance.**
+  Add the named guidance reference for evidence labels, basis wikilinks,
+  recommended steps, unresolved work, and the no-inference boundary. Verify
+  existing scaffolds and package behavior remain unchanged.
+  - Spec: Feature 11E implementation route and validation contract.
+  - Files: `skills/project-obsidian-wiki/references/flow-synthesis.md` and
+    the optional template asset.
+  - Depends on: F11E-T002.
+  - Evidence: guidance checks, `--help`, `init --dry-run`, and the full package
+    suite pass.
+
+- [x] **F11E-T004 — Run the static disposable pilot and record evidence.**
+  Initialize a temporary repository, manually copy the optional template,
+  author one synthesis flow with source links and mixed evidence labels, run
+  only `lint`, `lint --json`, and `query --json`, and verify page/index/log/
+  receipt/whole-wiki hashes remain unchanged. Record commands, statuses, and
+  the no-inference/no-automatic-authorship result in
+  `evidence/feature-11e-pilot.md`.
+  - Spec: Feature 11E validation and pilot gate.
+  - Files: disposable repository during execution and the pilot evidence file.
+  - Depends on: F11E-T003.
+  - Evidence: pilot records no inferred or automatically authored step.
+
+## Feature 11E Readiness Audit (2026-08-30)
+
+| Task | Review disposition | Delivery disposition |
+| --- | --- | --- |
+| F11E-T001 | Ready after review repair; static artifact assertions and non-parser boundary are explicit. | Delivered; focused contract suite passes 2 tests. |
+| F11E-T002 | Ready; optional template scope and non-init boundary are explicit. | Delivered; template is present and excluded from init scaffolding. |
+| F11E-T003 | Ready after review repair; exact guidance path and checks are named. | Delivered; guidance, helper checks, and 205-test suite pass. |
+| F11E-T004 | Ready after review repair; exact read-only commands and hash evidence are named. | Delivered; [pilot evidence](evidence/feature-11e-pilot.md) passes no-mutation gate. |
