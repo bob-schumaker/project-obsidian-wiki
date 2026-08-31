@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: implementation-ready
+status: complete
 priority: must
 created: 2026-08-30
 reviewed: 2026-08-30
@@ -176,5 +176,12 @@ Reviewed on 2026-08-30 against the repository's SDD specification and task
 gates. Requirements PW-001–PW-005 have observable acceptance criteria and are
 mapped to ordered, verifiable tasks. The only environment-dependent action is
 the existing router-packager launcher; it is isolated as an explicit F12-T003
-prerequisite and stop condition. Feature 12 is implementation-ready, but no
-implementation begins until a task is selected.
+prerequisite and stop condition. Feature 12 was implementation-ready before
+selection and is now delivered under the recorded task gates.
+
+## Delivery record
+
+Completed on 2026-08-30. The canonical source, router catalogs, source
+projection, and rendered local package all use `project-wiki` at version
+`0.2.0`. The release-validation evidence is recorded in
+[`feature-12-skill-namespace.md`](../evidence/feature-12-skill-namespace.md).

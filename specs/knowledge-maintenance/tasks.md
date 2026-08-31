@@ -585,7 +585,7 @@ package-identity rename, not a change to global Obsidian tools or generated
   - Evidence: 205 renamed package tests passed on 2026-08-30. The bounded
     legacy-name scan found only preserved managed-guidance delimiters.
 
-- [ ] **F12-T003 — Update source router metadata and regenerate the package.**
+- [x] **F12-T003 — Update source router metadata and regenerate the package.**
   Change the projection builder plus router/cohort/invocation identifiers and
   branding to `project-wiki`; advance the source package version to `0.2.0`;
   rebuild the generated router package through the existing builder; and verify
@@ -612,8 +612,12 @@ package-identity rename, not a change to global Obsidian tools or generated
     rendered `project-obsidian-wiki` package. F12-T003 stopped without
     overwriting, deleting, moving, or reusing either root; their disposition
     needs separate authorization.
+  - Delivery evidence: the user separately authorized removal of the two
+    ignored generated roots. The rebuilt source receipt has 24 entries, and
+    router-packager `plan` and `apply` rendered `.router-plugin/project-wiki`
+    at version `0.2.0` with exactly the five canonical skill IDs.
 
-- [ ] **F12-T004 — Record release validation and migration boundary.**
+- [x] **F12-T004 — Record release validation and migration boundary.**
   Add a concise active migration note: install `project-wiki` through the
   packaged-plugin manager, leave an older installed package untouched, and
   remove it only through a separately confirmed manager action. Run the full
@@ -628,6 +632,7 @@ package-identity rename, not a change to global Obsidian tools or generated
     acceptance criterion 5; record the exact resolved router-packager `plan`
     and `apply` commands and their roster/manifest inspection results in the
     evidence file.
+  - Evidence: [feature-12-skill-namespace.md](evidence/feature-12-skill-namespace.md).
 
 ## Feature 12 Review-to-Readiness Audit (2026-08-30)
 

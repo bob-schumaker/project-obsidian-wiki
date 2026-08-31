@@ -124,9 +124,9 @@ item and separates shared constraints from independently reviewable features.
   delivered through their child specifications, task gates, and pilot evidence.
   Feature 11E was delivered through its child specification, four task gates,
   and pilot evidence.
-- **Implementation-ready:** Feature 12 defines a clean `project-wiki*`
-  package-namespace rename. It is not implementation authorization and does
-  not alter the historical records in this portfolio.
+- **Completed:** Feature 12 delivered the clean `project-wiki*` package-namespace
+  rename, with source and local rendered-package evidence. Historical portfolio
+  records remain unchanged.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

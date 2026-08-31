@@ -5,7 +5,7 @@ tags:
 date_updated: 2026-07-09
 ---
 
-# Project Obsidian Wiki Log
+# Project Wiki Log
 
 Use this page for durable wiki maintenance notes and query history that should remain useful after the current task ends.
 

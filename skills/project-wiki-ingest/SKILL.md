@@ -20,6 +20,6 @@ When invoked:
 9. Run ingest with `--quiet` unless the user requested a progress report; errors and decision-relevant results remain visible.
 10. Update `<git-root>/<project-name>-llm-wki/index.md` when page coverage changes and append `<git-root>/<project-name>-llm-wki/log.md`.
 
-Never write generated wiki updates to the active/default Obsidian vault. Project Obsidian Wiki operations are repo-local.
+Never write generated wiki updates to the active/default Obsidian vault. Project Wiki operations are repo-local.
 
 Never store full transcripts, full logs, dumps, secrets, private data, active task state, execution checkpoints, or large unreviewed raw material.

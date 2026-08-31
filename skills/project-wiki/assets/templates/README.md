@@ -1,8 +1,8 @@
-# Project Obsidian Wiki Templates
+# Project Wiki Templates
 
 ## Inventory
 
-This directory contains the inspectable default template assets used by `obsidian-wiki init`.
+This directory contains the inspectable default template assets used by `project-wiki init`.
 
 - `obsidian-wiki/README.md` - wiki purpose and durable knowledge boundaries.
 - `obsidian-wiki/AGENTS.md` - agent-facing rules for reading and trusting the wiki.
@@ -13,9 +13,9 @@ This directory contains the inspectable default template assets used by `obsidia
 
 ## Ownership
 
-The Project Obsidian Wiki package owns these default `<git-root>/<project-name>-llm-wki/` skeleton templates and idempotent init behavior.
+The Project Wiki package owns these default `<git-root>/<project-name>-llm-wki/` skeleton templates and idempotent init behavior.
 
-Template changes must stay inside the Project Obsidian Wiki package boundary unless a later plan explicitly adds target-vault initialization behavior.
+Template changes must stay inside the Project Wiki package boundary unless a later plan explicitly adds target-vault initialization behavior.
 
 ## Template Safety Rules
 

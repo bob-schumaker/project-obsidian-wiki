@@ -2793,7 +2793,7 @@ def run_ingest(args) -> int:
         return 2
     if args.preserve_raw:
         print(
-            "Raw preservation is not supported by Project Obsidian Wiki. "
+            "Raw preservation is not supported by Project Wiki. "
             f"Keep raw sources immutable outside {WIKI_ROOT}/ and ingest curated summaries or notes."
         )
         return 2
@@ -3516,7 +3516,7 @@ def run_source_discover(args) -> int:
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="project-wiki",
-        description="Repo-local Wiki helper for Project Obsidian Wiki",
+        description="Repo-local Wiki helper for Project Wiki",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=textwrap.dedent(
             """\

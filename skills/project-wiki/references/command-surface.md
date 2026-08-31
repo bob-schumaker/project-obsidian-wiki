@@ -33,8 +33,8 @@ bootstrap, direct-skill migration, cleanup, restore, or recovery command.
 Creates the focused wiki scaffold and reports only repo-local changes.
 
 ```bash
-obsidian-wiki init
-obsidian-wiki init --dry-run
+project-wiki init
+project-wiki init --dry-run
 ```
 
 Init does not edit `AGENTS.md` or `AGENTS.local.md`. Use
@@ -47,10 +47,10 @@ Runs read-only structural, freshness, safety, quality-metadata, orphan-page,
 and duplicate-name checks.
 
 ```bash
-obsidian-wiki lint
-obsidian-wiki lint --json
-obsidian-wiki lint --review-plan
-obsidian-wiki lint --json --review-plan
+project-wiki lint
+project-wiki lint --json
+project-wiki lint --review-plan
+project-wiki lint --json --review-plan
 ```
 
 Broken wikilinks are errors; warning-only findings exit zero. `--review-plan`
@@ -63,11 +63,11 @@ Prepares an index-first support packet and can append bounded query history
 after the agent answers.
 
 ```bash
-obsidian-wiki query QUESTION
-obsidian-wiki query QUESTION --json
-obsidian-wiki query QUESTION --json --evidence --consulted concepts/ideas
-obsidian-wiki query QUESTION --consulted PAGE --key-insight TEXT
-obsidian-wiki query QUESTION --not-covered --suggest-source TEXT
+project-wiki query QUESTION
+project-wiki query QUESTION --json
+project-wiki query QUESTION --json --evidence --consulted concepts/ideas
+project-wiki query QUESTION --consulted PAGE --key-insight TEXT
+project-wiki query QUESTION --not-covered --suggest-source TEXT
 ```
 
 `--evidence` is read-only unless combined with an existing explicit query-history
@@ -82,36 +82,36 @@ manual authoring aid and is never copied by init or read by the helper.
 Updates curated wiki content from de-secreted source notes.
 
 ```bash
-obsidian-wiki ingest --text TEXT --title TITLE --target-page PAGE --key-idea TEXT
-obsidian-wiki ingest --analyze --plan PATH --effective-date YYYY-MM-DD --text TEXT --title TITLE --target-page PAGE --key-idea TEXT
-obsidian-wiki ingest --apply --plan PATH
-obsidian-wiki ingest --recover --rollback
+project-wiki ingest --text TEXT --title TITLE --target-page PAGE --key-idea TEXT
+project-wiki ingest --analyze --plan PATH --effective-date YYYY-MM-DD --text TEXT --title TITLE --target-page PAGE --key-idea TEXT
+project-wiki ingest --apply --plan PATH
+project-wiki ingest --recover --rollback
 ```
 
 `--analyze` writes an external plan without mutating the wiki. `--apply`
 validates the plan digest, bytes, paths, and target pre-states before writing.
 Raw sources remain immutable outside the generated wiki.
 
-### obsidian-wiki-source-discover
+### project-wiki-source-discover
 
 Produces a deterministic, read-only candidate report without creating wiki
 pages, receipts, index entries, or log entries.
 
 ```bash
-obsidian-wiki source-discover ROOT --plan PLAN.json
+project-wiki source-discover ROOT --plan PLAN.json
 ```
 
 `ROOT` must be a bounded directory inside the current Git repository. `PLAN`
 must be a new external path. The report is not an ingest plan and must be
 handled separately through the existing Feature 02 admission workflow.
 
-### obsidian-wiki-source-extract
+### project-wiki-source-extract
 
 Produces a deterministic, read-only evidence-marker plan for one explicitly
 selected Markdown source.
 
 ```bash
-obsidian-wiki source-extract SOURCE --plan PLAN.json
+project-wiki source-extract SOURCE --plan PLAN.json
 ```
 
 `SOURCE` must be one repository-local, non-symlink `.md` or `.markdown` file
@@ -123,13 +123,13 @@ source, wiki, receipts, `index.md`, or `log.md`; it performs no model call,
 network access, semantic inference, or recursive scan. A later model-enrichment
 workflow requires a separately approved contract.
 
-### obsidian-wiki-review-artifact
+### project-wiki-review-artifact
 
 Writes one deterministic, external review artifact for an existing authored
 concept or synthesis page.
 
 ```bash
-obsidian-wiki review-artifact PAGE --report REPORT.json --as-of YYYY-MM-DD
+project-wiki review-artifact PAGE --report REPORT.json --as-of YYYY-MM-DD
 ```
 
 `PAGE` must be one existing, regular, non-symlink Markdown file below
@@ -145,7 +145,7 @@ wiki file, and performs no model, network, or semantic inference.
 
 Concept and synthesis pages may optionally declare one author-managed
 frontmatter state: `draft`, `review-needed`, `accepted`, or `superseded`.
-`obsidian-wiki lint` validates the scalar and reports malformed or out-of-scope
+`project-wiki lint` validates the scalar and reports malformed or out-of-scope
 declarations. There is intentionally no lifecycle setter or transition command:
 automation never sets `accepted` or `superseded`, and the field remains separate
 from confidence, human review, and typed relations.

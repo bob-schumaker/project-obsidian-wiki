@@ -1,6 +1,6 @@
 # Memory Bank
 
-This directory holds durable context for maintaining the Project Obsidian Wiki package. It is separate from generated `<project-name>-llm-wki/` vaults created by the package.
+This directory holds durable context for maintaining the Project Wiki package. It is separate from generated `<project-name>-llm-wki/` vaults created by the package.
 
 ## Core Files
 

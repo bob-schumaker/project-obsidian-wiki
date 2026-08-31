@@ -5,7 +5,7 @@ tags:
 date_updated: 2026-07-09
 ---
 
-# Project Obsidian Wiki Index
+# Project Wiki Index
 
 Start here before using other `Wiki/` pages.
 

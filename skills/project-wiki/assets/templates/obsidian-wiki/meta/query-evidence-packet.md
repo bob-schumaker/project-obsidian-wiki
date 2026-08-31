@@ -14,7 +14,7 @@ date_updated: YYYY-MM-DD
 ## Evidence
 
 - Cite each consulted page with an ordinary `[[wikilink]]`.
-- When using `obsidian-wiki query --evidence`, record the matching page digest
+- When using `project-wiki query --evidence`, record the matching page digest
   beside the citation if a reviewer needs to compare the current file bytes.
 
 ## Inference

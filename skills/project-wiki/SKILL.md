@@ -22,7 +22,7 @@ Use the global Obsidian skills only for live Obsidian reads or source discovery:
 - `obsidian-note` for note reads, searches, creates, appends, moves, and opens.
 - `obsidian-vault-health` for read-only structural health reports before repairs.
 
-All Project Obsidian Wiki operations are repo-local. The helper always resolves the current Git root and reads or writes only `<git-root>/<project-name>-llm-wki`. It must not target the active/default Obsidian vault or an arbitrary vault path.
+All Project Wiki operations are repo-local. The helper always resolves the current Git root and reads or writes only `<git-root>/<project-name>-llm-wki`. It must not target the active/default Obsidian vault or an arbitrary vault path.
 
 Raw sources outside `<git-root>/<project-name>-llm-wki/` are immutable. Read them completely when ingesting, but do not modify them as part of wiki maintenance.
 
@@ -104,7 +104,7 @@ assets**, or equivalent wording, copy this complete bundle:
 Update the repo-local wiki's `index.md` and `log.md` for every optional-asset
 copy. Do not add an optional asset by default.
 
-Use `obsidian-wiki init --dry-run` to preview the repo-local scaffold without writing.
+Use `project-wiki init --dry-run` to preview the repo-local scaffold without writing.
 
 Use the bundled `assets/templates/AGENTS.local.project-wiki.md` as the guidance block input to `agents-local-guidance`. Preview its manager operation, inspect the plan, and then apply it.
 

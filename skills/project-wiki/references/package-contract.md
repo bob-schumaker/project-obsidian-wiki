@@ -33,7 +33,7 @@ actions.
 
 ## Repo Boundary
 
-Project Obsidian Wiki mutation happens only through `obsidian-wiki init`,
+Project Wiki mutation happens only through `project-wiki init`,
 `lint`, `query`, or `ingest` modes run from inside the intended Git repository.
 The helper resolves the Git root and operates only under
 `<git-root>/<project-name>-llm-wki`.

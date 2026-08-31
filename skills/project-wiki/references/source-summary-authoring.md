@@ -1,7 +1,7 @@
 # Source-Summary Authoring
 
 Use this guide when authoring optional `tldr` or `source_kind` frontmatter in
-a Project Obsidian Wiki. These are authoring conventions only: the helper does
+a Project Wiki. These are authoring conventions only: the helper does
 not parse, validate, generate, normalize, query, or synchronize either field.
 Absent and unrecognized values remain compatible with existing wikis.
 

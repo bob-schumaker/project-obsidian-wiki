@@ -35,6 +35,13 @@ files are the reviewed source of truth. An operator uses Codex's packaged
 plugin manager to register, install, update, or remove the rendered package;
 these lifecycle actions remain separate from normal wiki operations.
 
+### Namespace migration
+
+Install `project-wiki` through the packaged-plugin manager. Leave any older
+installed Project Obsidian Wiki package untouched; remove it only through a
+separately confirmed manager action. This source package does not install,
+update, or remove global Codex plugins.
+
 ## Quick Start
 
 Inside the intended Git repository:
@@ -110,7 +117,7 @@ For image durability in source vaults, configure the source vault's attachment f
 
 ## User Lifecycle Guide
 
-Project Obsidian Wiki is a durable knowledge layer for a Git repository, not a
+Project Wiki is a durable knowledge layer for a Git repository, not a
 second place to keep task notes, raw captures, or private operational data. The
 useful rhythm is: establish the layer once, add only curated knowledge as it
 becomes durable, use it index-first, and review it before it becomes stale.
@@ -132,7 +139,7 @@ the generated `README.md`, `index.md`, and `log.md` before adding content.
 
 For a team that wants agents to follow the wiki protocol automatically, use
 `agents-local-guidance` with the supplied marker template to add the managed
-Project Obsidian Wiki block to the repository's `AGENTS.local.md`. Review the
+Project Wiki block to the repository's `AGENTS.local.md`. Review the
 manager's plan before applying it. This is the one-time automation that makes
 the index-first and mutation-log rules available to future agent sessions;
 initialization itself never edits repository instructions.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Project Obsidian Wiki is a reusable Codex skill package that creates and maintains an LLM-generated, repo-local `<project-name>-llm-wki/` knowledge layer for a Git repository.
+Project Wiki is a reusable Codex skill package that creates and maintains an LLM-generated, repo-local `<project-name>-llm-wki/` knowledge layer for a Git repository.
 
 ## Scope
 

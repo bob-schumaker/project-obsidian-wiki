@@ -2,7 +2,7 @@
 
 ## Working
 
-- The repository contains the reusable Project Obsidian Wiki skill package, helper, templates, references, and unit tests.
+- The repository contains the reusable Project Wiki skill package, helper, templates, references, and unit tests.
 - A durable memory bank now records observed project context.
 - Curated Graphify routing includes reviewed work items and excludes generated
   graph state; it also includes `specs/`. Local instructions define GitNexus

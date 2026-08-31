@@ -11,11 +11,11 @@ import shutil
 
 
 RUNTIME_SKILLS = (
-    "project-obsidian-wiki",
-    "obsidian-wiki-init",
-    "obsidian-wiki-lint",
-    "obsidian-wiki-query",
-    "obsidian-wiki-ingest",
+    "project-wiki",
+    "project-wiki-init",
+    "project-wiki-lint",
+    "project-wiki-query",
+    "project-wiki-ingest",
 )
 MAIN_SUPPORT_DIRECTORIES = ("assets", "references", "scripts")
 PROJECTION_RECEIPT = ".router-source-projection.json"
@@ -63,7 +63,7 @@ def projection_entries(destination: pathlib.Path) -> list[dict[str, str]]:
         )
     if not entries:
         raise ValueError("router source projection contains no files")
-    return entries
+    return sorted(entries, key=lambda entry: entry["canonical_path"])
 
 
 def write_projection_receipt(root: pathlib.Path, destination: pathlib.Path) -> None:
@@ -94,7 +94,7 @@ def build(output: pathlib.Path) -> None:
             raise ValueError(f"canonical skill is missing SKILL.md: {skill}")
         target.mkdir(parents=True)
         shutil.copy2(source / "SKILL.md", target / "SKILL.md")
-        if skill != "project-obsidian-wiki":
+        if skill != "project-wiki":
             continue
         for directory in MAIN_SUPPORT_DIRECTORIES:
             shutil.copytree(source / directory, target / directory)

@@ -5,7 +5,7 @@ tags:
 date_updated: 2026-08-16
 ---
 
-# Project Obsidian Wiki
+# Project Wiki
 
 ## Purpose
 
@@ -45,7 +45,7 @@ or explicitly record that none are known yet.
 
 Generated pages may use an optional `tldr` for concise selection context.
 Source-summary pages may also use an optional `source_kind` describing the
-source form. Neither field is generated or interpreted by `obsidian-wiki init`.
+source form. Neither field is generated or interpreted by `project-wiki init`.
 When operating through the packaged wiki skill, consult its source-summary
 authoring guide; it is part of the skill package, not this initialized wiki.
 
@@ -77,7 +77,7 @@ block fragments, embeds, or other predicates.
 
 The packaged `dashboard.base`, `research-policy.md`, and
 `query-evidence-packet.md` templates are optional. They are not copied by
-`obsidian-wiki init`.
+`project-wiki init`.
 
 When adding all optional components or assets, copy all three files from the
 package's meta template directory into this wiki's `meta/` directory. For a
@@ -87,4 +87,4 @@ claims/evidence/inference record.
 
 After copying any optional asset, update `index.md` and `log.md`. The helper
 never reads or executes the dashboard or research-policy templates, and
-`obsidian-wiki query --evidence` neither writes nor parses the evidence packet.
+`project-wiki query --evidence` neither writes nor parses the evidence packet.

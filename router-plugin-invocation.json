@@ -7,18 +7,18 @@
   "source_projection_receipt": ".router-plugin-source/.router-source-projection.json",
   "cohort_catalog_path": "router-plugin-cohorts.yaml",
   "router_catalog_path": "router-plugin-routers.yaml",
-  "cohort_id": "project-obsidian-wiki",
-  "output_root": ".router-plugin/project-obsidian-wiki",
-  "display_name_override": "Project Obsidian Wiki",
-  "plugin_slug_override": "project-obsidian-wiki",
-  "surface_id_override": "project-obsidian-wiki",
+  "cohort_id": "project-wiki",
+  "output_root": ".router-plugin/project-wiki",
+  "display_name_override": "Project Wiki",
+  "plugin_slug_override": "project-wiki",
+  "surface_id_override": "project-wiki",
   "branding_asset_overrides": {
-    "logo": "assets/project-obsidian-wiki-icon.png",
-    "dark_logo": "assets/project-obsidian-wiki-icon.png",
-    "composer_icon": "assets/project-obsidian-wiki-icon.png"
+    "logo": "assets/project-wiki-icon.png",
+    "dark_logo": "assets/project-wiki-icon.png",
+    "composer_icon": "assets/project-wiki-icon.png"
   },
   "publication": {
     "category": "Productivity"
   },
-  "version_override": "0.1.2"
+  "version_override": "0.2.0"
 }

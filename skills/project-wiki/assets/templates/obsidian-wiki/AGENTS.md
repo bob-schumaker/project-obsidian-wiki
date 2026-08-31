@@ -5,7 +5,7 @@ tags:
 date_updated: 2026-07-09
 ---
 
-# Project Obsidian Wiki Agent Notes
+# Project Wiki Agent Notes
 
 Read `Wiki/index.md` before answering from or changing generated wiki pages.
 
