@@ -51,8 +51,8 @@ item and separates shared constraints from independently reviewable features.
 16. [Corbell-Transferable Knowledge Workflows](features/11-corbell-transferable-knowledge-workflows.md)
     — proposed source admission, structured extraction, review artifacts,
     lifecycle, flow synthesis, relation, and review-prioritization concepts
-    adapted from a comparative Corbell review; children 11A and 11B are
-    separately complete under their bounded specifications.
+    adapted from a comparative Corbell review; children 11A–11E are complete
+    under their bounded specifications, 11F is rejected, and 11G is deferred.
 17. [Deterministic Source-Discovery Plan](features/11a-deterministic-source-discovery-plan.md)
     — completed read-only candidate discovery that reuses Feature 02 admission
     and Feature 03 plan boundaries without creating receipts or wiki writes.
@@ -66,8 +66,11 @@ item and separates shared constraints from independently reviewable features.
     — completed additive lifecycle validation for authored concept and
     synthesis pages; see the pilot evidence.
 21. [Evidence-Labeled Flow Synthesis](features/11e-evidence-labeled-flow-synthesis.md)
-    — implementation-ready optional Markdown-native flow structure with
-    explicit evidence labels; implementation and pilot remain pending.
+    — completed optional Markdown-native flow structure with explicit evidence
+    labels; see the pilot evidence.
+22. **Feature 11F — Relation Extensions** — rejected by the user on 2026-08-30;
+    no corpus improvement case was identified, so no child specification or
+    implementation is authorized.
 
 ## Supporting Analysis
 
@@ -109,15 +112,15 @@ item and separates shared constraints from independently reviewable features.
   and 11B are separately reviewed and completed child specifications; 11C is
   now complete under its own bounded child specification. Feature 11D is now
   complete under its own bounded child specification, while
-  11E is now implementation-ready under its own bounded child specification,
-  while 11F–11G remain proposals or deferred experiments and are not
+  11E is complete under its own bounded child specification. Feature 11F is
+  rejected and Feature 11G remains a deferred experiment; neither is
   authorized by 11B, 11C, or 11D.
 - **Readiness boundary:** 11A and 11B are complete under their own
   specifications and delivery handoffs. The collection as a whole must not
-  be treated as an approval to implement 11F–11G. Features 11C and 11D were
+  be treated as an approval to implement 11F or 11G. Features 11C and 11D were
   delivered through their child specifications, task gates, and pilot evidence.
-  Feature 11E may move to delivery only through its child specification, four
-  task gates, and pilot evidence.
+  Feature 11E was delivered through its child specification, four task gates,
+  and pilot evidence.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

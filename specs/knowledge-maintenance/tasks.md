@@ -530,3 +530,12 @@ page generation, parser behavior, lifecycle/relation mutation, or Feature
 | F11E-T002 | Ready; optional template scope and non-init boundary are explicit. | Delivered; template is present and excluded from init scaffolding. |
 | F11E-T003 | Ready after review repair; exact guidance path and checks are named. | Delivered; guidance, helper checks, and 205-test suite pass. |
 | F11E-T004 | Ready after review repair; exact read-only commands and hash evidence are named. | Delivered; [pilot evidence](evidence/feature-11e-pilot.md) passes no-mutation gate. |
+
+## Feature 11F–11G Dispositions
+
+- **Feature 11F — Relation extensions:** rejected by the user on 2026-08-30;
+  no corpus improvement case was identified, so no child specification or
+  implementation is authorized.
+- **Feature 11G — Change coupling:** deferred; it requires separate review of
+  history input, privacy, retention, and compatibility before any specification
+  or implementation is authorized.

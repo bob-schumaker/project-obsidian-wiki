@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: implementation-ready
+status: complete
 priority: should
 created: 2026-08-30
 depends_on:
@@ -169,12 +169,13 @@ and all wiki Markdown files, plus the absence of model or network calls, in
 `evidence/feature-11e-pilot.md`. The pilot does not test parsing or automatic
 authorship.
 
-## Delivery handoff
+## Delivery record
 
-Deliver the four F11E tasks in order through
-`delivery-and-change:documentation-authoring`. The implementation target is
+The four F11E tasks were delivered in order through
+`delivery-and-change:documentation-authoring`. The delivered implementation is
 the optional template, authored guidance, focused tests, and disposable-pilot
-evidence. Promotion requires the full package suite and explicit proof that no
-step was inferred or automatically authored.
+evidence. The full package suite passed, and the pilot records that no step was
+inferred or automatically authored.
 
-This plan is ready to execute under its stated gates.
+This plan was implementation-ready and has now been delivered under its stated
+gates.

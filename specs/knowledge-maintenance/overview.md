@@ -58,8 +58,8 @@ plan-before-apply ingest workflow to the repo-local generated wiki.
                                                                   │                           │
                                                                   │                           └── 09 LLM Wikid-Compatible Guidance
                                                                   │
-                                                                  └── 10 Agentmemory-Compatible Quality Enhancements (approved;
-                                                                      implementation evidence present, promotion pending;
+                                                                  └── 10 Agentmemory-Compatible Quality Enhancements (complete;
+                                                                      implementation and promotion evidence present;
                                                                       depends on 06, 07, and 08)
 ```
 

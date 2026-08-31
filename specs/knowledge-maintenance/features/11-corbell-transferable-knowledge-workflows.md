@@ -240,13 +240,13 @@ This remains deferred pending history-input, privacy, and retention review.
    human-approval gates; see the child spec.
 5. **11E — Flow template:** optional evidence-labeled process documentation;
    see the child spec.
-6. **11F — Relation extensions:** only after a concrete use case and
-   compatibility review.
+6. **11F — Relation extensions:** rejected by the user on 2026-08-30 because
+   no corpus improvement case was identified; do not implement.
 7. **11G — Change coupling:** deferred history-based prioritization experiment.
 
 11A and 11B are recommended first. 11C can reuse Feature 10’s quality and
-review-plan machinery. 11F and 11G should remain separate because they expand
-the metadata, evidence, privacy, and compatibility surfaces.
+review-plan machinery. 11G remains deferred because it would expand the
+history, privacy, and compatibility surfaces.
 
 ## Acceptance criteria
 

@@ -40,6 +40,10 @@ created: 2026-07-17
   present. It does not
   authorize a runtime memory system, automatic retention, semantic evaluation,
   or target-wiki migration.
+- 2026-08-30 — Features 11A–11E were approved and delivered as separately
+  bounded child slices with focused validation and disposable-pilot evidence.
+  Feature 11F was rejected because no corpus improvement case was identified;
+  Feature 11G remains deferred.
 
 ## Rejected Options
 
@@ -65,3 +69,16 @@ created: 2026-07-17
 - Feature 11A: bounded implementation, focused tests, command guidance, and
   disposable pilot evidence passed on 2026-08-30. It remains read-only and
   separate from Feature 02 admission and Feature 03 ingest planning.
+- Feature 11B: bounded implementation, focused tests, command guidance, and
+  disposable pilot evidence passed on 2026-08-30. It remains model-free and
+  read-only.
+- Feature 11C: bounded implementation, focused tests, command guidance, and
+  disposable pilot evidence passed on 2026-08-30. It remains an external,
+  read-only review artifact.
+- Feature 11D: bounded implementation, focused tests, command guidance, and
+  disposable pilot evidence passed on 2026-08-30. It remains validation-only
+  with human lifecycle gates.
+- Feature 11E: bounded template, guidance, focused tests, and disposable pilot
+  evidence passed on 2026-08-30. It remains optional, static, and human-authored.
+- Feature 11F: rejected on 2026-08-30 because no corpus improvement case was
+  identified; no child specification or implementation is authorized.
