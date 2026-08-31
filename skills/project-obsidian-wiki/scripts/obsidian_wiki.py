@@ -1220,10 +1220,12 @@ def check_possible_duplicate_page_names(
 
 
 def check_stale_pages(
-    git_root: pathlib.Path, markdown_files: list[pathlib.Path]
+    git_root: pathlib.Path,
+    markdown_files: list[pathlib.Path],
+    effective_date: datetime.date | None = None,
 ) -> list[dict[str, str]]:
     findings: list[dict[str, str]] = []
-    today = datetime.date.today()
+    today = effective_date or datetime.date.today()
     for markdown_file in markdown_files:
         relative_path = repo_relative_path(markdown_file, git_root)
         markdown_text, read_error = read_wiki_text(markdown_file, git_root)
@@ -1626,39 +1628,7 @@ def run_lint(args) -> int:
         print(f"No {WIKI_ROOT} directory found in the resolved Git root.")
         return 2
 
-    wiki_files, inventory_findings = collect_wiki_files(git_root)
-    readable_wiki_files: list[pathlib.Path] = []
-    read_error_findings: list[dict[str, str]] = []
-    unreadable_wiki_files: set[pathlib.Path] = set()
-    for wiki_file in wiki_files:
-        _text, read_error = read_wiki_text(wiki_file, git_root)
-        if read_error is not None:
-            read_error_findings.append(read_error)
-            unreadable_wiki_files.add(wiki_file)
-        else:
-            readable_wiki_files.append(wiki_file)
-    markdown_files = [path for path in readable_wiki_files if path.suffix == ".md"]
-    index_coverage_findings = []
-    if wiki_root / "index.md" not in unreadable_wiki_files:
-        index_coverage_findings = check_index_coverage(git_root, markdown_files)
-    relation_analysis = analyze_typed_relations(git_root, markdown_files)
-    findings = [
-        *inventory_findings,
-        *read_error_findings,
-        *check_broken_wikilinks(git_root, markdown_files),
-        *relation_analysis.findings,
-        *index_coverage_findings,
-        *check_purpose_compatibility(git_root),
-        *check_raw_file_sizes(git_root, readable_wiki_files),
-        *check_secret_like_content(git_root, readable_wiki_files),
-        *check_stale_pages(git_root, markdown_files),
-        *check_quality_contract(git_root, markdown_files, relation_analysis),
-        *check_orphan_wiki_pages(git_root, markdown_files),
-        *check_possible_duplicate_page_names(git_root, markdown_files),
-        *check_concept_induction(git_root),
-        *check_repo_path_drift(git_root, markdown_files),
-        *check_incomplete_ingest_transaction(git_root),
-    ]
+    markdown_files, findings, relation_analysis, _read_error_findings = analyze_lint(git_root)
     if args.review_plan:
         plan = build_review_plan(git_root, markdown_files, findings, relation_analysis)
         if args.json:
@@ -1675,6 +1645,149 @@ def run_lint(args) -> int:
     else:
         render_findings(findings, args.json, args.quiet)
     return lint_exit_code(findings)
+
+
+def analyze_lint(
+    git_root: pathlib.Path, effective_date: datetime.date | None = None
+) -> tuple[list[pathlib.Path], list[dict[str, str]], RelationAnalysis, list[dict[str, str]]]:
+    """Assemble the lint evidence once for normal lint and review artifacts."""
+    wiki_files, inventory_findings = collect_wiki_files(git_root)
+    readable_wiki_files: list[pathlib.Path] = []
+    read_error_findings: list[dict[str, str]] = []
+    unreadable_wiki_files: set[pathlib.Path] = set()
+    for wiki_file in wiki_files:
+        _text, read_error = read_wiki_text(wiki_file, git_root)
+        if read_error is not None:
+            read_error_findings.append(read_error)
+            unreadable_wiki_files.add(wiki_file)
+        else:
+            readable_wiki_files.append(wiki_file)
+    markdown_files = [path for path in readable_wiki_files if path.suffix == ".md"]
+    wiki_root = git_root / WIKI_ROOT
+    index_coverage_findings = []
+    if wiki_root / "index.md" not in unreadable_wiki_files:
+        index_coverage_findings = check_index_coverage(git_root, markdown_files)
+    relation_analysis = analyze_typed_relations(git_root, markdown_files)
+    findings = [
+        *inventory_findings,
+        *read_error_findings,
+        *check_broken_wikilinks(git_root, markdown_files),
+        *relation_analysis.findings,
+        *index_coverage_findings,
+        *check_purpose_compatibility(git_root),
+        *check_raw_file_sizes(git_root, readable_wiki_files),
+        *check_secret_like_content(git_root, readable_wiki_files),
+        *check_stale_pages(git_root, markdown_files, effective_date),
+        *check_quality_contract(git_root, markdown_files, relation_analysis),
+        *check_orphan_wiki_pages(git_root, markdown_files),
+        *check_possible_duplicate_page_names(git_root, markdown_files),
+        *check_concept_induction(git_root),
+        *check_repo_path_drift(git_root, markdown_files),
+        *check_incomplete_ingest_transaction(git_root),
+    ]
+    return markdown_files, findings, relation_analysis, read_error_findings
+
+
+def run_review_artifact(args) -> int:
+    cwd = pathlib.Path.cwd()
+    git_root, message = resolve_repo_wiki_root(cwd)
+    if git_root is None:
+        print("review-artifact: no report written (code=repository_invalid)")
+        if message:
+            print(message)
+        return 1
+
+    wiki_root = git_root / WIKI_ROOT
+    if not wiki_root.is_dir() or wiki_root.is_symlink():
+        print("review-artifact: no report written (code=subject_invalid)")
+        return 1
+
+    try:
+        as_of = datetime.date.fromisoformat(args.as_of)
+    except ValueError:
+        print("review-artifact: no report written (code=as_of_invalid)")
+        return 1
+    if as_of.isoformat() != args.as_of:
+        print("review-artifact: no report written (code=as_of_invalid)")
+        return 1
+
+    subject_argument = pathlib.Path(args.page)
+    if (
+        subject_argument.is_absolute()
+        or ".." in subject_argument.parts
+        or subject_argument.suffix != ".md"
+        or len(subject_argument.parts) < 2
+        or subject_argument.parts[0] not in {"concepts", "synthesis"}
+    ):
+        print("review-artifact: no report written (code=subject_invalid)")
+        return 1
+    subject = wiki_root / subject_argument
+    if (
+        subject.is_symlink()
+        or not subject.is_file()
+        or not path_is_under(subject.absolute(), wiki_root)
+    ):
+        print("review-artifact: no report written (code=subject_invalid)")
+        return 1
+    subject_text, subject_error = read_wiki_text(subject, git_root)
+    if subject_error is not None or subject_text is None:
+        print("review-artifact: no report written (code=subject_invalid)")
+        return 1
+
+    report_path, report_error = safe_external_report_path(
+        args.report, git_root, wiki_root
+    )
+    if report_path is None:
+        print("review-artifact: no report written (code=report_invalid)")
+        return 1
+
+    markdown_files, findings, relations, read_errors = analyze_lint(git_root, as_of)
+    if read_errors:
+        print("review-artifact: no report written (code=inventory_unreadable)")
+        return 1
+    if any(finding["code"] == "incomplete_ingest_transaction" for finding in findings):
+        print("review-artifact: no report written (code=recovery_incomplete)")
+        return 1
+
+    subject_path = repo_relative_path(subject, git_root)
+    subject_findings = sort_findings(
+        [finding for finding in findings if finding["path"] == subject_path]
+    )
+    subject_plan = [
+        item
+        for item in build_review_plan(git_root, markdown_files, findings, relations)
+        if item["path"] == subject_path
+    ]
+    payload = {
+        "artifact_kind": "review_artifact",
+        "as_of": args.as_of,
+        "findings": subject_findings,
+        "format_version": 1,
+        "profile": "feature10_review_plan_v1",
+        "review_plan": {"items": subject_plan},
+        "subject": {
+            "bytes": len(subject_text.encode("utf-8")),
+            "kind": "concept" if subject_argument.parts[0] == "concepts" else "synthesis",
+            "path": subject_path,
+            "sha256": sha256_bytes(subject.read_bytes()),
+        },
+        "summary": {
+            "findings": len(subject_findings),
+            "review_plan_items": len(subject_plan),
+        },
+    }
+    try:
+        write_discovery_plan_no_replace(
+            report_path, canonical_json_bytes(payload) + b"\n"
+        )
+    except OSError:
+        print("review-artifact: no report written (code=report_invalid)")
+        return 1
+    print(
+        "review-artifact: wrote report "
+        f"(findings={len(subject_findings)}, review_plan_items={len(subject_plan)})"
+    )
+    return 0
 
 
 def trim_summary_text(value: str, limit: int) -> str:
@@ -2123,6 +2236,29 @@ def safe_external_plan_path(plan_argument: str, wiki_root: pathlib.Path) -> tupl
     if path_is_under(resolved_plan, wiki_root):
         return None, "Plan file must resolve outside the wiki."
     return resolved_plan, None
+
+
+def safe_external_report_path(
+    report_argument: str, git_root: pathlib.Path, wiki_root: pathlib.Path
+) -> tuple[pathlib.Path | None, str | None]:
+    report_path = pathlib.Path(report_argument)
+    if report_path.is_absolute():
+        return None, "Report path must be repository-relative."
+    if report_path.exists() or report_path.is_symlink():
+        return None, "Report file already exists; review-artifact refuses to overwrite it."
+    parent = git_root / report_path.parent
+    if not parent.exists() or not parent.is_dir() or parent.is_symlink():
+        return None, "Report parent must exist and be a real non-symlink directory."
+    absolute_parent = parent.absolute()
+    for ancestor in (absolute_parent, *absolute_parent.parents):
+        if ancestor.is_symlink():
+            return None, "Report parent ancestry must not contain a symlink."
+    resolved_report = parent.resolve() / report_path.name
+    if not path_is_under(resolved_report, git_root):
+        return None, "Report file must resolve inside the Git root."
+    if path_is_under(resolved_report, wiki_root) or path_is_under(resolved_report, git_root / ".git"):
+        return None, "Report file must resolve outside the wiki and Git metadata."
+    return resolved_report, None
 
 
 def planned_output(relative_path: str, before: bytes | None, after: bytes) -> dict[str, str]:
@@ -3375,6 +3511,18 @@ def build_parser():
         help="suppress the no-issues success message",
     )
     lint.set_defaults(func=run_lint)
+
+    review_artifact = subcommands.add_parser(
+        "review-artifact", help="write a deterministic external page-review report"
+    )
+    review_artifact.add_argument(
+        "page", help="one concepts/ or synthesis/ Markdown page below Wiki/"
+    )
+    review_artifact.add_argument("--report", required=True, help="new external JSON report path")
+    review_artifact.add_argument(
+        "--as-of", required=True, help="effective freshness date (YYYY-MM-DD)"
+    )
+    review_artifact.set_defaults(func=run_review_artifact)
 
     query = subcommands.add_parser(
         "query", help="prepare an index-first Obsidian wiki query"

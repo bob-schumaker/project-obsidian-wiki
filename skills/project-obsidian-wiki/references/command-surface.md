@@ -123,6 +123,24 @@ source, wiki, receipts, `index.md`, or `log.md`; it performs no model call,
 network access, semantic inference, or recursive scan. A later model-enrichment
 workflow requires a separately approved contract.
 
+### obsidian-wiki-review-artifact
+
+Writes one deterministic, external review artifact for an existing authored
+concept or synthesis page.
+
+```bash
+obsidian-wiki review-artifact PAGE --report REPORT.json --as-of YYYY-MM-DD
+```
+
+`PAGE` must be one existing, regular, non-symlink Markdown file below
+`concepts/` or `synthesis/`. `REPORT` must be a new repository-local path
+outside the generated wiki and `.git`; existing reports are never replaced.
+`--as-of` is required and controls freshness checks without reading the wall
+clock. The canonical report contains only the subject digest, subject-scoped
+existing lint findings, and the existing Feature 10 review-plan item. It never
+rewrites the page, frontmatter, `index.md`, `log.md`, receipts, or any other
+wiki file, and performs no model, network, or semantic inference.
+
 ## Alias Skills
 
 - `$obsidian-wiki-init`
