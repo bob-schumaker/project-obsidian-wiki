@@ -539,3 +539,100 @@ page generation, parser behavior, lifecycle/relation mutation, or Feature
 - **Feature 11G — Change coupling:** deferred; it requires separate review of
   history input, privacy, retention, and compatibility before any specification
   or implementation is authorized.
+
+## Feature 12 Tasks — Project-Wiki Skill Namespace
+
+These tasks implement the implementation-ready
+`features/12-project-wiki-skill-namespace.md` specification only after the
+feature is explicitly selected for implementation. They authorize a clean
+package-identity rename, not a change to global Obsidian tools or generated
+`<project-name>-llm-wki/` behavior.
+
+- [x] **F12-T001 — Add rename-contract and regression tests.**
+  Assert the exact five-member `project-wiki*` roster, renamed package paths,
+  alias-to-main-skill links, source catalog consistency, and absence of retired
+  identifiers from active runtime/package surfaces. Preserve helper behavior
+  tests for init, lint, query, and ingest.
+  - Spec: PW-001, PW-002, PW-004, PW-005.
+  - Files: current `skills/project-obsidian-wiki/tests/` regression suite and
+    `tests/test_router_plugin_retirement.py`.
+  - Depends on: none.
+  - Validation: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s
+    tests -p 'test_router_plugin_retirement.py'` fails before the migration and
+    passes only with the canonical new roster, projection receipt, manifest,
+    and version assertions.
+  - Evidence: expected RED on 2026-08-30: the current five legacy skill paths,
+    helper path, and projection fail the new canonical-namespace assertions.
+
+- [ ] **F12-T002 — Rename the canonical skills and active package identity.**
+  Use tracked moves to rename the main skill and four retained aliases; update
+  frontmatter, headings, sibling references, helper identity text, active
+  README/AGENTS/package-reference content, the `.graphifyignore` curated
+  allowlist, the tracked `.codex-plugin/plugin.json` manifest, and package icon
+  path. Rename the managed-guidance template filename, but preserve its
+  established `PROJECT-OBSIDIAN-WIKI` delimiters. Retire the old active names
+  without compatibility aliases.
+  - Spec: PW-001–PW-003.
+  - Files: `skills/`, `README.md`, `AGENTS.md`, `memory-bank/`,
+    `.graphifyignore`, `.codex-plugin/plugin.json`, `assets/`, active package
+    references, and test path fixtures.
+  - Depends on: F12-T001.
+  - Constraint: do not change the manifest version in this task; F12-T003
+    changes the manifest and invocation versions together.
+  - Validation: focused rename-contract tests and full package suite pass.
+
+- [ ] **F12-T003 — Update source router metadata and regenerate the package.**
+  Change the projection builder plus router/cohort/invocation identifiers and
+  branding to `project-wiki`; advance the source package version to `0.2.0`;
+  rebuild the generated router package through the existing builder; and verify
+  that source and rendered rosters are identical. Stop if the documented
+  router-packager launcher cannot be resolved without an out-of-scope global
+  plugin-manager action. Before building, inspect `.router-plugin-source/` and
+  `.router-plugin/`, their Git status, and available receipts. If either root
+  exists, do not overwrite, delete, move, or reuse it; record the collision and
+  stop for separately authorized disposition.
+  - Spec: PW-004.
+  - Files: `scripts/build_router_plugin_source.py`,
+    `router-plugin-routers.yaml`, `router-plugin-cohorts.yaml`,
+    `router-plugin-invocation.json`, `.codex-plugin/plugin.json`,
+    `tests/test_router_plugin_retirement.py`, generated router output, and
+    relevant build/validation tests.
+  - Depends on: F12-T002.
+  - Validation: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s
+    tests`; `python3 scripts/build_router_plugin_source.py` when its output is
+    absent; then documented router-packager `plan` and `apply` commands plus
+    exact-roster checks.
+
+- [ ] **F12-T004 — Record release validation and migration boundary.**
+  Add a concise active migration note: install `project-wiki` through the
+  packaged-plugin manager, leave an older installed package untouched, and
+  remove it only through a separately confirmed manager action. Run the full
+  package suite, helper help/dry-run, router validation, bounded active-surface
+  retired-name scan, and `git diff --check`; record results without rewriting
+  historical specifications or evidence.
+  - Spec: PW-002, PW-005.
+  - Files: `README.md` Plugin Distribution section and
+    `specs/knowledge-maintenance/evidence/feature-12-skill-namespace.md`.
+  - Depends on: F12-T003.
+  - Validation: all commands and the bounded active-surface scan in Feature 12
+    acceptance criterion 5; record the exact resolved router-packager `plan`
+    and `apply` commands and their roster/manifest inspection results in the
+    evidence file.
+
+## Feature 12 Review-to-Readiness Audit (2026-08-30)
+
+The requested Council review used the `system-design` triad (Ada, Feynman, and
+Torvalds) with independent passes and a challenge round. Ponytail applied the
+minimality lens. The review considered only F12-T001–T004 because every earlier
+task is checked complete and remains historical delivery evidence.
+
+| Task | Review disposition | Minimality disposition |
+| --- | --- | --- |
+| F12-T001 | Ready; current locations, test-first command, exact roster, receipt, manifest, and version assertions are explicit. | Extend the existing root projection test; do not create a new test framework. |
+| F12-T002 | Ready; the source rename is bounded, and the version handoff to T003 is explicit. | No compatibility layer or target-repository migration utility. |
+| F12-T003 | Ready with an explicit collision stop: existing ignored generated roots must be inspected but never overwritten or disposed of without separate authorization. | Reuse the existing builder and catalog flow; no alternate projection path or custom renderer. |
+| F12-T004 | Ready; active migration-note/evidence paths and the acceptance-criterion scan boundary are explicit. | One concise release note and one evidence record; no historical rewrite. |
+
+Council consensus: the ordered test → rename → package → release sequence is
+sound after the collision preflight. Feynman dissented from automatic cleanup;
+the adopted no-mutation stop condition preserves that safety boundary.

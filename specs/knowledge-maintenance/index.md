@@ -71,6 +71,9 @@ item and separates shared constraints from independently reviewable features.
 22. **Feature 11F — Relation Extensions** — rejected by the user on 2026-08-30;
     no corpus improvement case was identified, so no child specification or
     implementation is authorized.
+23. [Project-Wiki Skill Namespace](features/12-project-wiki-skill-namespace.md)
+    — implementation-ready clean rename of the package's main and alias skills so their
+    project-local ownership is distinct from the global Obsidian tools.
 
 ## Supporting Analysis
 
@@ -121,6 +124,9 @@ item and separates shared constraints from independently reviewable features.
   delivered through their child specifications, task gates, and pilot evidence.
   Feature 11E was delivered through its child specification, four task gates,
   and pilot evidence.
+- **Implementation-ready:** Feature 12 defines a clean `project-wiki*`
+  package-namespace rename. It is not implementation authorization and does
+  not alter the historical records in this portfolio.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.
