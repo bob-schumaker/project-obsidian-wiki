@@ -60,9 +60,8 @@ item and separates shared constraints from independently reviewable features.
     — completed model-free, read-only extraction of explicit evidence markers
     from one repository-local Markdown source; see the pilot evidence.
 19. [Deterministic Review Artifact Report](features/11c-deterministic-review-artifact-report.md)
-    — implementation-ready, model-free external review evidence for one
-    authored concept or synthesis page; implementation and pilot remain
-    pending.
+    — completed model-free external review evidence for one authored concept or
+    synthesis page; see the pilot evidence.
 
 ## Supporting Analysis
 
@@ -102,14 +101,13 @@ item and separates shared constraints from independently reviewable features.
   disposable-pilot validation, and recorded promotion evidence.
 - **Proposed work:** Feature 11 remains a comparative roadmap. Features 11A
   and 11B are separately reviewed and completed child specifications; 11C is
-  now implementation-ready under its own bounded child specification, while
+  now complete under its own bounded child specification, while
   11D–11G remain proposals or deferred experiments and are not authorized by
   11B.
 - **Readiness boundary:** 11A and 11B are complete under their own
   specifications and delivery handoffs. The collection as a whole must not
-  be treated as an approval to implement 11D–11G. Feature 11C may move to
-  delivery only through its child specification, four task gates, and pilot
-  evidence.
+  be treated as an approval to implement 11D–11G. Feature 11C was delivered
+  through its child specification, four task gates, and pilot evidence.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

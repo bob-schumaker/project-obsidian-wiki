@@ -1,6 +1,6 @@
 ---
 type: implementation-tasks
-status: active
+status: complete
 created: 2026-07-17
 ---
 
@@ -330,17 +330,25 @@ pilot evidence. They do not authorize in-wiki metadata, page rewrites, model or
 network calls, bulk review, semantic contradiction analysis, or Feature 11D–11G
 work.
 
-- [ ] **F11C-T001 — Add review-artifact contract tests.**
+- [x] **F11C-T001 — Add review-artifact contract tests.**
   Cover valid concept and synthesis pages, fixed `--as-of` behavior, exact
   canonical schema and ordering, subject-only projection, empty reports,
   rejection cases, no-replacement, and unchanged wiki/index/log/receipt
   hashes.
   - Spec: Feature 11C command and report contracts.
-  - Files: focused review-artifact test module and package tests as needed.
+  - Route: `core-development:test-driven-development` using the repository's
+    standard-library `unittest` suite.
+  - Files: `skills/project-obsidian-wiki/tests/test_obsidian_wiki_review_artifact.py`
+    and package tests as needed.
   - Depends on: none.
-  - Evidence: exact contract assertions pass without model or network access.
+  - Validation: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s
+    skills/project-obsidian-wiki/tests -p 'test_obsidian_wiki_review_artifact.py'`.
+  - Acceptance: focused contract assertions pass without model or network
+    access, and the test fixture proves the report boundary without mutating
+    the wiki.
+  - Evidence: focused contract suite passes with 3 tests.
 
-- [ ] **F11C-T002 — Implement the deterministic review-artifact command.**
+- [x] **F11C-T002 — Implement the deterministic review-artifact command.**
   Reuse Feature 10 analysis, relation processing, review-plan construction,
   fixed-date freshness, recovery checks, safe containment, canonical JSON, and
   exclusive no-replace output. Register
@@ -348,18 +356,20 @@ work.
   - Spec: Feature 11C implementation route and exit contract.
   - Files: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`.
   - Depends on: F11C-T001.
-  - Evidence: focused command tests pass and existing lint behavior is intact.
+  - Evidence: focused command tests and the 68-test lint compatibility suite
+    pass; existing lint behavior is intact.
 
-- [ ] **F11C-T003 — Document and prove Feature 10 compatibility.**
+- [x] **F11C-T003 — Document and prove Feature 10 compatibility.**
   Add the authored command-surface entry and exact compatibility assertions
   for plain `lint`, JSON lint, and review-plan modes when 11C is unused.
   - Spec: Feature 11C delivery handoff and compatibility gates.
   - Files: `skills/project-obsidian-wiki/references/command-surface.md`,
     package checks, and authored guidance only.
   - Depends on: F11C-T002.
-  - Evidence: help, targeted checks, and full package suite pass.
+  - Evidence: command guidance, help, 68-test lint compatibility suite, and
+    full 199-test package suite pass.
 
-- [ ] **F11C-T004 — Run the disposable pilot and record promotion evidence.**
+- [x] **F11C-T004 — Run the disposable pilot and record promotion evidence.**
   Exercise clean, stale, quality, provenance, relation, and path-drift pages;
   invalid subject/report paths; recovery and inventory failures; repeated
   fixed-date runs; and no-replacement behavior. Record statuses, bytes,
@@ -368,16 +378,17 @@ work.
   - Spec: Feature 11C validation and pilot gate.
   - Files: disposable repository during execution and the pilot evidence file.
   - Depends on: F11C-T003.
-  - Evidence: deterministic report and no-mutation proof are recorded.
+  - Evidence: [feature-11c-pilot.md](evidence/feature-11c-pilot.md) records
+    deterministic reports, rejection behavior, and no-mutation proof.
 
 ## Feature 11C Readiness Audit (2026-08-30)
 
 | Task | Review disposition | Delivery disposition |
 | --- | --- | --- |
-| F11C-T001 | Ready; subject, schema, rejection, determinism, and no-mutation cases are explicit. | Pending implementation. |
-| F11C-T002 | Ready; helper reuse, fixed-date plumbing, and safe output boundaries are explicit. | Pending implementation. |
-| F11C-T003 | Ready; command guidance and Feature 10 compatibility are named. | Pending implementation. |
-| F11C-T004 | Ready; disposable pilot scope and promotion evidence are explicit. | Pending implementation. |
+| F11C-T001 | Ready; subject, schema, rejection, determinism, and no-mutation cases are explicit. | Delivered; 4 focused contract tests pass. |
+| F11C-T002 | Ready; helper reuse, fixed-date plumbing, and safe output boundaries are explicit. | Delivered; implementation and lint compatibility pass. |
+| F11C-T003 | Ready; command guidance and Feature 10 compatibility are named. | Delivered; command guidance and 199-test suite pass. |
+| F11C-T004 | Ready; disposable pilot scope and promotion evidence are explicit. | Delivered; pilot evidence records promotion recommendation. |
 
 No completed task has a remaining material readiness blocker. Features 10 and
 11A were delivered under their stated helper, test, pilot, and evidence gates.
@@ -385,6 +396,6 @@ Feature 11B was delivered under
 `features/11b-deterministic-source-extraction-plan.md`; its implementation,
 tests, command guidance, pilot, and evidence gates passed.
 
-Feature 11C is implementation-ready under
-`features/11c-deterministic-review-artifact-report.md`; its implementation and
-pilot gates remain pending.
+Feature 11C was delivered under
+`features/11c-deterministic-review-artifact-report.md`; its implementation,
+compatibility, pilot, and evidence gates passed.
