@@ -1,15 +1,15 @@
 ---
-name: obsidian-wiki-ingest
+name: project-wiki-ingest
 description: Ingest curated, de-secreted source notes into a repo-local <project-name>-llm-wki/ knowledge layer.
 ---
 
-# obsidian-wiki-ingest
+# project-wiki-ingest
 
-Thin alias for the `obsidian-wiki-ingest` mode in `project-obsidian-wiki`.
+Thin alias for the `project-wiki-ingest` mode in `project-wiki`.
 
 When invoked:
 
-1. Read the `project-obsidian-wiki` skill in the same skill root.
+1. Read the `project-wiki` skill in the same skill root.
 2. Resolve the sibling main skill directory before invoking its `scripts/obsidian_wiki.py ingest` command.
 3. Use `obsidian-vault` and `obsidian-note` for live source reads when needed.
 4. Treat raw sources outside `<git-root>/<project-name>-llm-wki/` as immutable.

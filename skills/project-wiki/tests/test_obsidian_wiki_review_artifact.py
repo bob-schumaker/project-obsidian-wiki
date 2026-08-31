@@ -16,7 +16,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-HELPER = ROOT / "skills" / "project-obsidian-wiki" / "scripts" / "obsidian_wiki.py"
+HELPER = ROOT / "skills" / "project-wiki" / "scripts" / "obsidian_wiki.py"
 
 
 class ObsidianWikiReviewArtifactTests(unittest.TestCase):

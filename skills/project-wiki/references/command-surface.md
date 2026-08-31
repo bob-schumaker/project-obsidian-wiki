@@ -2,11 +2,11 @@
 
 ## Current Contract
 
-The package exposes one main `project-obsidian-wiki` skill and thin aliases for
+The package exposes one main `project-wiki` skill and thin aliases for
 the four repo-local modes. The deterministic helper is:
 
 ```bash
-python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py
+python3 skills/project-wiki/scripts/obsidian_wiki.py
 ```
 
 All operations resolve the current Git root and target only
@@ -28,7 +28,7 @@ bootstrap, direct-skill migration, cleanup, restore, or recovery command.
 
 ## Modes
 
-### obsidian-wiki-init
+### project-wiki-init
 
 Creates the focused wiki scaffold and reports only repo-local changes.
 
@@ -41,7 +41,7 @@ Init does not edit `AGENTS.md` or `AGENTS.local.md`. Use
 `agents-local-guidance` with the supplied marker template when explicitly
 requested.
 
-### obsidian-wiki-lint
+### project-wiki-lint
 
 Runs read-only structural, freshness, safety, quality-metadata, orphan-page,
 and duplicate-name checks.
@@ -57,7 +57,7 @@ Broken wikilinks are errors; warning-only findings exit zero. `--review-plan`
 adds a read-only, deterministic queue from stale pages, repository-path drift,
 supersession, and valid quality metadata; JSON adds only `review_plan`.
 
-### obsidian-wiki-query
+### project-wiki-query
 
 Prepares an index-first support packet and can append bounded query history
 after the agent answers.
@@ -77,7 +77,7 @@ valid `--consulted` pages. It does not generate or verify answer claims. The
 optional `assets/templates/obsidian-wiki/meta/query-evidence-packet.md` is a
 manual authoring aid and is never copied by init or read by the helper.
 
-### obsidian-wiki-ingest
+### project-wiki-ingest
 
 Updates curated wiki content from de-secreted source notes.
 
@@ -152,9 +152,9 @@ from confidence, human review, and typed relations.
 
 ## Alias Skills
 
-- `$obsidian-wiki-init`
-- `$obsidian-wiki-lint`
-- `$obsidian-wiki-query`
-- `$obsidian-wiki-ingest`
+- `$project-wiki-init`
+- `$project-wiki-lint`
+- `$project-wiki-query`
+- `$project-wiki-ingest`
 
 Each alias reads the main skill and follows its matching repo-local mode.

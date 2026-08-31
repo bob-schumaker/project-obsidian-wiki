@@ -6,18 +6,18 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-HELPER = ROOT / "skills" / "project-obsidian-wiki" / "scripts" / "obsidian_wiki.py"
+HELPER = ROOT / "skills" / "project-wiki" / "scripts" / "obsidian_wiki.py"
 TEMPLATE = (
     ROOT
     / "skills"
-    / "project-obsidian-wiki"
+    / "project-wiki"
     / "assets"
     / "templates"
     / "obsidian-wiki"
     / "meta"
     / "flow-synthesis.md"
 )
-GUIDANCE = ROOT / "skills" / "project-obsidian-wiki" / "references" / "flow-synthesis.md"
+GUIDANCE = ROOT / "skills" / "project-wiki" / "references" / "flow-synthesis.md"
 
 
 class ObsidianWikiFlowSynthesisTests(unittest.TestCase):

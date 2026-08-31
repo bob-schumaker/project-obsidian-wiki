@@ -16,20 +16,18 @@
 !/work-items/**
 
 !/skills/
-!/skills/obsidian-wiki-ingest/
-!/skills/obsidian-wiki-ingest/SKILL.md
-!/skills/obsidian-wiki-init/
-!/skills/obsidian-wiki-init/SKILL.md
-!/skills/obsidian-wiki-install/
-!/skills/obsidian-wiki-install/SKILL.md
-!/skills/obsidian-wiki-lint/
-!/skills/obsidian-wiki-lint/SKILL.md
-!/skills/obsidian-wiki-query/
-!/skills/obsidian-wiki-query/SKILL.md
-!/skills/project-obsidian-wiki/
-!/skills/project-obsidian-wiki/SKILL.md
-!/skills/project-obsidian-wiki/references/
-!/skills/project-obsidian-wiki/references/**
+!/skills/project-wiki-ingest/
+!/skills/project-wiki-ingest/SKILL.md
+!/skills/project-wiki-init/
+!/skills/project-wiki-init/SKILL.md
+!/skills/project-wiki-lint/
+!/skills/project-wiki-lint/SKILL.md
+!/skills/project-wiki-query/
+!/skills/project-wiki-query/SKILL.md
+!/skills/project-wiki/
+!/skills/project-wiki/SKILL.md
+!/skills/project-wiki/references/
+!/skills/project-wiki/references/**
 
 # Never include generated graph state, executable code, tests, templates, or assets.
 /graphify-out/

@@ -9,7 +9,7 @@ This directory contains the inspectable default template assets used by `obsidia
 - `obsidian-wiki/index.md` - default navigation across wiki categories.
 - `obsidian-wiki/log.md` - durable query and update log guidance.
 - `obsidian-wiki/concepts/ideas.md` - starter durable ideas concept page.
-- `AGENTS.local.project-obsidian-wiki.md` - marker-bounded repository guidance for the `agents-local-guidance` skill.
+- `AGENTS.local.project-wiki.md` - marker-bounded repository guidance for the `agents-local-guidance` skill.
 
 ## Ownership
 

@@ -36,7 +36,7 @@ REMOVED_COMMANDS = (
 class RouterPluginRetirementTests(unittest.TestCase):
     def test_canonical_skill_roster_and_manifest_use_project_wiki_namespace(self):
         self.assertEqual(
-            list(RUNTIME_SKILLS),
+            sorted(RUNTIME_SKILLS),
             sorted(
                 path.name
                 for path in (ROOT / "skills").iterdir()
@@ -84,7 +84,7 @@ class RouterPluginRetirementTests(unittest.TestCase):
                 ),
             )
             self.assertEqual(
-                list(RUNTIME_SKILLS),
+                sorted(RUNTIME_SKILLS),
                 sorted(path.name for path in (output / "skills").iterdir()),
             )
             receipt = json.loads(

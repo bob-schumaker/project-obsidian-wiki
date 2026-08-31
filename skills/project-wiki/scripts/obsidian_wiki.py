@@ -354,7 +354,7 @@ def build_vault_overview(vault_root: pathlib.Path) -> tuple[str, list[str], list
             "",
             "# Wiki Overview",
             "",
-            "This page was seeded during obsidian-wiki init.",
+            "This page was seeded during project-wiki init.",
             "",
             f"Sources found: {format_source_status(found)}",
             f"Sources skipped: {format_source_status(skipped)}",
@@ -478,7 +478,7 @@ def collect_wiki_files(
                     "unreadable_wiki_directory",
                     repo_relative_path(current, git_root),
                     "Wiki directory could not be listed during lint.",
-                    "Fix directory permissions or remove the unreadable directory before running obsidian-wiki lint.",
+                    "Fix directory permissions or remove the unreadable directory before running project-wiki lint.",
                 )
             )
             continue
@@ -514,7 +514,7 @@ def read_wiki_text(
             "unreadable_wiki_file",
             relative_path,
             "Wiki file could not be read as UTF-8 text.",
-            "Fix file permissions or replace the file with readable UTF-8 text before running obsidian-wiki lint.",
+            "Fix file permissions or replace the file with readable UTF-8 text before running project-wiki lint.",
         )
 
 
@@ -912,7 +912,7 @@ def check_purpose_compatibility(git_root: pathlib.Path) -> list[dict[str, str]]:
                 "missing_purpose_page",
                 repo_relative_path(purpose_path, git_root),
                 "Wiki is missing the inert purpose page required by the current scaffold.",
-                "Run obsidian-wiki init to add purpose.md without rewriting existing pages.",
+                "Run project-wiki init to add purpose.md without rewriting existing pages.",
             )
         ]
 
@@ -1644,7 +1644,7 @@ def check_incomplete_ingest_transaction(git_root: pathlib.Path) -> list[dict[str
             "incomplete_ingest_transaction",
             repo_relative_path(transaction, git_root),
             "An interrupted ingest transaction requires rollback recovery.",
-            "Run obsidian-wiki ingest --recover --rollback before analyze or apply.",
+            "Run project-wiki ingest --recover --rollback before analyze or apply.",
         )
     ]
 
@@ -3007,7 +3007,7 @@ def run_init(args) -> int:
             print("Candidate child repositories:")
             for candidate in candidates:
                 print(f"- {candidate.relative_to(cwd)}")
-        print("Next: cd into the intended repo before running obsidian-wiki init")
+        print("Next: cd into the intended repo before running project-wiki init")
         return 2
 
     if not args.quiet:
@@ -3088,7 +3088,7 @@ def discovery_finding(code: str, severity: str, path: str | None) -> dict[str, s
     remediation = {
         "root_invalid": "Root is absent, unsafe, outside the Git root, or not a real directory; supply a safe root.",
         "plan_invalid": "Plan path is unsafe, existing, or not creatable; supply a new external path.",
-        "recovery_incomplete": "Run obsidian-wiki ingest --recover --rollback first.",
+        "recovery_incomplete": "Run project-wiki ingest --recover --rollback first.",
         "unsupported_file": "Extension is outside the supported set; no action is required.",
         "binary_file": "NUL content was detected; exclude or convert the file to text.",
         "unreadable_file": "File could not be read; repair access if it should be inspected.",
@@ -3293,7 +3293,7 @@ def extraction_finding(code: str, severity: str, path: str | None) -> dict[str, 
         "source_invalid": "Supply one regular, repository-local Markdown source outside the wiki.",
         "secret_looking_content": "Remove or redact high-confidence secret-looking material before extraction.",
         "report_invalid": "Supply a new external report path with an existing safe parent.",
-        "recovery_incomplete": "Run obsidian-wiki ingest --recover --rollback first.",
+        "recovery_incomplete": "Run project-wiki ingest --recover --rollback first.",
         "unsupported_file": "Supply a .md or .markdown source.",
         "binary_file": "Exclude or convert the source to text.",
         "invalid_utf8": "Convert the source to valid UTF-8.",
@@ -3338,7 +3338,7 @@ def run_source_extract(args) -> int:
     transaction = wiki_root / "synthesis" / ".ingest-transaction"
     if transaction.exists() or transaction.is_symlink():
         print("source-extract: no plan written (code=recovery_incomplete)")
-        print("Run obsidian-wiki ingest --recover --rollback first.", file=sys.stderr)
+        print("Run project-wiki ingest --recover --rollback first.", file=sys.stderr)
         return 1
     try:
         with source.open("rb") as handle:
@@ -3421,7 +3421,7 @@ def run_source_discover(args) -> int:
     transaction = wiki_root / "synthesis" / ".ingest-transaction"
     if transaction.exists() or transaction.is_symlink():
         print("source-discover: no plan written (code=recovery_incomplete)")
-        print("Run obsidian-wiki ingest --recover --rollback first.", file=sys.stderr)
+        print("Run project-wiki ingest --recover --rollback first.", file=sys.stderr)
         return 1
 
     candidates: list[dict[str, object]] = []
@@ -3515,13 +3515,13 @@ def run_source_discover(args) -> int:
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        prog="obsidian-wiki",
+        prog="project-wiki",
         description="Repo-local Wiki helper for Project Obsidian Wiki",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=textwrap.dedent(
             """\
-            obsidian-wiki init creates a Wiki skeleton in the current Git repository.
-            Use obsidian-wiki init --dry-run to preview changes without writing files.
+            project-wiki init creates a Wiki skeleton in the current Git repository.
+            Use project-wiki init --dry-run to preview changes without writing files.
             query prepares index-first support packets; ingest updates curated wiki pages.
             """
         ),
@@ -3532,7 +3532,7 @@ def build_parser():
 
     version = subcommands.add_parser("version", help="print helper version")
     version.set_defaults(
-        func=lambda _args: print(f"project-obsidian-wiki {VERSION}") or 0
+        func=lambda _args: print(f"project-wiki {VERSION}") or 0
     )
 
     init = subcommands.add_parser(

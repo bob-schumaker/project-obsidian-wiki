@@ -1,18 +1,18 @@
 ---
-name: project-obsidian-wiki
+name: project-wiki
 description: Create and maintain a Codex-managed repo-local <project-name>-llm-wki/ layer for Obsidian, including optional dashboard, research-policy, and query-evidence assets.
 ---
 
-# project-obsidian-wiki
+# project-wiki
 
 Use this skill when the user asks to initialize, query, lint, ingest, or maintain the Obsidian LLM-wiki pattern from Codex inside the current repository.
 
 Recognized trigger phrases:
 
-- `obsidian-wiki-init`
-- `obsidian-wiki-lint`
-- `obsidian-wiki-query`
-- `obsidian-wiki-ingest`
+- `project-wiki-init`
+- `project-wiki-lint`
+- `project-wiki-query`
+- `project-wiki-ingest`
 
 ## Protocol
 
@@ -86,7 +86,7 @@ aliases, headings, blocks, embeds, or additional predicates in relations.
 
 ## Modes
 
-`obsidian-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.
+`project-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.
 
 Optional features are discoverable after initialization in the wiki README:
 an Obsidian Bases dashboard, a research-policy template, and a query-evidence
@@ -106,10 +106,10 @@ copy. Do not add an optional asset by default.
 
 Use `obsidian-wiki init --dry-run` to preview the repo-local scaffold without writing.
 
-Use the bundled `assets/templates/AGENTS.local.project-obsidian-wiki.md` as the guidance block input to `agents-local-guidance`. Preview its manager operation, inspect the plan, and then apply it.
+Use the bundled `assets/templates/AGENTS.local.project-wiki.md` as the guidance block input to `agents-local-guidance`. Preview its manager operation, inspect the plan, and then apply it.
 
 ```bash
-block=<project-obsidian-wiki-skill-dir>/assets/templates/AGENTS.local.project-obsidian-wiki.md
+block=<project-wiki-skill-dir>/assets/templates/AGENTS.local.project-wiki.md
 python3 <agents-local-guidance-skill-dir>/scripts/manage_agents_local_guidance.py \
   --repo <git-root> --block "$block"
 python3 <agents-local-guidance-skill-dir>/scripts/manage_agents_local_guidance.py \
@@ -118,9 +118,9 @@ python3 <agents-local-guidance-skill-dir>/scripts/manage_agents_local_guidance.p
 
 For LLM tool calls, pass `--quiet` to `init`, `lint`, and `ingest` unless the user needs a human-readable progress report. Quiet mode suppresses repeated inputs and routine success messages, while preserving errors, conflicts, lint findings, and query evidence. Query accepts `--quiet`, but its index-first packet remains visible because it is decision-relevant.
 
-`obsidian-wiki-lint` checks wiki structure, broken wikilinks, missing index entries, source-heavy vaults lacking durable concepts, secret-looking content, stale pages, and conservative repo-path drift. Keep lint read-only.
+`project-wiki-lint` checks wiki structure, broken wikilinks, missing index entries, source-heavy vaults lacking durable concepts, secret-looking content, stale pages, and conservative repo-path drift. Keep lint read-only.
 
-`obsidian-wiki-query` prepares an index-first query support packet and can append bounded query history after the agent answers.
+`project-wiki-query` prepares an index-first query support packet and can append bounded query history after the agent answers.
 
 Query protocol:
 
@@ -140,7 +140,7 @@ durable answer record is useful, manually copy
 repo-local wiki and author its claims, evidence, inference, gaps, and as-of
 sections yourself.
 
-`obsidian-wiki-ingest` updates durable wiki pages from curated, de-secreted source notes or provenance.
+`project-wiki-ingest` updates durable wiki pages from curated, de-secreted source notes or provenance.
 
 Ingest protocol:
 
@@ -186,7 +186,7 @@ python3 scripts/obsidian_wiki.py --help
 Run tests after helper changes:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-wiki/tests
 ```
 
 To rebuild the distributable router package from the canonical source, use the

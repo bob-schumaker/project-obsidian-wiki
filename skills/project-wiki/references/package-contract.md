@@ -1,4 +1,4 @@
-# Project Obsidian Wiki Package Contract
+# Project Wiki Package Contract
 
 ## Source Of Truth
 
@@ -9,11 +9,11 @@ projection builder.
 
 The runtime cohort is:
 
-- `project-obsidian-wiki`
-- `obsidian-wiki-init`
-- `obsidian-wiki-lint`
-- `obsidian-wiki-query`
-- `obsidian-wiki-ingest`
+- `project-wiki`
+- `project-wiki-init`
+- `project-wiki-lint`
+- `project-wiki-query`
+- `project-wiki-ingest`
 
 There is no bootstrap installer, direct-skill installer, or repository-local
 marketplace exporter.

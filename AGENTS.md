@@ -2,16 +2,16 @@
 
 ## Project
 
-Project Obsidian Wiki is a reusable Codex skill package for creating and maintaining an LLM-generated, repo-local `<project-name>-llm-wki/` vault.
+Project Wiki is a reusable Codex skill package for creating and maintaining an LLM-generated, repo-local `<project-name>-llm-wki/` vault.
 
 The package adapts the Obsidian LLM-wiki pattern: raw sources outside the project vault are immutable, Codex owns generated wiki pages, and every wiki mutation updates `<git-root>/<project-name>-llm-wki/index.md` and `<git-root>/<project-name>-llm-wki/log.md`.
 
 ## Scope
 
-- Package source lives under `skills/project-obsidian-wiki/`.
-- Alias skills live under `skills/obsidian-wiki-*`.
-- The helper is `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`.
-- Templates live under `skills/project-obsidian-wiki/assets/templates/obsidian-wiki/`.
+- Package source lives under `skills/project-wiki/`.
+- Alias skills live under `skills/project-wiki-*`.
+- The helper is `skills/project-wiki/scripts/obsidian_wiki.py`.
+- Templates live under `skills/project-wiki/assets/templates/obsidian-wiki/`.
 
 ## Development Rules
 
@@ -28,14 +28,14 @@ The package adapts the Obsidian LLM-wiki pattern: raw sources outside the projec
 Run the package tests after behavior changes:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-wiki/tests
 ```
 
 For targeted script checks:
 
 ```bash
-python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help
-python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py init --dry-run
+python3 skills/project-wiki/scripts/obsidian_wiki.py --help
+python3 skills/project-wiki/scripts/obsidian_wiki.py init --dry-run
 ```
 
 <!-- BEGIN MANAGED AGENTS.LOCAL INSTRUCTION -->

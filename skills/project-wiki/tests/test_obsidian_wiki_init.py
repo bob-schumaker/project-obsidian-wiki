@@ -8,7 +8,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-PACKAGE = ROOT / "skills" / "project-obsidian-wiki"
+PACKAGE = ROOT / "skills" / "project-wiki"
 HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
 
 
@@ -548,7 +548,7 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertEqual(before, after)
             self.assertNotIn("purpose.md", after)
             self.assertIn("missing_purpose_page", output)
-            self.assertIn("Run obsidian-wiki init", output)
+            self.assertIn("Run project-wiki init", output)
 
     def test_lint_reports_missing_purpose_index_link_without_rewriting(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,16 +11,16 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
 Run the full helper suite:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-wiki/tests
 ```
 
 Run focused helper suites:
 
 ```bash
-python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_init.py
-python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_lint.py
-python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_query.py
-python3 -m unittest discover -s skills/project-obsidian-wiki/tests -p test_obsidian_wiki_ingest.py
+python3 -m unittest discover -s skills/project-wiki/tests -p test_obsidian_wiki_init.py
+python3 -m unittest discover -s skills/project-wiki/tests -p test_obsidian_wiki_lint.py
+python3 -m unittest discover -s skills/project-wiki/tests -p test_obsidian_wiki_query.py
+python3 -m unittest discover -s skills/project-wiki/tests -p test_obsidian_wiki_ingest.py
 ```
 
 ## Coverage

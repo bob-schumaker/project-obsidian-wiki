@@ -11,7 +11,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-PACKAGE = ROOT / "skills" / "project-obsidian-wiki"
+PACKAGE = ROOT / "skills" / "project-wiki"
 HELPER = PACKAGE / "scripts" / "obsidian_wiki.py"
 
 

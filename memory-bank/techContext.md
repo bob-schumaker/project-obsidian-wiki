@@ -2,11 +2,11 @@
 
 ## Implementation
 
-- Python helper: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`.
+- Python helper: `skills/project-wiki/scripts/obsidian_wiki.py`.
 - Skill instructions and aliases: `skills/`.
-- Wiki templates: `skills/project-obsidian-wiki/assets/templates/obsidian-wiki/`.
-- Behavioral references: `skills/project-obsidian-wiki/references/`.
-- Tests: `skills/project-obsidian-wiki/tests/`.
+- Wiki templates: `skills/project-wiki/assets/templates/obsidian-wiki/`.
+- Behavioral references: `skills/project-wiki/references/`.
+- Tests: `skills/project-wiki/tests/`.
 
 ## Constraints
 
@@ -25,12 +25,12 @@
 Run the full suite after behavior changes:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-wiki/tests
 ```
 
 Useful targeted checks:
 
 ```bash
-python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py --help
-python3 skills/project-obsidian-wiki/scripts/obsidian_wiki.py init --dry-run
+python3 skills/project-wiki/scripts/obsidian_wiki.py --help
+python3 skills/project-wiki/scripts/obsidian_wiki.py init --dry-run
 ```

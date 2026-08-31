@@ -564,7 +564,7 @@ package-identity rename, not a change to global Obsidian tools or generated
   - Evidence: expected RED on 2026-08-30: the current five legacy skill paths,
     helper path, and projection fail the new canonical-namespace assertions.
 
-- [ ] **F12-T002 — Rename the canonical skills and active package identity.**
+- [x] **F12-T002 — Rename the canonical skills and active package identity.**
   Use tracked moves to rename the main skill and four retained aliases; update
   frontmatter, headings, sibling references, helper identity text, active
   README/AGENTS/package-reference content, the `.graphifyignore` curated
@@ -579,7 +579,11 @@ package-identity rename, not a change to global Obsidian tools or generated
   - Depends on: F12-T001.
   - Constraint: do not change the manifest version in this task; F12-T003
     changes the manifest and invocation versions together.
-  - Validation: focused rename-contract tests and full package suite pass.
+  - Validation: renamed package regression suite passes; the root
+    rename-contract test remains expected RED until F12-T003 updates the
+    builder, router metadata, and coordinated version.
+  - Evidence: 205 renamed package tests passed on 2026-08-30. The bounded
+    legacy-name scan found only preserved managed-guidance delimiters.
 
 - [ ] **F12-T003 — Update source router metadata and regenerate the package.**
   Change the projection builder plus router/cohort/invocation identifiers and

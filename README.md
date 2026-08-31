@@ -1,6 +1,6 @@
-# Project Obsidian Wiki
+# Project Wiki
 
-Project Obsidian Wiki is a Codex skill package for maintaining an LLM-generated, repo-local `<git-root>/<project-name>-llm-wki/` layer for Obsidian-oriented project knowledge.
+Project Wiki is a Codex skill package for maintaining an LLM-generated, repo-local `<git-root>/<project-name>-llm-wki/` layer for Obsidian-oriented project knowledge.
 
 It adapts the LLM-wiki pattern from the Obsidian setup guide at <https://gist.githubusercontent.com/kennyg/6c45cace2e1c4e424a28fcd51dd6c25b/raw/da1c0e5843a92f2b4d18e579714ecbd06c7f7dc9/llm-wiki-obsidian-setup.md>: raw sources stay immutable, generated wiki pages are heavily interlinked, and every change updates the index and log.
 
@@ -8,11 +8,11 @@ It adapts the LLM-wiki pattern from the Obsidian setup guide at <https://gist.gi
 
 This repo is the reusable Codex package source. It includes:
 
-- `project-obsidian-wiki` main skill.
-- Thin alias skills: `obsidian-wiki-init`, `obsidian-wiki-lint`, `obsidian-wiki-query`, `obsidian-wiki-ingest`.
+- `project-wiki` main skill.
+- Thin alias skills: `project-wiki-init`, `project-wiki-lint`, `project-wiki-query`, `project-wiki-ingest`.
 - A Python standard-library helper for deterministic init, lint, query support packets, and bounded ingest logging.
 
-Main skill source: `skills/project-obsidian-wiki/SKILL.md`.
+Main skill source: `skills/project-wiki/SKILL.md`.
 
 ## Plugin Distribution
 
@@ -40,21 +40,21 @@ these lifecycle actions remain separate from normal wiki operations.
 Inside the intended Git repository:
 
 ```text
-$obsidian-wiki-init
+$project-wiki-init
 ```
 
 CLI equivalent:
 
 ```bash
-python3 ./skills/project-obsidian-wiki/scripts/obsidian_wiki.py init
+python3 ./skills/project-wiki/scripts/obsidian_wiki.py init
 ```
 
 After initialization:
 
 ```text
-$obsidian-wiki-lint
-$obsidian-wiki-query: What does this repo wiki know about agent memory?
-$obsidian-wiki-ingest: Add this curated source note to <project-name>-llm-wki/concepts/...
+$project-wiki-lint
+$project-wiki-query: What does this repo wiki know about agent memory?
+$project-wiki-ingest: Add this curated source note to <project-name>-llm-wki/concepts/...
 ```
 
 ## What Init Produces
@@ -74,7 +74,7 @@ $obsidian-wiki-ingest: Add this curated source note to <project-name>-llm-wki/co
 
 Init does not edit repository instruction files. After reviewing the scaffold,
 use the `agents-local-guidance` skill with
-`skills/project-obsidian-wiki/assets/templates/AGENTS.local.project-obsidian-wiki.md`
+`skills/project-wiki/assets/templates/AGENTS.local.project-wiki.md`
 to add the package's managed guidance block:
 
 ```text
@@ -117,13 +117,13 @@ becomes durable, use it index-first, and review it before it becomes stale.
 
 ### 1. Establish the wiki
 
-Install the `Project Obsidian Wiki` plugin in Codex, then open a terminal or
+Install the `Project Wiki` plugin in Codex, then open a terminal or
 Codex session rooted in the Git repository that should own the knowledge. Run
 the initialization preview first:
 
 ```bash
-python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py init --dry-run
-python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py init
+python3 <project-wiki-skill-dir>/scripts/obsidian_wiki.py init --dry-run
+python3 <project-wiki-skill-dir>/scripts/obsidian_wiki.py init
 ```
 
 This creates `<project-name>-llm-wki/` at the Git root. It is safe to rerun:
@@ -148,7 +148,7 @@ to the question. The query helper prepares that index-first packet; the agent
 still reads the cited pages and writes the answer.
 
 ```bash
-python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py \
+python3 <project-wiki-skill-dir>/scripts/obsidian_wiki.py \
   query "What does the wiki cover?"
 ```
 
@@ -168,7 +168,7 @@ Before ingesting, make sure the source is curated and de-secreted. Raw source
 files remain immutable outside the wiki. A small direct update can use:
 
 ```bash
-python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py ingest \
+python3 <project-wiki-skill-dir>/scripts/obsidian_wiki.py ingest \
   --text "Curated source note." \
   --title "Source note" \
   --target-page concepts/agent-memory \
@@ -201,7 +201,7 @@ The recommended automation is intentionally small:
   It needs no Obsidian process or network access:
 
   ```bash
-  python3 <project-obsidian-wiki-skill-dir>/scripts/obsidian_wiki.py lint --json
+  python3 <project-wiki-skill-dir>/scripts/obsidian_wiki.py lint --json
   ```
 
 - Treat lint errors as repair work before relying on the wiki. Warning-only
@@ -268,7 +268,7 @@ as deletion.
 ## CLI
 
 ```bash
-SKILL=./skills/project-obsidian-wiki
+SKILL=./skills/project-wiki
 
 python3 "$SKILL/scripts/obsidian_wiki.py" init --dry-run
 python3 "$SKILL/scripts/obsidian_wiki.py" init
@@ -298,5 +298,5 @@ Key flags:
 The helper is Python standard library only.
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-obsidian-wiki/tests
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/project-wiki/tests
 ```
