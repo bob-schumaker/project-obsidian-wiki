@@ -606,6 +606,12 @@ package-identity rename, not a change to global Obsidian tools or generated
     tests`; `python3 scripts/build_router_plugin_source.py` when its output is
     absent; then documented router-packager `plan` and `apply` commands plus
     exact-roster checks.
+  - Preflight evidence: on 2026-08-30, both ignored pinned output roots already
+    existed: `.router-plugin-source/` contained a
+    `.router-source-projection.json` receipt and `.router-plugin/` contained a
+    rendered `project-obsidian-wiki` package. F12-T003 stopped without
+    overwriting, deleting, moving, or reusing either root; their disposition
+    needs separate authorization.
 
 - [ ] **F12-T004 — Record release validation and migration boundary.**
   Add a concise active migration note: install `project-wiki` through the
