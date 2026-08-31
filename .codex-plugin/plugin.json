@@ -1,6 +1,6 @@
 {
   "author": {
-    "name": "bob.schumaker@oracle.com"
+    "name": "Bob Schumaker <cobblers@pobox.com>"
   },
   "description": "Create and maintain repo-local Obsidian LLM-wikis.",
   "interface": {
@@ -12,7 +12,7 @@
     "defaultPrompt": [
       "Initialize a repo-local Obsidian wiki for this project."
     ],
-    "developerName": "bob.schumaker@oracle.com",
+    "developerName": "Bob Schumaker <cobblers@pobox.com>",
     "displayName": "Project Wiki",
     "longDescription": "Create, query, lint, and ingest a Codex-managed repo-local project wiki.",
     "logo": "./assets/project-wiki-icon.png",
