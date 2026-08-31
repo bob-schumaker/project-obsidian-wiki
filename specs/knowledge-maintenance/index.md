@@ -62,6 +62,9 @@ item and separates shared constraints from independently reviewable features.
 19. [Deterministic Review Artifact Report](features/11c-deterministic-review-artifact-report.md)
     — completed model-free external review evidence for one authored concept or
     synthesis page; see the pilot evidence.
+20. [Lifecycle Metadata and Human Gates](features/11d-lifecycle-metadata-and-human-gates.md)
+    — completed additive lifecycle validation for authored concept and
+    synthesis pages; see the pilot evidence.
 
 ## Supporting Analysis
 
@@ -101,13 +104,16 @@ item and separates shared constraints from independently reviewable features.
   disposable-pilot validation, and recorded promotion evidence.
 - **Proposed work:** Feature 11 remains a comparative roadmap. Features 11A
   and 11B are separately reviewed and completed child specifications; 11C is
-  now complete under its own bounded child specification, while
-  11D–11G remain proposals or deferred experiments and are not authorized by
-  11B.
+  now complete under its own bounded child specification. Feature 11D is now
+  complete under its own bounded child specification, while
+  11E–11G remain proposals or deferred experiments and are not authorized by
+  11B or 11C.
 - **Readiness boundary:** 11A and 11B are complete under their own
   specifications and delivery handoffs. The collection as a whole must not
-  be treated as an approval to implement 11D–11G. Feature 11C was delivered
-  through its child specification, four task gates, and pilot evidence.
+  be treated as an approval to implement 11E–11G. Feature 11C was delivered
+  through its child specification, four task gates, and pilot evidence. Feature
+  11D was delivered through its child specification, four task gates, and
+  pilot evidence.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

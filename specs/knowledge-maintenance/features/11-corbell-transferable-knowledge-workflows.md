@@ -165,7 +165,10 @@ In-wiki review metadata and durable sidecars remain deferred beyond 11C v1.
 
 ### F. Lifecycle states
 
-Consider an additive state field:
+Feature 11D defines the bounded additive lifecycle field and human gate in
+[the child specification](11d-lifecycle-metadata-and-human-gates.md). It is
+optional frontmatter on concept and synthesis pages and is validated
+read-only; the helper never sets or transitions lifecycle state.
 
 | State | Meaning | Advancement |
 | --- | --- | --- |
@@ -176,7 +179,8 @@ Consider an additive state field:
 
 State remains separate from `confidence`, `human_reviewed`, and lint severity.
 Automated checks cannot set `accepted` or `superseded`; pages without the field
-retain current behavior.
+retain current behavior. Lifecycle-aware review artifacts and mutation paths
+remain deferred beyond 11D v1.
 
 ### G. Flow-oriented synthesis
 
@@ -230,7 +234,8 @@ This remains deferred pending history-input, privacy, and retention review.
    enrichment.
 3. **11C — Review artifacts:** deterministic external interpretive-page
    reports without body or wiki metadata rewrites; see the child spec.
-4. **11D — Lifecycle metadata:** additive states and human-approval gates.
+4. **11D — Lifecycle metadata:** additive, lint-validated states and
+   human-approval gates; see the child spec.
 5. **11E — Flow template:** evidence-labeled process documentation.
 6. **11F — Relation extensions:** only after a concrete use case and
    compatibility review.

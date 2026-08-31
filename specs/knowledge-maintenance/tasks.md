@@ -399,3 +399,69 @@ tests, command guidance, pilot, and evidence gates passed.
 Feature 11C was delivered under
 `features/11c-deterministic-review-artifact-report.md`; its implementation,
 compatibility, pilot, and evidence gates passed.
+
+## Feature 11D Tasks — Additive Lifecycle Metadata and Human Gates
+
+These tasks implement the separately reviewed and implementation-ready child
+specification in
+`features/11d-lifecycle-metadata-and-human-gates.md`. They authorize only
+optional lifecycle frontmatter validation for concept and synthesis pages,
+focused tests, documentation, and disposable-pilot evidence. They do not
+authorize lifecycle setters, automatic transitions, acceptance or supersession,
+page migration, retention/ranking changes, or Feature 11E–11G work.
+
+- [x] **F11D-T001 — Add lifecycle metadata contract tests.**
+  Cover absent metadata, all four allowed states, duplicate/empty/list-valued/
+  unknown values, out-of-scope pages, exact findings and ordering, no-mutation
+  hashes, and unchanged behavior for pages without the field.
+  - Spec: Feature 11D metadata and analysis contracts.
+  - Route: `core-development:test-driven-development` using the repository’s
+    standard-library `unittest` suite.
+  - Files: `skills/project-obsidian-wiki/tests/test_obsidian_wiki_lifecycle.py`
+    and package tests as needed.
+  - Depends on: none.
+  - Validation: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s
+    skills/project-obsidian-wiki/tests -p 'test_obsidian_wiki_lifecycle.py'`,
+    followed by the existing lint suite.
+  - Acceptance: contract assertions pass and prove no helper path writes or
+    transitions lifecycle state.
+  - Evidence: 4 focused lifecycle tests pass.
+
+- [x] **F11D-T002 — Implement read-only lifecycle validation.**
+  Add the pure scalar validator and integrate it into lint with stable finding
+  codes, warning severity, existing ordering, and no setter or transition path.
+  - Spec: Feature 11D implementation route and output contract.
+  - Files: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`.
+  - Depends on: F11D-T001.
+  - Evidence: focused lifecycle tests and 68-test lint compatibility suite
+    pass.
+
+- [x] **F11D-T003 — Document and verify lifecycle compatibility.**
+  Add the authored command-surface note and exact checks for plain lint, JSON
+  lint, and review-plan behavior when lifecycle metadata is absent.
+  - Spec: Feature 11D delivery handoff and compatibility gates.
+  - Files: `skills/project-obsidian-wiki/references/command-surface.md`,
+    package checks, and authored guidance only.
+  - Depends on: F11D-T002.
+  - Evidence: command guidance, help, focused checks, and full 203-test package
+    suite pass.
+
+- [x] **F11D-T004 — Run the disposable pilot and record promotion evidence.**
+  Exercise all lifecycle states, malformed and out-of-scope declarations,
+  legacy pages without metadata, repeated lint modes, and unchanged hashes.
+  Record statuses, findings, limitations, and a promote/hold recommendation in
+  `evidence/feature-11d-pilot.md`.
+  - Spec: Feature 11D validation and pilot gate.
+  - Files: disposable repository during execution and the pilot evidence file.
+  - Depends on: F11D-T003.
+  - Evidence: [feature-11d-pilot.md](evidence/feature-11d-pilot.md) records
+    deterministic read-only validation and human-gate boundaries.
+
+## Feature 11D Readiness Audit (2026-08-30)
+
+| Task | Review disposition | Delivery disposition |
+| --- | --- | --- |
+| F11D-T001 | Ready; metadata, malformed-input, compatibility, and no-mutation cases are explicit. | Delivered; 4 focused lifecycle tests pass. |
+| F11D-T002 | Ready; read-only validator and stable lint integration are bounded. | Delivered; implementation and lint compatibility pass. |
+| F11D-T003 | Ready; authored guidance and absent-field compatibility checks are named. | Delivered; command guidance and 203-test suite pass. |
+| F11D-T004 | Ready; state, malformed-input, and human-gate pilot evidence are explicit. | Delivered; pilot evidence records promotion recommendation. |
