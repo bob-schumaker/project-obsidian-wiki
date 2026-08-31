@@ -1143,6 +1143,46 @@ def check_quality_contract(
     return findings
 
 
+LIFECYCLE_STATES = {"draft", "review-needed", "accepted", "superseded"}
+
+
+def check_lifecycle_metadata(
+    git_root: pathlib.Path, markdown_files: list[pathlib.Path]
+) -> list[dict[str, str]]:
+    findings: list[dict[str, str]] = []
+    for markdown_file in markdown_files:
+        markdown_text, read_error = read_wiki_text(markdown_file, git_root)
+        if read_error is not None:
+            continue
+        assert markdown_text is not None
+        values, closed = frontmatter_scalar_values(markdown_text)
+        lifecycle = values.get("lifecycle")
+        if lifecycle is None:
+            continue
+        relative_path = repo_relative_path(markdown_file, git_root)
+        if not is_interpretive_page(markdown_file, git_root):
+            findings.append(
+                make_finding(
+                    "warning",
+                    "lifecycle_out_of_scope",
+                    relative_path,
+                    "lifecycle metadata is limited to concepts/ and synthesis/ pages.",
+                    "Remove lifecycle metadata from this page or move the declaration to an interpretive page.",
+                )
+            )
+        elif not closed or len(lifecycle) != 1 or lifecycle[0] not in LIFECYCLE_STATES:
+            findings.append(
+                make_finding(
+                    "warning",
+                    "invalid_lifecycle_metadata",
+                    relative_path,
+                    "lifecycle requires exactly one allowed scalar: draft, review-needed, accepted, or superseded.",
+                    "Correct the lifecycle frontmatter manually; automation does not set or transition lifecycle state.",
+                )
+            )
+    return findings
+
+
 def is_health_eligible_page(markdown_file: pathlib.Path, git_root: pathlib.Path) -> bool:
     relative = markdown_file.relative_to(git_root / WIKI_ROOT)
     return relative.as_posix() == "purpose.md" or relative.parts[:1] in {
@@ -1648,7 +1688,9 @@ def run_lint(args) -> int:
 
 
 def analyze_lint(
-    git_root: pathlib.Path, effective_date: datetime.date | None = None
+    git_root: pathlib.Path,
+    effective_date: datetime.date | None = None,
+    include_lifecycle: bool = True,
 ) -> tuple[list[pathlib.Path], list[dict[str, str]], RelationAnalysis, list[dict[str, str]]]:
     """Assemble the lint evidence once for normal lint and review artifacts."""
     wiki_files, inventory_findings = collect_wiki_files(git_root)
@@ -1668,6 +1710,9 @@ def analyze_lint(
     if wiki_root / "index.md" not in unreadable_wiki_files:
         index_coverage_findings = check_index_coverage(git_root, markdown_files)
     relation_analysis = analyze_typed_relations(git_root, markdown_files)
+    lifecycle_findings = (
+        check_lifecycle_metadata(git_root, markdown_files) if include_lifecycle else []
+    )
     findings = [
         *inventory_findings,
         *read_error_findings,
@@ -1678,6 +1723,7 @@ def analyze_lint(
         *check_raw_file_sizes(git_root, readable_wiki_files),
         *check_secret_like_content(git_root, readable_wiki_files),
         *check_stale_pages(git_root, markdown_files, effective_date),
+        *lifecycle_findings,
         *check_quality_contract(git_root, markdown_files, relation_analysis),
         *check_orphan_wiki_pages(git_root, markdown_files),
         *check_possible_duplicate_page_names(git_root, markdown_files),
@@ -1741,7 +1787,9 @@ def run_review_artifact(args) -> int:
         print("review-artifact: no report written (code=report_invalid)")
         return 1
 
-    markdown_files, findings, relations, read_errors = analyze_lint(git_root, as_of)
+    markdown_files, findings, relations, read_errors = analyze_lint(
+        git_root, as_of, include_lifecycle=False
+    )
     if read_errors:
         print("review-artifact: no report written (code=inventory_unreadable)")
         return 1

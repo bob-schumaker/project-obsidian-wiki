@@ -141,6 +141,15 @@ existing lint findings, and the existing Feature 10 review-plan item. It never
 rewrites the page, frontmatter, `index.md`, `log.md`, receipts, or any other
 wiki file, and performs no model, network, or semantic inference.
 
+### Lifecycle metadata
+
+Concept and synthesis pages may optionally declare one author-managed
+frontmatter state: `draft`, `review-needed`, `accepted`, or `superseded`.
+`obsidian-wiki lint` validates the scalar and reports malformed or out-of-scope
+declarations. There is intentionally no lifecycle setter or transition command:
+automation never sets `accepted` or `superseded`, and the field remains separate
+from confidence, human review, and typed relations.
+
 ## Alias Skills
 
 - `$obsidian-wiki-init`
