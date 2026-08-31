@@ -1,6 +1,6 @@
 ---
 type: implementation-tasks
-status: complete
+status: active
 created: 2026-07-17
 ---
 
@@ -320,8 +320,71 @@ state and recorded validation remain authoritative.
 | F11B-T003 | Ready; authored command guidance and package checks are named. | Delivered; command guidance and help verification pass. |
 | F11B-T004 | Ready; disposable pilot and promotion evidence are explicit. | Delivered; pilot passed and evidence is recorded. |
 
+## Feature 11C Tasks — Deterministic External Review Artifact Report
+
+These tasks implement the separately reviewed and implementation-ready child
+specification in
+`features/11c-deterministic-review-artifact-report.md`. They authorize only a
+single-page, external, deterministic report and its tests, documentation, and
+pilot evidence. They do not authorize in-wiki metadata, page rewrites, model or
+network calls, bulk review, semantic contradiction analysis, or Feature 11D–11G
+work.
+
+- [ ] **F11C-T001 — Add review-artifact contract tests.**
+  Cover valid concept and synthesis pages, fixed `--as-of` behavior, exact
+  canonical schema and ordering, subject-only projection, empty reports,
+  rejection cases, no-replacement, and unchanged wiki/index/log/receipt
+  hashes.
+  - Spec: Feature 11C command and report contracts.
+  - Files: focused review-artifact test module and package tests as needed.
+  - Depends on: none.
+  - Evidence: exact contract assertions pass without model or network access.
+
+- [ ] **F11C-T002 — Implement the deterministic review-artifact command.**
+  Reuse Feature 10 analysis, relation processing, review-plan construction,
+  fixed-date freshness, recovery checks, safe containment, canonical JSON, and
+  exclusive no-replace output. Register
+  `review-artifact PAGE --report REPORT.json --as-of YYYY-MM-DD`.
+  - Spec: Feature 11C implementation route and exit contract.
+  - Files: `skills/project-obsidian-wiki/scripts/obsidian_wiki.py`.
+  - Depends on: F11C-T001.
+  - Evidence: focused command tests pass and existing lint behavior is intact.
+
+- [ ] **F11C-T003 — Document and prove Feature 10 compatibility.**
+  Add the authored command-surface entry and exact compatibility assertions
+  for plain `lint`, JSON lint, and review-plan modes when 11C is unused.
+  - Spec: Feature 11C delivery handoff and compatibility gates.
+  - Files: `skills/project-obsidian-wiki/references/command-surface.md`,
+    package checks, and authored guidance only.
+  - Depends on: F11C-T002.
+  - Evidence: help, targeted checks, and full package suite pass.
+
+- [ ] **F11C-T004 — Run the disposable pilot and record promotion evidence.**
+  Exercise clean, stale, quality, provenance, relation, and path-drift pages;
+  invalid subject/report paths; recovery and inventory failures; repeated
+  fixed-date runs; and no-replacement behavior. Record statuses, bytes,
+  hashes, limitations, and a promote/hold recommendation in
+  `evidence/feature-11c-pilot.md`.
+  - Spec: Feature 11C validation and pilot gate.
+  - Files: disposable repository during execution and the pilot evidence file.
+  - Depends on: F11C-T003.
+  - Evidence: deterministic report and no-mutation proof are recorded.
+
+## Feature 11C Readiness Audit (2026-08-30)
+
+| Task | Review disposition | Delivery disposition |
+| --- | --- | --- |
+| F11C-T001 | Ready; subject, schema, rejection, determinism, and no-mutation cases are explicit. | Pending implementation. |
+| F11C-T002 | Ready; helper reuse, fixed-date plumbing, and safe output boundaries are explicit. | Pending implementation. |
+| F11C-T003 | Ready; command guidance and Feature 10 compatibility are named. | Pending implementation. |
+| F11C-T004 | Ready; disposable pilot scope and promotion evidence are explicit. | Pending implementation. |
+
 No completed task has a remaining material readiness blocker. Features 10 and
 11A were delivered under their stated helper, test, pilot, and evidence gates.
 Feature 11B was delivered under
 `features/11b-deterministic-source-extraction-plan.md`; its implementation,
 tests, command guidance, pilot, and evidence gates passed.
+
+Feature 11C is implementation-ready under
+`features/11c-deterministic-review-artifact-report.md`; its implementation and
+pilot gates remain pending.

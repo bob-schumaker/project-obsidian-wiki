@@ -151,13 +151,17 @@ confidence, retention, or validity by default.
 
 ### E. Review artifacts
 
-Add an optional review-report convention for concepts and synthesis pages.
-Reports may cover provenance, required sections, contradictions, data gaps,
-relation resolution, freshness, path drift, and a non-authoritative summary.
+Feature 11C defines the first bounded review-artifact convention in
+[the child specification](11c-deterministic-review-artifact-report.md): one
+deterministic external JSON report for one existing concepts or synthesis page.
+It reuses Feature 10 findings and review-plan items and may cover provenance,
+required sections, relation resolution, freshness, and path drift. It does not
+perform semantic contradiction or data-gap interpretation.
 
-Review generation never rewrites the authored page body. If frontmatter gets
-review metadata, only the explicit review block may change. Reports identify
-their subject and generation date and are not source evidence.
+Review generation never rewrites the authored page body, frontmatter,
+index/log, or receipts. The report identifies its subject and explicit
+`--as-of` date, is not source evidence, and is not consumed by ingest/query.
+In-wiki review metadata and durable sidecars remain deferred beyond 11C v1.
 
 ### F. Lifecycle states
 
@@ -224,7 +228,8 @@ This remains deferred pending history-input, privacy, and retention review.
    authority for admission and receipts.
 2. **11B — Extraction profile:** deterministic candidates and optional marked
    enrichment.
-3. **11C — Review sidecars:** interpretive-page reports without body rewrites.
+3. **11C — Review artifacts:** deterministic external interpretive-page
+   reports without body or wiki metadata rewrites; see the child spec.
 4. **11D — Lifecycle metadata:** additive states and human-approval gates.
 5. **11E — Flow template:** evidence-labeled process documentation.
 6. **11F — Relation extensions:** only after a concrete use case and
