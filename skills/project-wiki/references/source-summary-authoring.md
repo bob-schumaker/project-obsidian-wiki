@@ -53,3 +53,26 @@ compatible change; unknown values already stored in a wiki remain inert.
 Keep raw captures outside the generated wiki immutable. A source summary can
 describe a source faithfully, but it must not rewrite the raw source or elevate
 its authority.
+
+## Changed Facts and Supersession
+
+When a newer source changes, corrects, or narrows a fact recorded in an older
+source summary, preserve both source summaries as dated evidence. Create a
+separate summary for the newer source; do not rewrite the earlier summary to
+make it appear that the source said something else.
+
+Explain the change in a concept or synthesis page. When that page replaces an
+older interpretation, use its existing `## Relations` section to link the new
+interpretation to the old one:
+
+```markdown
+## Relations
+
+- supersedes::[[concepts/previous-interpretation]]
+```
+
+State in normal prose what changed, which dated source summaries support the
+new interpretation, and what remains uncertain. Typed relations remain limited
+to concept and synthesis pages; source summaries stay factual records and do
+not use `supersedes`. Follow the normal wiki-mutation rules: add the new page
+to `index.md` when coverage changes and append a concise `log.md` entry.

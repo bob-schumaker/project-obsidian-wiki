@@ -42,6 +42,10 @@ optional `tldr` convention for concise index-selection context. See
 before authoring one; a TLDR is optional and never implies human review.
 
 Keep source summaries factual. Put interpretation, contradictions, and cross-source reasoning in concept or synthesis pages.
+When a newer source changes a recorded fact, preserve the dated source summaries
+and explain any replacement interpretation in a concept or synthesis page; see
+the [source-summary authoring guide](references/source-summary-authoring.md)
+for the supersession convention.
 
 Source summaries may additionally use the optional `source_kind` convention.
 Use the same [source-summary authoring guide](references/source-summary-authoring.md)
