@@ -30,40 +30,40 @@ The pilot used an initialized temporary Git repository with one local
 
 ### Grounded sample
 
-## Claims
+#### Claims
 
 The pilot can identify an explicitly consulted local page by canonical path and
 exact file bytes.
 
-## Evidence
+#### Evidence
 
 - [[concepts/grounded]] — SHA-256:
   `b1cb7dadadb91c53cbef141a55a121d238f0fc1ac5bf1f985383d89e6e59006e`.
 
-## Inference
+#### Inference
 
 The page digest makes a later byte-for-byte comparison possible; it does not
 verify the page's claim or authority.
 
-## Known gaps
+#### Known gaps
 
 This pilot does not establish source quality, completeness, or factual truth.
 
 ### Not-covered sample
 
-## Claims
+#### Claims
 
 No page was declared consulted for the pilot billing query.
 
-## Evidence
+#### Evidence
 
 - No page was declared consulted for this query.
 
-## Inference
+#### Inference
 
 None.
 
-## Known gaps
+#### Known gaps
 
 This empty evidence packet does not establish whether the temporary wiki covers
 billing. Consult relevant pages or ingest a non-sensitive billing architecture

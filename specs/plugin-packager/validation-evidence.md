@@ -17,7 +17,7 @@ disposable session completed all required fresh-thread checks.
 - The implementation was an uncommitted worktree at capture. The rendered
   source fingerprint below, rather than the base revision alone, identifies
   the exact packager inputs.
-- Catalog: [`plugin-packaging.json`](../../plugin-packaging.json).
+- Catalog: `plugin-packaging.json`.
 
 ## Reviewed Generated Artifact
 
