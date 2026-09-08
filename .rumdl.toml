@@ -1,0 +1,3 @@
+[global]
+# Specifications contain intentional long lines and managed HTML markers.
+disable = ["MD013", "MD033"]
