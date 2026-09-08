@@ -74,6 +74,14 @@ item and separates shared constraints from independently reviewable features.
 23. [Project-Wiki Skill Namespace](features/12-project-wiki-skill-namespace.md)
     — implementation-ready clean rename of the package's main and alias skills so their
     project-local ownership is distinct from the global Obsidian tools.
+24. [Optional Evidence-Ledger Investigation](features/13-optional-evidence-ledger-investigation.md)
+    — proposed, read-only investigation of a compact source-evidence view derived
+    from existing receipts and Markdown provenance; it does not authorize a new
+    persistent ledger, claim status model, or automatic evidence assessment.
+25. [Paper Evidence Authoring and Partial-Source Convention](features/14-paper-evidence-authoring-and-partial-source-convention.md)
+    — proposed, documentation-only paper-summary profile and honest
+    partial-source convention; it does not add a parser, extraction runtime,
+    claim evaluator, or persistent source store.
 
 ## Supporting Analysis
 
@@ -127,6 +135,12 @@ item and separates shared constraints from independently reviewable features.
 - **Completed:** Feature 12 delivered the clean `project-wiki*` package-namespace
   rename, with source and local rendered-package evidence. Historical portfolio
   records remain unchanged.
+- **Proposed:** Feature 13 is an investigation-only specification. It may produce
+  a disposable prototype and external reports, but does not authorize production
+  helper changes until its stated evidence and user decision gates pass.
+- **Proposed:** Feature 14 is a documentation-only feature. It may refine paper
+  source-summary guidance and document partial coverage, but does not authorize
+  helper, template, or command-surface behavior changes.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.
