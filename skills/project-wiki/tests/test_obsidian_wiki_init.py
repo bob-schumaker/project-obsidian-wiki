@@ -222,6 +222,24 @@ class ObsidianWikiInitTests(unittest.TestCase):
                 output,
             )
 
+    def test_init_copies_logical_operation_log_guidance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+
+            result = self.run_helper(repo, "init")
+            output = result.stdout + result.stderr
+            log = (self.wiki_root(repo) / "log.md").read_text(encoding="utf-8")
+
+            self.assertEqual(0, result.returncode, output)
+            self.assertIn("exactly one completed logical wiki operation", log)
+            self.assertIn("operation type and concise title", log)
+            self.assertIn("## [YYYY-MM-DD] ingest | Short operation title", log)
+            self.assertIn("- Pages touched: [[concepts/ideas]]", log)
+            self.assertIn("- Key insight: Grounded outcome or durable insight.", log)
+            self.assertIn("Pages consulted:", log)
+            self.assertIn("in-progress task state", log)
+
     def test_init_rejects_non_git_vault_root(self):
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)

@@ -82,6 +82,10 @@ item and separates shared constraints from independently reviewable features.
     — proposed, documentation-only paper-summary profile and honest
     partial-source convention; it does not add a parser, extraction runtime,
     claim evaluator, or persistent source store.
+26. [Ingest Trust Boundary and Log Semantics](features/15-ingest-trust-boundary-and-log-semantics.md)
+    — complete, independently authored documentation/template follow-up that
+    makes supplied-source authority limits and logical-operation log guidance
+    explicit without changing runtime behavior.
 
 ## Supporting Analysis
 
@@ -141,6 +145,9 @@ item and separates shared constraints from independently reviewable features.
 - **Proposed:** Feature 14 is a documentation-only feature. It may refine paper
   source-summary guidance and document partial coverage, but does not authorize
   helper, template, or command-surface behavior changes.
+- **Completed:** Feature 15 delivered its documentation/template-only
+  source-as-evidence boundary and seeded-log semantics. Helper, CLI,
+  raw-capture, transaction, and host-state behavior remain unchanged.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.

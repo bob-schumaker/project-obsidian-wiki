@@ -13,4 +13,16 @@ Active task state belongs outside `Wiki/` in planning tools, issue trackers, wor
 
 ## Entries
 
-- YYYY-MM-DD: Add durable wiki updates here with links to changed pages.
+Each entry records exactly one completed logical wiki operation. Include an
+operation type and concise title, links to the principal pages touched or
+consulted, and a grounded outcome or durable insight. Do not use this log for
+in-progress task state, raw transcripts, source dumps, credentials, or a
+file-write-by-file-write narration.
+
+```markdown
+## [YYYY-MM-DD] ingest | Short operation title
+- Pages touched: [[concepts/ideas]]
+- Key insight: Grounded outcome or durable insight.
+```
+
+For query history, use `Pages consulted:` in place of `Pages touched:`.
