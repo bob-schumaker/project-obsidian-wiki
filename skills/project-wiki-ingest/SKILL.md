@@ -23,4 +23,4 @@ When invoked:
 
 Never write generated wiki updates to the active/default Obsidian vault. Project Wiki operations are repo-local.
 
-Never store full transcripts, full logs, dumps, secrets, private data, active task state, execution checkpoints, or large unreviewed raw material.
+Never store full source documents, raw captures, full transcripts, full logs, dumps, secrets, private data, active task state, execution checkpoints, or large unreviewed raw material. Keep original source documents outside the wiki; author concise factual summaries and put interpretation in concepts or synthesis pages.

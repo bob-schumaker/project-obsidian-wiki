@@ -48,5 +48,7 @@ immutable.
 - Do not install Obsidian plugins.
 - Do not write generated wiki pages to global or default Obsidian vaults.
 - Do not modify global Codex state or host plugin state from the helper.
-- Do not store active task state, full transcripts, full logs, secrets, private
-  data, or execution checkpoints in `<git-root>/<project-name>-llm-wki/`.
+- Do not store full source documents, raw captures, active task state, full
+  transcripts, full logs, secrets, private data, or execution checkpoints in
+  `<git-root>/<project-name>-llm-wki/`. Keep original source documents outside
+  the wiki and author concise factual summaries instead.

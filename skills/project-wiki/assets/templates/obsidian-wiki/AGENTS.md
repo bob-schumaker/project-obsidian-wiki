@@ -23,4 +23,4 @@ Use the global Obsidian skills for live Obsidian source discovery and reads:
 
 Write generated wiki updates only to this repository's `Wiki/` directory.
 
-Do not add secrets, credentials, auth tokens, private customer data, full logs, database exports, generated dumps, or unvalidated raw material.
+Do not add full source documents, raw captures, secrets, credentials, auth tokens, private customer data, full logs, database exports, generated dumps, or unvalidated raw material. Keep original source documents outside `Wiki/` and author concise factual summaries instead.

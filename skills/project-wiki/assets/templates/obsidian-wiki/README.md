@@ -37,7 +37,7 @@ or explicitly record that none are known yet.
 
 ## What Does Not Belong Here
 
-- Raw source rewrites. Keep source captures outside `Wiki/` immutable.
+- Full source documents or raw captures. Keep original source documents outside `Wiki/` immutable; author concise factual summaries instead.
 - Active task status, execution checkpoints, temporary todos, or chat transcripts.
 - Secrets, credentials, auth tokens, private customer data, full logs, database exports, generated dumps, or unreviewed raw material.
 

@@ -169,7 +169,7 @@ Raw preservation inside `<git-root>/<project-name>-llm-wki/` is intentionally un
 
 ## Safety Boundaries
 
-Do not store secrets, credentials, private customer data, auth tokens, full logs, database exports, generated dumps, full transcripts, private data, active task state, execution checkpoints, or unvalidated raw material in `<git-root>/<project-name>-llm-wki/`.
+Do not store full source documents, raw captures, secrets, credentials, private customer data, auth tokens, full logs, database exports, generated dumps, full transcripts, private data, active task state, execution checkpoints, or unvalidated raw material in `<git-root>/<project-name>-llm-wki/`. Keep original source documents outside the wiki; author concise factual summaries and put interpretation in concepts or synthesis pages.
 
 The ingest blast-radius hard cap is 15 touched pages.
 
