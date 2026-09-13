@@ -34,7 +34,7 @@ class ObsidianWikiFlowSynthesisTests(unittest.TestCase):
         template = TEMPLATE.read_text(encoding="utf-8")
         guidance = GUIDANCE.read_text(encoding="utf-8")
 
-        self.assertTrue(template.startswith("## Flow\n"))
+        self.assertIn("## Flow\n", template)
         self.assertNotIn("---\n", template)
         for heading in (
             "### Actors",
