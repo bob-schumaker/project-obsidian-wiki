@@ -1,0 +1,40 @@
+filters:
+  and:
+    - file.ext == "md"
+formulas:
+  days_since_updated: (today() - note.date_updated).days.round()
+properties:
+  file.name:
+    displayName: Page
+  confidence:
+    displayName: Confidence
+  human_reviewed:
+    displayName: Human reviewed
+  date_updated:
+    displayName: Updated
+  formula.days_since_updated:
+    displayName: Days since updated
+views:
+  - type: table
+    name: Recent
+    order:
+      - file.name
+      - confidence
+      - human_reviewed
+      - date_updated
+      - formula.days_since_updated
+  - type: table
+    name: Low confidence
+    filters:
+      and:
+        - note.confidence == "low"
+  - type: table
+    name: Not human reviewed
+    filters:
+      and:
+        - note.human_reviewed == false
+  - type: table
+    name: Stale
+    filters:
+      and:
+        - formula.days_since_updated > 90
