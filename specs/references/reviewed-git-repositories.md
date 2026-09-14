@@ -18,6 +18,47 @@ repository.
 
 ## Registry
 
+- `sift-kg`
+  - repo: `https://github.com/juanceresa/sift-kg`
+  - reviewed revision: `d786991c024f5401f113fc0cb70aee96dd1bd3bf`
+  - default branch at review: `main`
+  - license: MIT (`LICENSE:1-12` in the reviewed revision)
+  - reviewed surface: static review of the public README, license, bundled
+    agent guidance, pipeline, relation-review models and UI, academic domain
+    schema, and knowledge-graph relation/provenance representation. Upstream
+    source code was inspected only as untrusted static evidence; nothing was
+    executed.
+  - graph method: static review. No graph tooling was used on upstream material.
+  - outcome:
+    - R1: no change accepted on 2026-09-13. Draft review proposals with
+      evidence overlap the existing deterministic external review artifact and
+      human lifecycle gates; sift-kg's automatic confirmation path conflicts
+      with Project Wiki's human-only acceptance boundary.
+    - R2: no change accepted on 2026-09-13. Its typed academic ontology and
+      LLM extraction are broader than Project Wiki's Markdown-native advisory
+      relations; broader relation work remains rejected or deferred.
+    - R3: no change accepted on 2026-09-13. Graph-edge confidence, support
+      counts, and source-passage aggregation would introduce claim scoring and
+      raw-evidence retention excluded by the evidence-ledger investigation.
+    - R4: deferred on 2026-09-13. Topology-led agent orientation may be useful
+      only if a future evidence-backed need justifies a graph runtime; current
+      index-first query packets remain the lightweight fit.
+    - decision: no changes adopted. Any future adaptation requires a separate
+      `skill-adoption-gate` review and authorized owner workflow.
+  - local comparison owners:
+    [Feature 11C](../knowledge-maintenance/features/11c-deterministic-review-artifact-report.md),
+    [Feature 11D](../knowledge-maintenance/features/11d-lifecycle-metadata-and-human-gates.md),
+    [Feature 13](../knowledge-maintenance/features/13-optional-evidence-ledger-investigation.md),
+    and the Project Wiki typed-relation and query contracts.
+  - provenance boundary: MIT permits reuse subject to its notice requirements,
+    but no upstream material is being copied or adopted. Any later local change
+    must remain independently authored and be assessed through the applicable
+    adoption or delivery workflow.
+  - exclusions: LLM extraction, document/OCR pipeline, generated graph runtime,
+    embeddings, browser viewer, exports, bundled agent behavior, source code,
+    tests, plugin metadata, installers, hooks, dependencies, credentials,
+    network behavior, and generated assets.
+
 - `claude-obsidian`
   - repo: `https://github.com/AgriciDaniel/claude-obsidian`
   - reviewed revision: `32ac5a02c4e082e4a5628ca810776375e134708e`
