@@ -88,6 +88,44 @@ are optional, advisory lint input only: they do not change confidence, review
 state, query results, page validity, or helper write behavior. Do not use
 aliases, headings, blocks, embeds, or additional predicates in relations.
 
+### Optional Navigation and Diagrams
+
+Use aliases only when a concept or entity has a useful alternate name, such as
+a common acronym or spelling. Keep the note title canonical and add aliases as
+an optional Obsidian frontmatter property:
+
+```yaml
+aliases:
+  - LLM wiki
+  - language-model wiki
+```
+
+Aliases are author-maintained lookup aids. They are not provenance or evidence,
+and the Project Wiki helper does not validate, normalize, synchronize, or
+resolve the `aliases` property. Keep the list specific; do not add generic
+terms.
+
+Repository-local search and note browsing may surface possible connections.
+Inspect the matched context before adding a wikilink: a shared word or alias
+does not by itself establish a meaningful relationship. Add a typed relation
+only when it meets the `## Relations` contract above. Do not force every page
+to link elsewhere or convert matches automatically.
+
+For a workflow, architecture, or state transition that is clearer visually,
+an optional small Mermaid code block can supplement the explanation:
+
+```mermaid
+flowchart LR
+    Source --> Summary --> Concept
+```
+
+Keep the diagram consistent with the page prose and split it when it becomes
+hard to read. Mermaid is a presentation aid: diagram edges are not ordinary
+wikilinks and may not appear as backlinks or graph connections. Record
+important page relationships as ordinary wikilinks in prose or in a supported
+`## Relations` section. Do not rely on diagram edges for citations or
+provenance. No plugin or renderer dependency is required by this guidance.
+
 ## Modes
 
 `project-wiki-init` creates the initial `<git-root>/<project-name>-llm-wki/` skeleton. After the scaffold is ready, use the `agents-local-guidance` skill to add or update this package's guidance block in `AGENTS.local.md`; that skill also ensures `AGENTS.md` reads the local file.

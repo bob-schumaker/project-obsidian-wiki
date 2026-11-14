@@ -73,6 +73,46 @@ synthesis page; state the replacement scope in page prose and retain the older
 page. Relations are optional lint annotations only. Use no aliases, heading or
 block fragments, embeds, or other predicates.
 
+## Optional Navigation and Diagrams
+
+Use aliases only when a concept or entity has a useful alternate name, such as
+a common acronym or spelling. Keep the note title canonical and add aliases as
+an optional Obsidian frontmatter property:
+
+```yaml
+aliases:
+  - LLM wiki
+  - language-model wiki
+```
+
+Aliases are author-maintained lookup aids. They are not provenance or evidence,
+and the Project Wiki helper does not validate, normalize, synchronize, or
+resolve the `aliases` property. Keep the list specific; do not add generic
+terms. Relation targets still use only plain target-note wikilinks, as
+described above.
+
+Repository-local search and note browsing may surface possible connections.
+Inspect the matched context before adding a wikilink: a shared word or alias
+does not by itself establish a meaningful relationship. Add a typed relation
+only when it meets the `## Optional Typed Relations` contract above. Do not
+force every page to link elsewhere or convert matches automatically.
+
+For a workflow, architecture, or state transition that is clearer visually,
+an optional small Mermaid code block can supplement the explanation:
+
+```mermaid
+flowchart LR
+    Source --> Summary --> Concept
+```
+
+Keep the diagram consistent with the page prose and split it when it becomes
+hard to read. Mermaid is a presentation aid: diagram edges are not ordinary
+wikilinks and may not appear as backlinks or graph connections. Record
+important page relationships as ordinary wikilinks in prose or in a supported
+`## Optional Typed Relations` section. Do not rely on diagram edges for
+citations or provenance. No plugin or renderer dependency is required by this
+guidance.
+
 ## Optional Assets
 
 The packaged `dashboard.base`, `research-policy.md`, and
