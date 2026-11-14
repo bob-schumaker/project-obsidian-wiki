@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: proposed
+status: complete
 priority: could
 created: 2026-11-13
 depends_on:
@@ -14,12 +14,11 @@ depends_on:
 
 ## Status and Authority
 
-This is an implementation-ready, documentation-only specification proposed
-from a read-only review of the Personal Obsidian vault's `Obsidian/` notes. It
-does not authorize implementation. Once separately approved, it authorizes
-only the two authored guidance changes named below. It does not authorize
-helper, page-generation template, test, generated-package, or generated-wiki
-changes.
+This documentation-only specification was proposed from a read-only review
+of the Personal Obsidian vault's `Obsidian/` notes. The user authorized its
+implementation on 2026-11-13. It covers only the two authored guidance
+changes named below; it does not authorize helper, page-generation template,
+test, generated-package, or generated-wiki changes.
 
 ## Problem
 
@@ -191,8 +190,8 @@ Then inspect the final diff to verify:
 
 ## Readiness Review (2026-11-13)
 
-- **Disposition:** documentation-only feature; implementation-ready pending
-  separate approval.
+- **Disposition:** documentation-only feature; implementation-ready. The user
+  authorized this scope on 2026-11-13.
 - **Scope:** the main skill and seeded wiki README are sufficient to express
   authoring conventions. No helper, page-generation template, migration, or
   generated output change is needed.
@@ -203,5 +202,17 @@ Then inspect the final diff to verify:
 - **Validation:** documentation-only. The delivery must pass `git diff
   --check` and the manual scope review in Validation; package behavior tests
   are not applicable unless implementation scope expands.
-- **Authorization boundary:** this readiness review does not authorize
-  applying the two-file documentation change.
+
+## Completion Evidence (2026-11-13)
+
+- Added optional alias, contextual connection-review, and Mermaid guidance to
+  `skills/project-wiki/SKILL.md` and the seeded wiki README at
+  `skills/project-wiki/assets/templates/obsidian-wiki/README.md`.
+- Confirmed the guidance preserves Feature 07's relation target limits, treats
+  candidate matches as suggestions, and keeps diagram edges separate from
+  ordinary wikilinks and citations.
+- The implementation diff contains only the two scoped files. No helper,
+  page-generation template, test, generated projection, generated wiki, or
+  runtime behavior changed.
+- `git diff --check` passed. Package behavior tests were not run because this
+  documentation-only feature explicitly does not require them.

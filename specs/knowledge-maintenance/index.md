@@ -87,9 +87,8 @@ item and separates shared constraints from independently reviewable features.
     makes supplied-source authority limits and logical-operation log guidance
     explicit without changing runtime behavior.
 27. [Expressive Navigation and Synthesis](features/16-expressive-navigation-and-synthesis.md)
-    — implementation-ready, documentation-only proposal for optional aliases,
-    contextual connection review, and Mermaid authoring guidance; pending
-    separate approval and no retrieval infrastructure.
+    — complete, documentation-only guidance for optional aliases, contextual
+    connection review, and Mermaid authoring; no retrieval infrastructure.
 
 ## Supporting Analysis
 
@@ -117,6 +116,8 @@ item and separates shared constraints from independently reviewable features.
 - Feature 10 is complete with bounded implementation, passed validation, and
   recorded pilot/promotion evidence in
   [evidence/feature-10-pilot.md](evidence/feature-10-pilot.md).
+- Feature 16 is complete as a documentation-only update to the main skill and
+  seeded wiki README; no helper or runtime behavior changed.
 
 ## Readiness Review (2026-08-30)
 
