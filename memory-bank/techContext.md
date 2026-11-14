@@ -7,6 +7,10 @@
 - Wiki templates: `skills/project-wiki/assets/templates/obsidian-wiki/`.
 - Behavioral references: `skills/project-wiki/references/`.
 - Tests: `skills/project-wiki/tests/`.
+- Canonical routed-plugin metadata lives in `plugin/plugin-source.json`;
+  `.router-plugin-source/` and `.router-plugin/` are generated local packaging
+  artifacts. The packaged plugin manager owns install, update, and removal
+  outside this repository.
 
 ## Constraints
 

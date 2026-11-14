@@ -10,10 +10,15 @@
   candidate links, and Mermaid diagrams. Aliases are not helper-validated,
   candidate matches are not evidence, and diagrams do not replace ordinary
   wikilinks.
+- Canonical `plugin/plugin-source.json` selects a routed skill-only plugin
+  named `project-obsidian-wiki`, version 0.2.1; the generated routed package
+  passed the bundled validator.
 
 ## In Flight
 
 - No runtime or documentation implementation work is in flight.
+- Plugin packaging is complete; marketplace publication and installation are
+  separate follow-up actions.
 
 ## Completed
 
