@@ -86,6 +86,10 @@ item and separates shared constraints from independently reviewable features.
     — complete, independently authored documentation/template follow-up that
     makes supplied-source authority limits and logical-operation log guidance
     explicit without changing runtime behavior.
+27. [Expressive Navigation and Synthesis](features/16-expressive-navigation-and-synthesis.md)
+    — implementation-ready, documentation-only proposal for optional aliases,
+    contextual connection review, and Mermaid authoring guidance; pending
+    separate approval and no retrieval infrastructure.
 
 ## Supporting Analysis
 
