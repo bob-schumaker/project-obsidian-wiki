@@ -53,3 +53,8 @@ Do not dispatch for trivial one-step edits, tightly sequential work, sensitive
 material, or tasks where delegation would broaden authority. A task may opt
 out with `no dispatch` or `work locally`; if the capability is unavailable,
 continue locally and disclose the reduced independence.
+
+<!-- BEGIN MANAGED PLUGIN DISTRIBUTION GUIDANCE -->
+<!-- rumdl-disable MD041 -->
+Route plugin packaging, publishing, and runtime follow-ups to `plugin-distribution:plugin-distribution`, unless higher-priority instructions or explicit user direction say otherwise; do not apply this route to unrelated tasks.
+<!-- END MANAGED PLUGIN DISTRIBUTION GUIDANCE -->
