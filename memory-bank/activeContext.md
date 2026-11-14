@@ -2,29 +2,24 @@
 
 ## Current Focus
 
-The knowledge-maintenance specification set is complete through Feature 09.
-Feature 07 provides bounded advisory typed relations, Feature 08 provides
-opt-in query evidence packets and offline fixtures, and Feature 09 documents
-optional `tldr` and `source_kind` authoring conventions.
-
-Feature 10, `agentmemory-compatible-quality-enhancements`, is approved for
-bounded implementation. It scopes canonical freshness handling, compact query
-regression tests, opt-in source-grounded quality v2, and a read-only review
-plan; it does not authorize target-wiki migration or broader memory features.
+Feature 16, Expressive Navigation and Synthesis, is complete. It adds
+documentation-only authoring guidance for optional aliases, contextual review
+of candidate connections, and Mermaid diagrams. No helper or runtime behavior
+changed.
 
 ## Current Status
 
-- Done: completed Features 01–09, their recorded validation/pilot evidence,
-  Feature 08 human review, and the router-plugin distribution
-  retirement/migration work.
-- Done: committed the Feature 10 specification and approved its bounded
-  implementation scope.
-- In progress: no runtime implementation work has begun.
+- Done: Features 01–10 and 11A–11E, Feature 12, Feature 15, and Feature 16
+  have completed implementation or delivery evidence in their specifications.
+- Done: Feature 11F was rejected; Feature 11G remains deferred.
+- Proposed: Feature 13 is an evidence-ledger investigation; Feature 14 is
+  documentation-only paper-summary guidance. Neither is implementation
+  authorization.
+- In progress: no runtime implementation work is active.
 
 ## Next Steps
 
-- Implement Feature 10 within its approved specification and validation gates.
-- Create a separate approved specification before starting any other deferred
-  knowledge-maintenance capability.
-- Refresh this file and `progress.md` when a meaningful package change is
-  completed.
+- Continue package maintenance from an explicitly selected, authorized feature
+  or user request.
+- Revisit proposed or deferred work only when it has a separately approved
+  scope and its stated evidence gates are met.

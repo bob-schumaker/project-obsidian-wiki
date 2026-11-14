@@ -8,6 +8,18 @@ The helper resolves the current Git root and operates only within `<git-root>/<p
 
 The generated layer contains `sources/`, `entities/`, `concepts/`, `synthesis/`, `overview.md`, `index.md`, and `log.md`, plus its local README and AGENTS guidance. A `raw/` scaffold is intentionally not owned.
 
+## Optional navigation and diagrams
+
+- Authors may add specific, useful `aliases` frontmatter to concept or entity
+  pages. The helper does not validate or resolve that property; relation
+  targets keep Feature 07's plain target-note syntax.
+- Search and browsing matches are candidates. Inspect context before adding a
+  wikilink or typed relation; no minimum-link rule or automatic link conversion
+  is used.
+- Mermaid diagrams are optional explanations. Important page relationships
+  remain ordinary wikilinks in prose or supported relation metadata because
+  diagram edges do not provide ordinary backlink or citation behavior.
+
 ## Mutation rules
 
 - Raw captures stay outside the generated layer and remain immutable.
