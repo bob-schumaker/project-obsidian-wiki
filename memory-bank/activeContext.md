@@ -4,8 +4,9 @@
 
 Feature 16 and the routed plugin repackaging are complete. The canonical
 plugin metadata names the plugin `project-obsidian-wiki`, and selects the
-routed skill surface at version 0.2.1. Packaging is separate from publishing
-and installation.
+routed skill surface at version 0.2.1. Version 0.2.1 was published to the
+configured `bob-schumaker-local-marketplace` marketplace and installed in
+Codex. The earlier `project-wiki` plugin remains installed alongside it.
 
 ## Current Status
 
@@ -23,6 +24,5 @@ and installation.
 
 - Continue package maintenance from an explicitly selected, authorized feature
   or user request.
-- Publish or install the plugin only when separately requested.
 - Revisit proposed or deferred work only when it has a separately approved
   scope and its stated evidence gates are met.

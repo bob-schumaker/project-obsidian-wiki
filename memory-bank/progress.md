@@ -12,13 +12,15 @@
   wikilinks.
 - Canonical `plugin/plugin-source.json` selects a routed skill-only plugin
   named `project-obsidian-wiki`, version 0.2.1; the generated routed package
-  passed the bundled validator.
+  passed the bundled validator, was published to the configured local
+  marketplace, and was installed and enabled in Codex.
 
 ## In Flight
 
 - No runtime or documentation implementation work is in flight.
-- Plugin packaging is complete; marketplace publication and installation are
-  separate follow-up actions.
+- Plugin packaging, marketplace publication, and Codex installation are
+  complete for `project-obsidian-wiki` 0.2.1. The previous `project-wiki`
+  installation remains present.
 
 ## Completed
 
