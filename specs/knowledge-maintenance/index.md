@@ -72,12 +72,11 @@ item and separates shared constraints from independently reviewable features.
     no corpus improvement case was identified, so no child specification or
     implementation is authorized.
 23. [Project-Wiki Skill Namespace](features/12-project-wiki-skill-namespace.md)
-    — implementation-ready clean rename of the package's main and alias skills so their
+    — completed clean rename of the package's main and alias skills so their
     project-local ownership is distinct from the global Obsidian tools.
 24. [Optional Evidence-Ledger Investigation](features/13-optional-evidence-ledger-investigation.md)
-    — proposed, read-only investigation of a compact source-evidence view derived
-    from existing receipts and Markdown provenance; it does not authorize a new
-    persistent ledger, claim status model, or automatic evidence assessment.
+    — completed bounded pilot; source-note citation and associated-entity
+    follow-up is proposed as Feature 17. No implementation is authorized.
 25. [Paper Evidence Authoring and Partial-Source Convention](features/14-paper-evidence-authoring-and-partial-source-convention.md)
     — proposed, documentation-only paper-summary profile and honest
     partial-source convention; it does not add a parser, extraction runtime,
@@ -89,6 +88,9 @@ item and separates shared constraints from independently reviewable features.
 27. [Expressive Navigation and Synthesis](features/16-expressive-navigation-and-synthesis.md)
     — complete, documentation-only guidance for optional aliases, contextual
     connection review, and Mermaid authoring; no retrieval infrastructure.
+28. [Source-Note Citations and Associated Entity Cards](features/17-source-note-citations-and-author-entities.md)
+    — proposed source-note citations, durable source-associated entity cards,
+    and bidirectional note links; delivery ownership remains open.
 
 ## Supporting Analysis
 
@@ -144,15 +146,41 @@ item and separates shared constraints from independently reviewable features.
 - **Completed:** Feature 12 delivered the clean `project-wiki*` package-namespace
   rename, with source and local rendered-package evidence. Historical portfolio
   records remain unchanged.
-- **Proposed:** Feature 13 is an investigation-only specification. It may produce
-  a disposable prototype and external reports, but does not authorize production
-  helper changes until its stated evidence and user decision gates pass.
+- **Completed (investigation; follow-up proposed):** Feature 13's pilot found
+  no exact receipt-to-source association because the current helper renders no
+  source-page locator marker. The user identified a need for human-followable
+  citations on source notes so readers can return to the original material.
+  The user approved drafting a separate source-note citation and associated
+  entity-card specification; the proposed contract is Feature 17. See its
+  [specification](features/17-source-note-citations-and-author-entities.md)
+  and the [investigation record](features/13-optional-evidence-ledger-investigation.md#investigation-record-2026-11-15).
 - **Proposed:** Feature 14 is a documentation-only feature. It may refine paper
   source-summary guidance and document partial coverage, but does not authorize
   helper, template, or command-surface behavior changes.
 - **Completed:** Feature 15 delivered its documentation/template-only
   source-as-evidence boundary and seeded-log semantics. Helper, CLI,
   raw-capture, transaction, and host-state behavior remain unchanged.
+- **Proposed:** Feature 17 captures source-note citations, durable cards for
+  known source authors and participants, and bidirectional note/entity links.
+  Its delivery mode, card content and identity rules, optional ambiguity-list
+  citation representation, legacy coverage, and validation contract remain
+  `NEEDS CLARIFICATION`; no implementation approval has been given.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.
+
+## Feature 13 Investigation Outcome (2026-11-15)
+
+- Both source records reported `admission.status: absent`; the report did not
+  distinguish the receipt-bearing source from the legacy source.
+- Follow-up is proposed in Feature 17 and awaits specification review and
+  separate implementation approval. It covers human-followable references for
+  URLs, local and wiki documents, Slack channels, and Jira tickets; safe source
+  locators and Jira alias handling; durable cards for known source authors and
+  participants; links from each source note to associated entities and from
+  each entity to all referring notes; and optional ambiguity tracking for user
+  resolution or evidence-based inference from new information. Citations are
+  navigational and do not imply authority, completeness, or claim support. Any
+  source-derived implementation proposal, including documentation or template
+  changes that implement this follow-up, requires explicit user approval and
+  the named adoption-gate review.
