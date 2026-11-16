@@ -1,4 +1,5 @@
 from pathlib import Path
+import datetime
 import re
 import subprocess
 import sys
@@ -638,6 +639,26 @@ class ObsidianWikiInitTests(unittest.TestCase):
             self.assertIn("type: concept", ideas)
             self.assertIn("Use this page for durable ideas", ideas)
             self.assertIn("[[overview]]", ideas)
+
+    def test_init_dates_scaffold_pages_to_creation_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self.init_repo(repo)
+
+            result = self.run_helper(repo, "init")
+            output = result.stdout + result.stderr
+
+            self.assertEqual(0, result.returncode, output)
+            expected_date = datetime.date.today().isoformat()
+            for page in self.wiki_root(repo).rglob("*.md"):
+                content = page.read_text(encoding="utf-8")
+                frontmatter = re.match(r"\A---\n(.*?)\n---", content, re.DOTALL)
+                if frontmatter and "date_updated:" in frontmatter.group(1):
+                    self.assertRegex(
+                        frontmatter.group(1),
+                        rf"(?m)^date_updated: {re.escape(expected_date)}$",
+                        str(page),
+                    )
 
 
 if __name__ == "__main__":

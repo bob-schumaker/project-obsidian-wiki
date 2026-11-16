@@ -50,6 +50,77 @@ compatible change; unknown values already stored in a wiki remain inert.
 | `article` | Separate the thesis or reported claim from the evidence the article presents. | `type: source`<br>`tags: [source, article]`<br>`date_updated: 2026-08-16`<br>`source_kind: article` |
 | `notes` | Identify the note-taker or provenance, scope, observations, and open gaps. | `type: source`<br>`tags: [source, notes]`<br>`date_updated: 2026-08-16`<br>`source_kind: notes` |
 
+## Optional Paper-Source Profile
+
+For `source_kind: paper`, use the following factual sections when the curated
+material supports them. Identify the paper by its title and available
+bibliographic details. Omit inapplicable sections, and do not invent details
+to fill the outline. This is an authoring aid; it does not perform
+bibliographic lookup or extraction.
+
+```markdown
+## Paper identity
+
+## Research question
+
+## Method or study design
+
+## Reported findings
+
+## Stated limitations
+```
+
+Describe what the paper reports. Include a measurement, comparison, or result
+only when it appears in the curated material. Record limitations stated by the
+paper or precise gaps in what was reviewed, such as “the curated excerpt does
+not report an external-validation result.” Do not turn a missing result into a
+conclusion about real-world validity.
+
+### Optional source coverage
+
+`source_coverage` is optional, manually authored frontmatter on a source
+summary. Use `complete` only when you read all curated material within the
+authorized scope; it does not claim that the curated material represents the
+entire original paper or remote source.
+
+Optional ready-to-copy `paper-complete.md` and `paper-partial.md` starters are
+packaged under `assets/templates/obsidian-wiki/source-summaries/`. They are not
+copied into a generated wiki by `project-wiki init`.
+
+```yaml
+source_coverage: complete
+```
+
+Use `partial` when some of the curated material was unavailable or not
+reviewed. When this field is present with `partial`, add exactly one factual
+`## Source coverage` section stating what you reviewed and what was missing.
+Do not include raw source text, absolute local paths, credentials, or
+speculative reconstruction.
+
+```yaml
+source_coverage: partial
+```
+
+```markdown
+## Source coverage
+
+Reviewed: the supplied abstract, methods excerpt, and results table.
+Not reviewed: the paper's appendices were not included in the curated material.
+```
+
+Do not declare coverage if you cannot state it honestly. An absent declaration
+has no implied coverage level. A partial summary remains a valid source page;
+it is not a lint failure, query exclusion, or receipt error. The helper does
+not create or validate this field or section.
+
+### Optional evidence boundaries
+
+Use `## Evidence boundaries` for optional, source-grounded facts about the
+paper's reported scope, conditions, or omissions. Keep interpretation,
+comparison with other sources, recommendations, and contradiction analysis in
+concept or synthesis pages. Do not label claims “accepted,” “proven,” or
+“unsupported,” and do not add computed confidence values.
+
 Keep raw captures outside the generated wiki immutable. A source summary can
 describe a source faithfully, but it must not rewrite the raw source or elevate
 its authority.

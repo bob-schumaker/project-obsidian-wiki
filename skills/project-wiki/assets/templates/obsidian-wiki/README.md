@@ -49,6 +49,19 @@ source form. Neither field is generated or interpreted by `project-wiki init`.
 When operating through the packaged wiki skill, consult its source-summary
 authoring guide; it is part of the skill package, not this initialized wiki.
 
+## Optional Paper Summary Starters
+
+The package includes `paper-complete.md` and `paper-partial.md` under
+`assets/templates/obsidian-wiki/source-summaries/`. They are optional authoring
+starters and are not copied by `project-wiki init`. Copy only the selected
+starter into `sources/` when it fits the curated material. Replace the title,
+date, and bracketed prompts; keep only source-supported sections. The complete
+starter is for all curated material reviewed within the authorized scope. The
+partial starter includes a factual `## Source coverage` section; state what was
+reviewed and what was unavailable without adding raw text, credentials, or
+absolute local paths. Update `index.md` when the new page changes coverage and
+append a concise `log.md` entry.
+
 ## Example Links
 
 - [[index]]

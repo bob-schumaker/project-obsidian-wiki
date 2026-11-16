@@ -50,10 +50,19 @@ for the supersession convention.
 Source summaries may additionally use the optional `source_kind` convention.
 Use the same [source-summary authoring guide](references/source-summary-authoring.md)
 for its documented vocabulary, factual-summary boundary, and distinction from
-acquisition `kind` and page `type`. Add either optional field only during an
+acquisition `kind` and page `type`. For `source_kind: paper`, the guide also
+defines an optional factual checklist, a manual partial-source coverage
+convention, and evidence-boundary guidance. These conventions are not
+generated or validated by the helper. Add either optional field only during an
 authorized wiki mutation: append the existing concise `log.md` entry, and
 update `index.md` only when page coverage changes or you manually reproduce an
 already-authored TLDR there.
+
+Optional complete and partial paper-summary starters are packaged under
+`assets/templates/obsidian-wiki/source-summaries/`; `project-wiki init` does
+not copy them. When using a starter, copy only the selected file into the
+repo-local wiki's `sources/`, replace its placeholders with source-supported
+facts, and update `index.md` and `log.md` for the added page.
 
 New or materially revised concept and synthesis pages use the v1 quality
 contract: `quality_contract: v1`, one `confidence` value from `high`,

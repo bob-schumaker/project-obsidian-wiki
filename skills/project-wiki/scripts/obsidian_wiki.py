@@ -330,6 +330,22 @@ def load_template_contents() -> tuple[dict[str, str], list[str]]:
     return contents, missing
 
 
+def stamp_init_template_date(content: str, date_updated: str) -> str:
+    """Set the freshness date in a scaffold template's frontmatter."""
+    frontmatter = re.match(r"\A---\n(.*?)\n---", content, flags=re.DOTALL)
+    if frontmatter is None:
+        return content
+    updated_frontmatter, replacements = re.subn(
+        r"(?m)^date_updated:\s*.*$",
+        f"date_updated: {date_updated}",
+        frontmatter.group(1),
+        count=1,
+    )
+    if replacements == 0:
+        return content
+    return content[: frontmatter.start(1)] + updated_frontmatter + content[frontmatter.end(1) :]
+
+
 def format_source_status(sources: list[str]) -> str:
     return ", ".join(sources) if sources else "none"
 
@@ -369,8 +385,12 @@ def build_vault_overview(vault_root: pathlib.Path) -> tuple[str, list[str], list
 def build_init_file_contents(
     vault_root: pathlib.Path, template_contents: dict[str, str]
 ) -> tuple[dict[str, str], list[str], list[str]]:
+    today = datetime.date.today().isoformat()
     overview, found_sources, skipped_sources = build_vault_overview(vault_root)
-    contents = dict(template_contents)
+    contents = {
+        path: stamp_init_template_date(content, today)
+        for path, content in template_contents.items()
+    }
     contents[(WIKI_ROOT / "overview.md").as_posix()] = overview
     contents[(WIKI_ROOT / "sources/.gitkeep").as_posix()] = ""
     contents[(WIKI_ROOT / "entities/.gitkeep").as_posix()] = ""

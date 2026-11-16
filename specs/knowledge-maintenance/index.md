@@ -78,9 +78,9 @@ item and separates shared constraints from independently reviewable features.
     — completed bounded pilot; source-note citation and associated-entity
     follow-up is proposed as Feature 17. No implementation is authorized.
 25. [Paper Evidence Authoring and Partial-Source Convention](features/14-paper-evidence-authoring-and-partial-source-convention.md)
-    — proposed, documentation-only paper-summary profile and honest
-    partial-source convention; it does not add a parser, extraction runtime,
-    claim evaluator, or persistent source store.
+    — completed paper-summary profile and partial-source convention with
+    opt-in complete and partial source templates; its compatibility pilot and
+    package validation passed after init began stamping scaffold freshness dates.
 26. [Ingest Trust Boundary and Log Semantics](features/15-ingest-trust-boundary-and-log-semantics.md)
     — complete, independently authored documentation/template follow-up that
     makes supplied-source authority limits and logical-operation log guidance
@@ -154,9 +154,13 @@ item and separates shared constraints from independently reviewable features.
   entity-card specification; the proposed contract is Feature 17. See its
   [specification](features/17-source-note-citations-and-author-entities.md)
   and the [investigation record](features/13-optional-evidence-ledger-investigation.md#investigation-record-2026-11-15).
-- **Proposed:** Feature 14 is a documentation-only feature. It may refine paper
-  source-summary guidance and document partial coverage, but does not authorize
-  helper, template, or command-surface behavior changes.
+- **Feature 14 delivery:** the user approved documentation delivery on
+  2026-11-15 and optional complete/partial paper starter templates on
+  2026-11-16. The authoring guide, main-skill cross-reference, and opt-in
+  templates are implemented; `project-wiki init` does not copy the new
+  starters. At the user's request, init now stamps scaffold frontmatter dates
+  so fresh wikis pass stale-page lint checks. The scope amendment and package
+  suite result are recorded in [pilot evidence](evidence/feature-14-paper-authoring-pilot.md).
 - **Completed:** Feature 15 delivered its documentation/template-only
   source-as-evidence boundary and seeded-log semantics. Helper, CLI,
   raw-capture, transaction, and host-state behavior remain unchanged.
