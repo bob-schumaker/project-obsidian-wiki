@@ -10,6 +10,10 @@
   candidate links, and Mermaid diagrams. Aliases are not helper-validated,
   candidate matches are not evidence, and diagrams do not replace ordinary
   wikilinks.
+- Feature 14 provides a factual paper-summary profile, optional complete and
+  partial source starters, and a source-coverage convention. Init stamps
+  existing scaffold `date_updated` frontmatter with the creation date so a
+  fresh wiki does not begin with stale-page warnings.
 - Canonical `plugin/plugin-source.json` selects a routed skill-only plugin
   named `project-obsidian-wiki`, version 0.2.1; the generated routed package
   passed the bundled validator, was published to the configured local
@@ -28,13 +32,16 @@
   knowledge-maintenance specification index.
 - Feature 12's project-wiki skill namespace and Feature 15's ingest trust and
   log guidance are recorded complete.
+- Feature 14's paper-summary guidance and optional templates are complete. The
+  init freshness fix is covered by a regression test; all 207 package tests
+  passed after the change.
 - Feature 16's two-file documentation delivery is complete; its spec and index
   record that no helper, generated output, or runtime behavior changed.
 
 ## Remaining
 
-- Feature 13 remains a proposed read-only evidence-ledger investigation.
-- Feature 14 remains a proposed documentation-only paper-summary convention.
+- Feature 13's read-only investigation is complete; its source-note citation
+  and entity-card follow-up is proposed as Feature 17.
 - Feature 11G remains deferred, while Feature 11F was rejected.
 - RAG, publishing, and UI work remain out of scope absent a separately approved
   specification.

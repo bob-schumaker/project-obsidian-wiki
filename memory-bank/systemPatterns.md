@@ -27,6 +27,9 @@ The generated layer contains `sources/`, `entities/`, `concepts/`, `synthesis/`,
 - Repository guidance blocks are managed through `agents-local-guidance`; the
   Project Wiki helper does not edit `AGENTS.md` or `AGENTS.local.md`.
 - The installer manages only marker-owned skill directories and is distinct from project wiki operations.
+- `init` stamps an existing `date_updated` field in each copied scaffold
+  template's frontmatter with the init date. It leaves template body text and
+  already-existing wiki pages unchanged.
 
 ## Evidence and safety
 

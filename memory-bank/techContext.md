@@ -23,6 +23,9 @@
 - Query evidence descriptors hash raw UTF-8 file bytes and use a narrow,
   non-YAML `date_updated` frontmatter extraction rule; the helper stays
   standard-library only.
+- Init renders the current date into existing scaffold-template
+  `date_updated` frontmatter fields; optional package assets are not part of
+  the generated scaffold.
 
 ## Validation
 
