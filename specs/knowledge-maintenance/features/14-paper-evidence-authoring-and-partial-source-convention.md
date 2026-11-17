@@ -169,7 +169,7 @@ system that Project Wiki does not provide.
 | Lint | Treats all new guidance as inert prose/frontmatter. No warnings, errors, or parser requirements are added. |
 | Query | Uses the author-provided page as ordinary evidence. The convention does not change query selection, output, or evidence semantics. |
 | Typed relations | Remain available only under their existing Feature 07 rules. A source page does not declare relation syntax. |
-| Feature 13 / 17 | Feature 13's completed Candidate A report may inspect neither `source_coverage` nor `## Evidence boundaries`; it remains limited to receipt identity and valid inbound provenance edges. Source-note citations and associated entity cards are separately proposed in Feature 17 and do not change Feature 14's paper-summary contract or authorize runtime behavior. |
+| Feature 13 / 17 | Feature 13's completed Candidate A report may inspect neither `source_coverage` nor `## Evidence boundaries`; it remains limited to receipt identity and valid inbound provenance edges. Feature 17 separately delivered source-note citations and associated entity cards as authoring guidance and optional templates. This does not change Feature 14's paper-summary contract or add runtime behavior. |
 
 ## Expected Documentation Changes
 

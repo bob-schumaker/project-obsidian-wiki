@@ -16,10 +16,11 @@ depends_on:
 
 This is an investigation specification, not production-implementation
 authorization. The bounded, disposable, read-only experiment described here is
-complete; its evidence and proposed citation/entity follow-up are recorded below.
-It evaluated whether a compact source-evidence view provides decision-useful
-information beyond the existing admission receipts, source summaries, typed
-`derived_from` relations, and query-evidence packets.
+complete; its evidence and the separately completed Feature 17 citation/entity
+follow-up are recorded below. The experiment evaluated whether a compact
+source-evidence view provides decision-useful information beyond the existing
+admission receipts, source summaries, typed `derived_from` relations, and
+query-evidence packets.
 
 No production helper command, persistent ledger, template, generated-wiki
 schema, or package documentation may change under this specification alone.
@@ -84,11 +85,12 @@ specification.
 
 ## Outcome
 
-This section defined the disposition for the completed report-only pilot. Its
-selected **Defer** result is recorded below. The later source-note citation and
-associated-entity requirements are a separate follow-up now tracked by proposed
-Feature 17; they do not change the report pilot's findings or authorize
-implementation. The pilot's recommendation choices were:
+This section defines the disposition for the completed report-only pilot. Its
+selected **Defer** result remains in effect: the pilot did not justify the
+derived report. The separately identified source-note citation and
+associated-entity follow-up was specified, approved, and completed as Feature
+17. That delivery does not change the report pilot's findings or authorize
+report or runtime behavior. The pilot's recommendation choices were:
 
 1. **No change** — the existing receipts, Markdown provenance, and query packet
    satisfy the identified need, or the derived view creates misleading
@@ -434,57 +436,15 @@ one but names specific missing evidence.
 
 ## Decision Gate
 
-The pilot is complete. Keep its recommendation and evidence in this
-investigation record. The user has identified a source-note citation requirement
-and required durable cards for source authors and participants, with links from
-source notes to associated entities and back-links from each entity to every
-referring note. This changes the candidate follow-up from a report-only proposal
-to a source-note citation and entity-reference contract.
-
-The proposed specification is drafted. Its remaining readiness work is:
-
-1. Resolve delivery ownership in
-   `specs/knowledge-maintenance/features/17-source-note-citations-and-author-entities.md`:
-   authoring guidance/templates only, deterministic helper behavior, or
-   another explicitly justified boundary. Do not assume runtime changes or a
-   derived report are needed.
-2. Define reader-followable references for URLs, local documents that may
-   disappear, longer-lived wiki documents, Slack channels, and Jira tickets.
-   Specify precise locators when available, safe private/local references,
-   handling of credentials and sensitive query values in URLs, missing or
-   unavailable source behavior, and workspace qualification for Slack channels
-   when needed. Preserve whether a Jira host was supplied as a common alias or
-   as an actual host/URL.
-3. Define entity-card behavior for known source authors and participants,
-   including durable source-supported card content and explicit links from
-   source notes to associated cards. Require each entity card to link back to
-   every wiki note that refers to it. Consider a maintainable list of ambiguous
-   names and references that supports user resolution or evidence-based
-   inference from new relevant information; name matching alone is
-   insufficient. Keep `author` scoped to creators of source material, not wiki
-   owners or source-note curators.
-4. Give reviewed examples and acceptance criteria for every source class,
-   entity-card case, ambiguous-reference case, and both directions of note/entity
-   links. Preserve legacy validity, avoid absolute paths and secrets, and state
-   that citations aid navigation without asserting authority, completeness,
-   currentness, or claim support. If runtime behavior is proposed, name its
-   affected files and executable validation; if documentation-only, define
-   editorial review checks.
-5. Decide whether any report or receipt association adds value after source
-   notes carry citations. Keep citation identity distinct from admission
-   receipts and claim assessment unless a separate rationale and contract are
-   approved.
-
-**Follow-up readiness:** the user approved drafting the separate source-note
-citation and associated entity-card specification on 2026-11-15. The proposed
-specification is
-[`17-source-note-citations-and-author-entities.md`](17-source-note-citations-and-author-entities.md).
-Implementation remains unauthorized pending resolution and approval of that
-specification; complete the `skill-adoption-gate` review for any source-derived
-implementation proposal, including documentation or template delivery, before
-implementation. The pilot record and cleanup are complete, as recorded below.
-Any future prototype or fixture requires authorization under that follow-up
-scope.
+The pilot and its original report recommendation remain complete and recorded
+here. The user separately specified the source-note citation and
+associated-entity requirements as Feature 17. That follow-up readiness work is
+also complete: the final specification was approved on 2026-11-17, the required
+adoption review was completed, and the authoring guidance and optional
+templates passed validation. See
+[`17-source-note-citations-and-author-entities.md`](17-source-note-citations-and-author-entities.md)
+and its linked adoption-review and pilot evidence. Feature 17 does not revive
+the deferred report proposal or authorize helper/runtime behavior.
 
 ## Investigation Record (2026-11-15)
 
@@ -495,14 +455,14 @@ scope.
   absent. The pilot found no new distinction in the derived report. After the
   pilot, the user identified a concrete need for source-note citations so
   readers can return to the originating material when the summary is
-  insufficient. The user approved drafting a separately scoped citation and
-  entity-card specification; proposed Feature 17 records that work. It is not
-  approved for implementation. Delivery ownership, citation format,
-  private-source locator rules, durable card content, ambiguous-reference
-  management, bidirectional note/entity references, legacy coverage, and
-  whether a report adds value after notes carry citations remain unspecified.
-  The earlier pilot-only no-change recommendation is superseded by this
-  follow-up requirement.
+  insufficient. As of this record's date, 2026-11-15, the user had approved
+  drafting a separately scoped citation and entity-card specification but had
+  not yet approved implementation; the design details listed here remained
+  open at that time. This historical status was superseded when the final
+  Feature 17 specification was approved on 2026-11-17 and its documentation and
+  optional-template delivery was completed. See the current status and evidence
+  in Feature 17. The earlier report-only **Defer** disposition remains
+  unchanged.
 - **Disposable pilot:** two factual source summaries, one existing source page
   updated through reviewed `ingest --analyze` and `ingest --apply` with one
   receipt entry, one legacy page without a receipt, one valid `derived_from`
@@ -574,7 +534,8 @@ scope.
 ## Pre-Pilot Readiness Review (2026-11-15)
 
 - **Disposition:** implementation-ready for the bounded investigation only;
-  production implementation remains unauthorized.
+  production implementation of the report or ledger prototype remains
+  unauthorized under Feature 13.
 - **Finding resolved:** the pilot previously required both summaries to pass
   through ingest while requiring one to have no receipt. It now creates one
   receipt-bearing page through reviewed ingest and one legacy page without a

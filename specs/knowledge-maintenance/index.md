@@ -152,12 +152,12 @@ item and separates shared constraints from independently reviewable features.
 - **Completed:** Feature 12 delivered the clean `project-wiki*` package-namespace
   rename, with source and local rendered-package evidence. Historical portfolio
   records remain unchanged.
-- **Completed (investigation; follow-up proposed):** Feature 13's pilot found
+- **Completed:** Feature 13's pilot found
   no exact receipt-to-source association because the current helper renders no
   source-page locator marker. The user identified a need for human-followable
   citations on source notes so readers can return to the original material.
-  The user approved drafting a separate source-note citation and associated
-  entity-card specification; the proposed contract is Feature 17. See its
+  That separately approved citation and associated-entity follow-up was
+  delivered as Feature 17. See its
   [specification](features/17-source-note-citations-and-author-entities.md)
   and the [investigation record](features/13-optional-evidence-ledger-investigation.md#investigation-record-2026-11-15).
 - **Feature 14 delivery:** the user approved documentation delivery on
