@@ -1,6 +1,6 @@
 ---
 name: project-wiki-init
-description: Initialize a Codex-managed repo-local <project-name>-llm-wki/ layer.
+description: Initialize a repo-local Obsidian wiki.
 ---
 
 # project-wiki-init

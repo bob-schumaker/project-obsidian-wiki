@@ -1,6 +1,6 @@
 ---
 name: project-wiki
-description: Create and maintain a Codex-managed repo-local <project-name>-llm-wki/ layer for Obsidian, including optional dashboard, research-policy, and query-evidence assets.
+description: Create and maintain repo-local Obsidian wikis with source citations, entity cards, and synthesis.
 ---
 
 # project-wiki

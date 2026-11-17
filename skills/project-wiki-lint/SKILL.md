@@ -1,6 +1,6 @@
 ---
 name: project-wiki-lint
-description: Lint a repo-local <project-name>-llm-wki/ for structure, concept-induction gaps, safety, freshness, and repo/wiki drift.
+description: Check repo-local Obsidian wikis for structure, safety, freshness, and drift.
 ---
 
 # project-wiki-lint
