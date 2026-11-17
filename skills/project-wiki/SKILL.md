@@ -64,6 +64,15 @@ not copy them. When using a starter, copy only the selected file into the
 repo-local wiki's `sources/`, replace its placeholders with source-supported
 facts, and update `index.md` and `log.md` for the added page.
 
+Every source note also needs a human-followable `## Source references` section
+and links to known source authors and participants. Keep explicit reverse links
+to referring knowledge pages on each entity card. These citations are
+navigational references, not claims of source authority or support. Follow the
+[source-summary authoring guide](references/source-summary-authoring.md) for
+safe URL, local-document, wiki, Slack, and Jira references; entity identity;
+ambiguity handling; and legacy-note backfill. The helper does not generate or
+validate these conventions.
+
 New or materially revised concept and synthesis pages use the v1 quality
 contract: `quality_contract: v1`, one `confidence` value from `high`,
 `medium`, `low`, or `uncertain`, and `human_reviewed: false`. Only a human may

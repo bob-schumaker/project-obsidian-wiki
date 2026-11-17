@@ -62,6 +62,22 @@ reviewed and what was unavailable without adding raw text, credentials, or
 absolute local paths. Update `index.md` when the new page changes coverage and
 append a concise `log.md` entry.
 
+## Optional Citations and Entity Cards
+
+The package includes optional starters named
+`source-with-citations.md`, `entity.md`, and `ambiguous-identities.md`. They
+are authoring aids and are not copied by `project-wiki init`.
+
+Copy only the starters you need into the corresponding `sources/` or
+`entities/` folder. Give each source note a safe `## Source references` entry
+for each originating resource. Link known source authors and participants to
+entity cards; keep each card's `## Referencing notes` list aligned with
+explicit wikilinks from source, entity, concept, and synthesis pages. Review
+legacy notes manually and update both sides of entity links in the same wiki
+mutation. Follow the packaged source-summary authoring guide for safe locator,
+identity, ambiguity, and privacy rules. Update `index.md` when page coverage
+changes and append a concise `log.md` entry for the mutation.
+
 ## Example Links
 
 - [[index]]
