@@ -45,6 +45,6 @@
   ],
   "source_root": ".router-plugin-source/skills",
   "surface_id": "project-obsidian-wiki",
-  "version": "0.2.1",
-  "version_override": "0.2.1"
+  "version": "0.2.2",
+  "version_override": "0.2.2"
 }

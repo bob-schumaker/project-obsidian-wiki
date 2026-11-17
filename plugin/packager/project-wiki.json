@@ -1,0 +1,50 @@
+{
+  "decision_record": {
+    "bootstrap_state_reused": false,
+    "harness_type": "generic",
+    "input_mode": "skill_list",
+    "mcp_support": "absent",
+    "plugin_kind": "skills_only",
+    "plugin_kind_source": "explicit",
+    "plugin_metadata_sources": {
+      "branding_assets": "none",
+      "display_name": "override",
+      "host_metadata": "source_plugin_manifest",
+      "plugin_slug": "override",
+      "publisher_slug": "default"
+    },
+    "publication_source": "top_level",
+    "rejected_candidates": [],
+    "skill_ids_source": "explicit",
+    "skill_surface": "routed",
+    "source_root_source": "explicit",
+    "support_subtrees": [
+      "references",
+      "reference",
+      "scripts",
+      "templates",
+      "assets"
+    ],
+    "surface_id_source": "derived"
+  },
+  "display_name": "project-wiki",
+  "format_version": 1,
+  "input_mode": "skill_list",
+  "output_root": ".router-plugin/project-wiki-v023",
+  "packaging_mode": "router-surface",
+  "payload_assets": [],
+  "plugin_id": "local/project-wiki/project-wiki",
+  "plugin_kind": "skills_only",
+  "repository_root": ".",
+  "skill_ids": [
+    "project-wiki",
+    "project-wiki-init",
+    "project-wiki-lint",
+    "project-wiki-query",
+    "project-wiki-ingest"
+  ],
+  "source_root": ".router-plugin-source/skills",
+  "surface_id": "project-wiki",
+  "version": "0.2.3",
+  "version_override": "0.2.3"
+}

@@ -1,11 +1,24 @@
 {
-  "description": "Create and maintain repo-local Obsidian LLM-wikis.",
+  "description": "Create and maintain repo-local project knowledge wikis.",
+  "excluded_support_subtrees": [],
   "format": "router-plugin-source-v2",
   "mcp_support": "absent",
-  "name": "project-obsidian-wiki",
-  "output_root": ".router-plugin/project-wiki-routed",
+  "name": "project-wiki",
+  "output_root": ".router-plugin/project-wiki-v023",
+  "plugin_slug": "project-wiki",
   "publication": {
     "category": "Productivity"
+  },
+  "router_frontmatter": {
+    "key_concepts": {
+      "project-wiki": [
+        "repo-local wikis",
+        "source citations",
+        "entity cards",
+        "index-first queries",
+        "curated source ingest"
+      ]
+    }
   },
   "skill_surface": "routed",
   "skills": [
@@ -16,5 +29,5 @@
     "project-wiki-ingest"
   ],
   "source_root": ".router-plugin-source/skills",
-  "version": "0.2.1"
+  "version": "0.2.3"
 }
