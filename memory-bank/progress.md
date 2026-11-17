@@ -15,16 +15,20 @@
   existing scaffold `date_updated` frontmatter with the creation date so a
   fresh wiki does not begin with stale-page warnings.
 - Canonical `plugin/plugin-source.json` selects a routed skill-only plugin
-  named `project-obsidian-wiki`, version 0.2.1; the generated routed package
-  passed the bundled validator, was published to the configured local
-  marketplace, and was installed and enabled in Codex.
+  named `project-wiki`, version 0.2.3; the generated routed package was
+  published to the configured local marketplace and is installed and enabled
+  in Codex. The prior `project-obsidian-wiki` v0.2.2
+  plugin was removed from the marketplace and Codex cache, and its entries were
+  removed from marketplace manifest backups.
 
 ## In Flight
 
 - No runtime or documentation implementation work is in flight.
 - Plugin packaging, marketplace publication, and Codex installation are
-  complete for `project-obsidian-wiki` 0.2.1. The previous `project-wiki`
-  installation remains present.
+  complete for `project-wiki` 0.2.3. The older `project-obsidian-wiki`
+  deployment is removed from the marketplace and Codex cache; its entries were
+  pruned from marketplace manifest backups. The removal receipt remains for
+  audit.
 
 ## Completed
 
