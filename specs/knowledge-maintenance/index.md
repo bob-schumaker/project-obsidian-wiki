@@ -76,7 +76,7 @@ item and separates shared constraints from independently reviewable features.
     project-local ownership is distinct from the global Obsidian tools.
 24. [Optional Evidence-Ledger Investigation](features/13-optional-evidence-ledger-investigation.md)
     — completed bounded pilot; source-note citation and associated-entity
-    follow-up is proposed as Feature 17. No implementation is authorized.
+    follow-up was separately approved and delivered as Feature 17.
 25. [Paper Evidence Authoring and Partial-Source Convention](features/14-paper-evidence-authoring-and-partial-source-convention.md)
     — completed paper-summary profile and partial-source convention with
     opt-in complete and partial source templates; its compatibility pilot and
@@ -89,8 +89,9 @@ item and separates shared constraints from independently reviewable features.
     — complete, documentation-only guidance for optional aliases, contextual
     connection review, and Mermaid authoring; no retrieval infrastructure.
 28. [Source-Note Citations and Associated Entity Cards](features/17-source-note-citations-and-author-entities.md)
-    — proposed source-note citations, durable source-associated entity cards,
-    and bidirectional note links; delivery ownership remains open.
+    — completed documentation/template delivery for source citations,
+    associated entity cards, bidirectional explicit links, and optional
+    ambiguity tracking; see the [pilot evidence](evidence/feature-17-source-citation-authoring-pilot.md).
 
 ## Supporting Analysis
 
@@ -120,6 +121,11 @@ item and separates shared constraints from independently reviewable features.
   [evidence/feature-10-pilot.md](evidence/feature-10-pilot.md).
 - Feature 16 is complete as a documentation-only update to the main skill and
   seeded wiki README; no helper or runtime behavior changed.
+- Feature 17 is complete. The adoption review rejected importing the upstream
+  ledger design; the independently specified authoring guidance and optional
+  templates passed the package suite, Markdown lint, and disposable pilot. See
+  the [adoption-review evidence](evidence/feature-17-skill-adoption-review.md)
+  and [pilot evidence](evidence/feature-17-source-citation-authoring-pilot.md).
 
 ## Readiness Review (2026-08-30)
 
@@ -164,11 +170,10 @@ item and separates shared constraints from independently reviewable features.
 - **Completed:** Feature 15 delivered its documentation/template-only
   source-as-evidence boundary and seeded-log semantics. Helper, CLI,
   raw-capture, transaction, and host-state behavior remain unchanged.
-- **Proposed:** Feature 17 captures source-note citations, durable cards for
-  known source authors and participants, and bidirectional note/entity links.
-  Its delivery mode, card content and identity rules, optional ambiguity-list
-  citation representation, legacy coverage, and validation contract remain
-  `NEEDS CLARIFICATION`; no implementation approval has been given.
+- **Completed:** Feature 17's documentation and optional-template scope was
+  approved on 2026-11-17. Its adoption review rejected the external ledger
+  design; implementation and validation are complete. See the feature spec,
+  adoption record, and pilot evidence.
 
 The collection is ready to execute only through an explicitly selected,
 implementation-ready child specification under its stated gates.
@@ -177,14 +182,14 @@ implementation-ready child specification under its stated gates.
 
 - Both source records reported `admission.status: absent`; the report did not
   distinguish the receipt-bearing source from the legacy source.
-- Follow-up is proposed in Feature 17 and awaits specification review and
-  separate implementation approval. It covers human-followable references for
+- Follow-up is completed in Feature 17. Its readiness review and required
+  adoption review are complete. The documentation/template implementation
+  passed validation. It covers human-followable references for
   URLs, local and wiki documents, Slack channels, and Jira tickets; safe source
   locators and Jira alias handling; durable cards for known source authors and
   participants; links from each source note to associated entities and from
   each entity to all referring notes; and optional ambiguity tracking for user
   resolution or evidence-based inference from new information. Citations are
   navigational and do not imply authority, completeness, or claim support. Any
-  source-derived implementation proposal, including documentation or template
-  changes that implement this follow-up, requires explicit user approval and
-  the named adoption-gate review.
+  documentation/template scope was separately approved and passed the named
+  adoption-gate review; see Feature 17's evidence records.

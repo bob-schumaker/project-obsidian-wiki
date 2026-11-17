@@ -1,6 +1,6 @@
 ---
 type: implementation-spec
-status: proposed
+status: complete
 priority: must
 created: 2026-11-15
 depends_on:
@@ -19,9 +19,12 @@ This proposed specification was drafted with user authorization on
 2026-11-15. Drafting approval is not implementation approval. No helper,
 template, skill, generated-wiki, or package behavior is authorized to change
 until this specification has resolved its blocking questions and the user has
-approved the final specification. Any source-derived implementation proposal
-that implements this follow-up, including documentation or template delivery,
-must also complete the named `skill-adoption-gate` review before implementation.
+approved the final specification. The user approved the readiness-reviewed
+specification on 2026-11-17. The required `skill-adoption-gate` review is
+recorded in
+`specs/knowledge-maintenance/evidence/feature-17-skill-adoption-review.md`;
+it rejects importing the external ledger design. The bounded Feature 17 work
+is independently based on the user's requirements.
 
 Feature 13's bounded investigation is complete. It found that the evidence-ledger
 pilot did not provide useful receipt association, then recorded the user's
@@ -53,8 +56,8 @@ This is one coherent feature: citations and entity links let readers navigate
 from a source note to its origin and associated entities, then back to every
 note that refers to an entity. They share the source-note authoring context,
 safe-reference constraints, identity tracking, and wiki mutation rules. The
-delivery mechanism remains unresolved and may not be assumed to be runtime
-behavior.
+first delivery is authoring guidance and optional templates. It adds no helper
+or CLI behavior.
 
 ## Existing Baseline
 
@@ -121,34 +124,67 @@ behavior.
   locator when direct linking is unavailable or would expose sensitive data.
   In either form it must help a reader identify and manually locate the
   intended source without guessing an unprovided host mapping.
+- **SN-007 [MUST]:** Record each origin under one `## Source references`
+  section, with one entry per originating resource. When no safe locator is
+  available, retain the safe identifying details that are known and state the
+  access or locator limitation; never fabricate a link or path.
+- **SN-008 [MUST]:** For URLs, omit user information and remove query values
+  unless each retained parameter is known to be safe and needed to locate the
+  resource. Preserve a safe fragment locator when available. If a URL cannot
+  be sanitized without losing safety, use a plain-text identity and state why
+  no link is provided.
+- **SN-009 [MUST]:** For local documents, use a repo-relative path only when
+  the document is inside the repository and that path is safe to disclose.
+  Otherwise use a human-readable title or filename and non-sensitive context;
+  do not record an absolute path. State that local availability is not
+  guaranteed.
+- **SN-010 [MUST]:** For wiki documents, record the page title and wiki or
+  space identity, plus a safe link or stable page identifier and a section
+  locator when available. A wiki's expected longer lifetime is useful context,
+  not a permanence guarantee.
 
 ### Associated entity cards
 
-- **AE-001 [MUST]:** When a source author or participant is known under the
-  approved contract, represent that entity with a card under `entities/` that
-  captures durable, source-supported information, and link the source note to
-  the card. Do not create a card for every person merely mentioned in a source
-  unless the approved contract identifies that person as associated.
+- **AE-001 [MUST]:** Create an entity card under `entities/` for each known
+  author or participant associated with a source and link the source note to
+  the card. Authors are the creator(s) of the originating material, not the
+  wiki owner, source-note curator, or summarizer. Participants are named
+  contributors, speakers, or attendees in the source context; a person merely
+  mentioned is not thereby associated. An organization qualifies only when
+  the source identifies it as an author or participant. Record only durable,
+  relevant, source-supported facts.
 - **AE-002 [MUST]:** Every source note links to each entity associated with
   that source. Each entity card links back to every wiki note that refers to
-  that entity. These are explicit, maintained references; do not assume
-  backlinks alone satisfy the card-to-note requirement. The precise definition
-  of a note that “refers to” an entity is an open question; do not add a global
-  text-mention scanner by assumption.
-- **AE-003 [SHOULD]:** Provide a user-maintainable list of ambiguous names and
-  references, including the source notes and possible entity cards involved.
-  The user may resolve an entry, or an authoring process may infer a match when
-  new, relevant source information supports it. A name match alone is not
-  sufficient. Record the supporting reference and preserve uncertainty when
-  the new information does not resolve identity; then update the source-note
-  and entity-card references together. Keep unresolved candidate references
-  separate from confirmed entity-to-note references.
+  that entity through an explicit Obsidian wikilink. These are explicit,
+  maintained references; backlinks alone do not satisfy the card-to-note
+  requirement. Ordinary text mentions without an entity wikilink do not count
+  as a reference. This applies to authored knowledge pages under `sources/`,
+  `entities/`, `concepts/`, and `synthesis/`; directory indexes, logs, and
+  overview pages are excluded. Do not add a global text-mention scanner.
+- **AE-003 [SHOULD]:** When unresolved identities need tracking, keep a
+  user-maintainable list at `entities/ambiguous-identities.md`. Include source
+  notes, possible entity cards, supporting references, and unresolved
+  uncertainty. The user may resolve an entry, or an authoring process may infer
+  a match only when newly recorded source information supports that identity.
+  Record the evidence and rationale; a name match alone is insufficient.
+  Preserve uncertainty when evidence is inconclusive, then update the
+  source-note and entity-card references together when resolved. Keep
+  unresolved candidates separate from confirmed entity-to-note references.
 - **AE-004 [MUST]:** Do not invent identity details or merge people or
-  organizations solely from matching names. Define how unknown, ambiguous,
-  same-name, and multiple-author or participant cases are represented.
+  organizations solely from matching names. If an author or participant is
+  unknown, state that the source does not identify them and create no
+  placeholder card. Keep same-name entities separate unless source evidence
+  establishes identity; when distinct identities are supported, use separate
+  page names based on the display name with concise, source-grounded
+  disambiguators. Reuse a card only when source evidence supports the same
+  identity. For ambiguous cases, do not guess; use the ambiguity list when
+  maintained, otherwise defer creating an entity link until identity is
+  resolved. Represent multiple authors and participants as separate linked
+  cards.
 - **AE-005 [MUST]:** Keep source summaries factual and entity cards limited to
-  durable, source-supported information. Cards and links do not imply source
-  authority or endorsement.
+  durable, relevant, source-supported information. Do not add private contact
+  details, credentials, or unrelated biography. Cards and links do not imply
+  source authority or endorsement.
 - **AE-006 [MUST]:** Preserve the focused wiki structure. Any behavior that
   mutates wiki pages updates `index.md` and `log.md` according to the
   repository's existing mutation rules, including both sides of changed
@@ -166,36 +202,52 @@ behavior.
   add a source or claim ledger, claim evaluation, or evidence scoring.
 - **CB-003 [MUST]:** Preserve legacy source-note validity unless an explicit,
   approved migration contract says otherwise. Do not silently rewrite existing
-  notes or claim that they are citation-complete.
-- **CB-004 [MUST]:** Do not assume a helper parser, validator, generated field,
-  lint rule, or command change. If the resolved delivery mode includes runtime
-  behavior, specify its exact write set and compatibility contract first.
+  notes or claim that they are citation-complete. The authoring guide must
+  require a human-directed review of existing source notes; an existing note
+  without a citation or its required entity links remains structurally valid
+  but is not compliant with this feature until an authorized author updates
+  it. Do not add automatic or bulk migration behavior.
+- **CB-004 [MUST]:** This feature does not add a helper parser, validator,
+  generated field, lint rule, or command change. Any later proposal for runtime
+  behavior requires a separate specification with its exact write set and
+  compatibility contract.
+- **CB-005 [MUST]:** Deliver this feature as authoring guidance and optional
+  package templates. Templates are not copied by default `project-wiki init`.
+  Maintain citations and both sides of entity references as an ordinary,
+  human-reviewed wiki mutation that updates `index.md` and `log.md`.
 
 ## Acceptance Criteria
 
 1. A reader can identify and locate the source represented by each source note,
-   with a precise locator when one is available, across all five source
-   classes in SN-002. If direct access is unavailable, the reference states
-   the limitation and remains useful for manual lookup.
+   with one reference entry per originating resource and a precise locator
+   when one is available across all five source classes in SN-002. If direct
+   access is unavailable, the reference states the limitation and remains
+   useful for manual lookup.
 2. Citation examples demonstrate safe URL handling, a possibly unavailable
-   local document, a wiki page and section, a Slack channel with needed
-   workspace identity, and separate Jira alias and actual-host inputs.
+   local document, a wiki page and section without a permanence claim, a Slack
+   channel with needed workspace identity, and separate Jira alias and
+   actual-host inputs.
 3. Each source note links to its associated entity cards, and each such card
-   links back to every note that refers to it. The references agree after an
-   authorized wiki update.
+   links back to every authored knowledge page in `sources/`, `entities/`,
+   `concepts/`, or `synthesis/` that explicitly wikilinks to it. The references
+   agree after an authorized wiki update.
 4. Known authors and participants have source-grounded cards with durable
-   information. If the ambiguity-list approach is selected, it records the
-   relevant references and possible entities and supports user resolution or
+   information limited to the source-supported name, role, and relevant
+   affiliation or professional context. If an ambiguity list is used, it
+   records references and candidate cards and supports user resolution or
    evidence-based inference from new information; name-only matching does not
    merge identities.
 5. Citation and entity examples contain no secrets or machine-specific
    absolute paths and do not imply source authority, completeness, currentness,
    or claim support.
 6. Wiki mutations preserve the focused structure and update `index.md` and
-   `log.md`; legacy handling does not silently rewrite existing notes.
-7. The final specification resolves delivery ownership, permitted changes,
-   acceptance checks, and any migration or compatibility behavior before it is
-   approved for implementation.
+   `log.md`. Legacy notes remain structurally valid, and the guidance provides
+   a human-directed review and backfill path without silently rewriting them.
+7. A disposable authoring pilot demonstrates each citation class, sensitive
+   URL omission, an unavailable local source, known and unknown participants,
+   a same-name ambiguity, a resolved identity with recorded evidence, and
+   matching explicit links on both sides. No package behavior, external
+   identity lookup, or generated default scaffold changes.
 
 ## Non-Goals
 
@@ -213,55 +265,104 @@ behavior.
 - Bulk migration of legacy source notes without a separately approved
   migration plan.
 
-## NEEDS CLARIFICATION
+## Approved Decisions (2026-11-17)
 
-These decisions materially affect the final contract and must be resolved
-before implementation approval:
+- **Delivery:** Documentation and optional templates only. Source notes are
+  authored manually, and no helper or CLI behavior is needed to satisfy the
+  user's current request. The templates remain outside the default init
+  scaffold.
+- **Associated entities:** Cards represent known creators and named
+  participants in the originating material, not the wiki owner, curator, or
+  summarizer, and not people mentioned without an author or participant role.
+  Cards contain only durable, relevant facts stated in cited source notes.
+- **Identity and ambiguity:** Reuse a card only when source evidence supports
+  the same identity. Distinct same-name people receive separate, qualified
+  page names. Unknown people receive no card. Unresolved cases go in the
+  optional `entities/ambiguous-identities.md` list. A user may resolve them;
+  authoring may infer a match only from newly recorded evidence and must record
+  its basis.
+- **Citations:** Use one `## Source references` section with one entry per
+  originating resource. Retain safe identity and the best available locator;
+  sanitize URL userinfo and query values, avoid absolute local paths, preserve
+  Jira alias-versus-host provenance, and state when no safe direct locator is
+  available. The guide and pilot must include synthetic examples for all five
+  source classes.
+- **Legacy notes:** No automatic migration. Existing notes remain parseable,
+  but the authoring guide requires human review and backfill before a wiki can
+  claim citation and entity-reference coverage.
+- **Reference completeness:** An entity's reverse list contains every note
+  under `sources/`, `entities/`, `concepts/`, or `synthesis/` with an explicit
+  wikilink to that entity. Plain-text name mentions and directory pages do not
+  count; no mention scanner is in scope.
+- **Mutation and validation:** Authors update source and entity links together
+  as one reviewed wiki mutation and update `index.md` and `log.md`. A disposable
+  pilot covers citation safety, all source classes, identity ambiguity, and
+  bidirectional link consistency. Run the package suite and Markdown lint;
+  no runtime tests or default-template checks are added.
+- **External-source gate:** The `skill-adoption-gate` review against the exact
+  upstream commit named in Feature 13 is complete. It rejects adoption of the
+  external source/claim ledger mechanics; this Feature 17 work remains grounded
+  in the user's independently stated citation and entity requirements. See
+  [adoption-review evidence](../evidence/feature-17-skill-adoption-review.md).
 
-1. **Delivery ownership:** Is the first delivery authoring guidance/templates
-   only, or is deterministic helper behavior required? Current source summaries
-   are manual and helper ingest does not create them; do not assume a runtime
-   path without a stated need.
-2. **Associated entities and durable facts:** Which authors, participants, and
-   other entities count as associated with a source, and what durable,
-   source-supported information belongs on a card? “Author” means the
-   creator(s) of originating source material, not the source-note curator,
-   summarizer, or wiki owner. Define card naming, creation/reuse, collisions,
-   and privacy limits.
-3. **Ambiguity tracking:** Where and in what form should ambiguous names and
-   references be listed? Define the evidence and rationale needed for a user or
-   authoring process to resolve an entry when new information appears, and how
-   both sides of entity-note links are updated.
-4. **Citation representation:** Define exact authored examples and locators
-   for each source class, including safe treatment of credentials and
-   sensitive URL query values while preserving a useful link.
-5. **Legacy coverage:** The user requirement says each source note needs a
-   citation. Define how existing notes without references reach that state;
-   this draft does not authorize an automatic or bulk rewrite.
-6. **Unavailable or private source:** Define the minimum safe, human-followable
-   identity when a private/local source cannot have a durable or directly
-   clickable locator.
-7. **Entity-reference coverage:** Define how existing entity cards gain
-   references to every note that already refers to them, and how completeness
-   is verified without silently rewriting notes.
-8. **Implementation and validation boundary:** If runtime behavior is
-   selected, identify the responsible module, exact files/write set, and
-   executable validation. If authoring guidance alone is sufficient, identify
-   its maintained guidance/template locations and editorial review checks.
-9. **Reference completeness:** Define whether the entity-side list covers only
-   explicit links or also ordinary text mentions. Existing navigation guidance
-   rejects a global mention scanner by default; any broader interpretation
-   needs a separately justified contract.
+## Planned Delivery Artifacts
+
+- `skills/project-wiki/references/source-summary-authoring.md` — add citation
+  classes, safe locator rules, associated-entity rules, bidirectional-reference
+  maintenance, legacy review, and ambiguity handling.
+- `skills/project-wiki/SKILL.md` — add a concise cross-reference to the guide.
+- `skills/project-wiki/assets/templates/obsidian-wiki/source-summaries/source-with-citations.md`
+  — optional source-note starter with `## Source references` and
+  `## Associated entities` sections.
+- `skills/project-wiki/assets/templates/obsidian-wiki/entities/entity.md` —
+  optional entity-card starter with source-grounded identity details and an
+  explicit `## Referencing notes` list.
+- `skills/project-wiki/assets/templates/obsidian-wiki/entities/ambiguous-identities.md`
+  — optional starter for unresolved names, source references, candidate cards,
+  evidence, uncertainty, and resolution status.
+- `skills/project-wiki/assets/templates/obsidian-wiki/README.md` — explain how
+  to copy and use the optional source and entity starters. `init` must not copy
+  them into generated wikis.
+- `specs/knowledge-maintenance/evidence/feature-17-source-citation-authoring-pilot.md`
+  — record the disposable authoring pilot and validation results.
+- `specs/knowledge-maintenance/evidence/feature-17-skill-adoption-review.md` —
+  record the completed provenance, license, fit, and security review.
+
+## Citation Examples
+
+These synthetic examples define the minimum shape, not a fixed frontmatter
+schema:
+
+```markdown
+## Source references
+
+- URL: [Storage guide](https://docs.example.invalid/storage#replication)
+- Local document: “Storage review notes, 2026-10-02” (local copy; it may no
+  longer be available)
+- Wiki: [Architecture Decisions / Storage](https://wiki.example.invalid/adr/storage)
+  — “Replication” section (the wiki may change or disappear)
+- Slack: `#storage-team` in workspace “Core Infrastructure”; [thread
+  reference](https://slack.example.invalid/core-infrastructure/storage-team/2026-10-02)
+  at `2026-10-02 10:15 UTC`
+- Jira alias as supplied: `OCI Jira: PROJ-1234`
+- Jira host as supplied: [PROJ-1234](https://jira.example.invalid/browse/PROJ-1234)
+```
+
+If a URL contains credentials or a private query value, omit that material;
+if removing it makes the link unsafe or unusable, cite the resource by safe
+identity and say that the direct locator was omitted. Never replace an alias
+with a guessed Jira host. For local documents, a repository-relative path may
+be used only if safe; never write an absolute path.
 
 ## Approval Gate
 
-This is a proposed spec, not an implementation-ready handoff. Review and
-resolve every `NEEDS CLARIFICATION` item, update this specification and the
-portfolio index, then obtain separate user approval before implementation. Any
-source-derived implementation proposal, including documentation or template
-changes, must complete the `skill-adoption-gate` review before implementation.
-No tests were run for this draft; validation for an approved implementation
-depends on the delivery mode selected above.
+The readiness review resolved the draft's nine open questions using the user's
+stated citation classes and entity-link requirements, and the existing
+manual-authoring boundary. The user approved this final specification on
+2026-11-17. The required adoption review is complete and rejects importing the
+external ledger design. Implementation is complete within the bounded delivery
+artifacts above. The disposable pilot, package suite, and Markdown lint passed;
+see the [pilot evidence](../evidence/feature-17-source-citation-authoring-pilot.md).
 
 ## Sources Consulted
 
