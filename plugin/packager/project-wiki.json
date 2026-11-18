@@ -7,7 +7,7 @@
     "plugin_kind": "skills_only",
     "plugin_kind_source": "explicit",
     "plugin_metadata_sources": {
-      "branding_assets": "none",
+      "branding_assets": "override",
       "display_name": "override",
       "host_metadata": "source_plugin_manifest",
       "plugin_slug": "override",
@@ -30,9 +30,21 @@
   "display_name": "project-wiki",
   "format_version": 1,
   "input_mode": "skill_list",
-  "output_root": ".router-plugin/project-wiki-v023",
+  "output_root": ".router-plugin/project-wiki",
   "packaging_mode": "router-surface",
-  "payload_assets": [],
+  "payload_assets": [
+    {
+      "acquisition_mode": "copied",
+      "destination": "assets/project-wiki-icon.png",
+      "id": "project-wiki-icon",
+      "ownership_class": "immutable-runtime-artifact",
+      "ownership_role": "plugin-branding",
+      "provenance_path": null,
+      "source": "assets/project-wiki-icon.png",
+      "source_glob": null,
+      "template_parameters": {}
+    }
+  ],
   "plugin_id": "local/project-wiki/project-wiki",
   "plugin_kind": "skills_only",
   "repository_root": ".",
@@ -45,6 +57,6 @@
   ],
   "source_root": ".router-plugin-source/skills",
   "surface_id": "project-wiki",
-  "version": "0.2.3",
-  "version_override": "0.2.3"
+  "version": "0.2.4",
+  "version_override": "0.2.4"
 }

@@ -1,10 +1,25 @@
 {
+  "branding_asset_overrides": {
+    "composer_icon": "assets/project-wiki-icon.png",
+    "dark_logo": "assets/project-wiki-icon.png",
+    "logo": "assets/project-wiki-icon.png"
+  },
   "description": "Create and maintain repo-local project knowledge wikis.",
   "excluded_support_subtrees": [],
   "format": "router-plugin-source-v2",
   "mcp_support": "absent",
   "name": "project-wiki",
-  "output_root": ".router-plugin/project-wiki-v023",
+  "output_root": ".router-plugin/project-wiki",
+  "payload_assets": [
+    {
+      "acquisition_mode": "copied",
+      "destination": "assets/project-wiki-icon.png",
+      "id": "project-wiki-icon",
+      "ownership_class": "immutable-runtime-artifact",
+      "ownership_role": "plugin-branding",
+      "source": "assets/project-wiki-icon.png"
+    }
+  ],
   "plugin_slug": "project-wiki",
   "publication": {
     "category": "Productivity"
@@ -29,5 +44,5 @@
     "project-wiki-ingest"
   ],
   "source_root": ".router-plugin-source/skills",
-  "version": "0.2.3"
+  "version": "0.2.4"
 }

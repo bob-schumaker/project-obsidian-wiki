@@ -1,5 +1,9 @@
 {
-  "branding_assets": {},
+  "branding_assets": {
+    "composer_icon": "assets/project-wiki-icon.png",
+    "dark_logo": "assets/project-wiki-icon.png",
+    "logo": "assets/project-wiki-icon.png"
+  },
   "format_version": 1,
   "publisher_slug": "local",
   "repository_root": ".",
