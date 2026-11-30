@@ -28,7 +28,8 @@
   complete for `project-wiki` 0.2.3. The older `project-obsidian-wiki`
   deployment is removed from the marketplace and Codex cache; its entries were
   pruned from marketplace manifest backups. The removal receipt remains for
-  audit.
+  audit. These external deployment details reflect prior recorded evidence and
+  were not rechecked during this documentation refresh.
 
 ## Completed
 
@@ -41,11 +42,20 @@
   passed after the change.
 - Feature 16's two-file documentation delivery is complete; its spec and index
   record that no helper, generated output, or runtime behavior changed.
+- The proposed Evidence Verification and Wiki Sync spec is integrated into
+  `specs/` and linked from the knowledge-maintenance index. It aligns with the
+  current helper and corpus, including query evidence byte identity, ingest
+  plan compatibility, the existing transaction journal model, and index/log
+  mutation rules. It is a draft only and authorizes no implementation or
+  release; no runtime code changed and package tests were not run for this
+  documentation-only update.
 
 ## Remaining
 
 - Feature 13's read-only investigation is complete; its source-note citation
   and entity-card follow-up is proposed as Feature 17.
+- Evidence Verification and Wiki Sync remains a related proposed specification;
+  implementation stages require separately approved scope.
 - Feature 11G remains deferred, while Feature 11F was rejected.
 - RAG, publishing, and UI work remain out of scope absent a separately approved
   specification.
