@@ -99,6 +99,14 @@ item and separates shared constraints from independently reviewable features.
   — recommendation to defer optional indexed retrieval until measured recall
   or scale needs justify a separately approved experiment.
 
+## Related Draft Specification
+
+- [Evidence Verification and Wiki Sync](../evidence-verification-and-sync/spec.md)
+  — proposed revision-aware per-page verification. It is not implementation
+  authorization; any stage must be selected and approved separately. It does
+  not revive Feature 13's deferred report or Feature 17's rejected upstream
+  source/claim ledger design.
+
 ## Status and Gates
 
 - Mode: guided.
